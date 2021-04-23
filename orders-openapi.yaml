@@ -450,7 +450,7 @@ components:
           type: string
           description: The unique id of the OrderItem within the order.
         item:
-          $ref: '#/components/schemas/CatalogItem'
+          $ref: '#/components/schemas/Item'
           description: item details from the item catalog
         unitPrice:
           type: number
@@ -538,18 +538,25 @@ components:
           additionalProperties: {}
           description: object to store additional attributes
 
-    CatalogItem:
+    Item:
       type: object
       properties:
-        catalogItemId:
+        itemId:
           type: string
-          description: The unique id of the catalog item.
+          description: > 
+            The unique id of the item. The chosen value is retailer dependant. 
+            Could be a primary barcode, a SKU id, or some other unique identifer.
+        catalogId:
+          type: string
+          description: The unique id of the catalog to which this item belongs.
         description:
           type: array
           items:
             $ref: 'common-openapi.yaml#/components/schemas/NLSText'
-        barcodes:
+        aliases:
           type: array
+          description: >
+            A list of additional identifiers for the item. These could be barcodes, PLUs, or other identifers.
           items:
             type: string
         attributes:
