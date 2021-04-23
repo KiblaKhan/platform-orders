@@ -1,0 +1,62 @@
+openapi: 3.0.0
+servers:
+  - url: .
+security:
+  - bearerAuth: []
+
+info:
+  version: Working Draft
+  title: ECP common API components
+paths:
+  {}
+
+components:
+  schemas:
+
+    Metadata:
+      type: object
+      properties:
+        modelVersion:
+          description: >
+            The version of the software at the time that this entity was last committed to storage. Can be used to resolve backwards compatibility problems.
+          type: string
+        entityVersion:
+          description: >
+            The optimistic lock version of the entity. 
+          type: integer
+        creationTimestamp:
+          type: string
+          format: date-time
+          description: Creation timestamp
+        lastModificationTimestamp:
+          type: string
+          format: date-time
+          description: Last modification timestamp
+        lastModificationUser:
+          type: string
+          description: User of the last modification
+
+    NLSText:
+      type: object
+      properties:
+        languageCode:
+          type: string
+          description: the language code 
+        text:
+          type: string
+          description: the text represented in the language associated with the languageCode
+
+    ErrorResponse:
+      type: object
+      properties:
+        errorCode: 
+          type: string
+        errorMessage:
+          type: string
+
+    ErrorContainer:
+      type: object
+      properties:
+        error:
+          oneOf:
+            - $ref: '#/components/schemas/ErrorResponse'
