@@ -370,16 +370,6 @@ components:
   schemas:
     CreateOrderRequest:
       type: object
-      properties:
-        skuId:
-          type: string
-          description: A manually entered (or scanned) item identifier.
-        itemId:
-          type: string
-          description: The primary id of the item.
-        quantity:
-          type: number
-          description: The quantity of the item to add.
 
     AddItemRequest:
       type: object
@@ -444,10 +434,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OrderPayment'
-        taxes:
-          type: array
-          items:
-            $ref: '#/components/schemas/Tax'
         totals:
           $ref: '#/components/schemas/OrderTotal'
         orderState:
@@ -493,12 +479,6 @@ components:
         voided:
           type: boolean
           description: Indicates that this item was voided
-        salesUnitOfMeasure:
-          type: string
-          description: The sales unit of measure for this item (per piece, per weight, ...)
-        count:
-          type: number
-          description: The item count
         attributes:
           type: object
           additionalProperties: {}
@@ -539,6 +519,10 @@ components:
         itemCount:
           type: number
           description: The item count
+        taxes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tax'
 
     Tax:
       type: object
