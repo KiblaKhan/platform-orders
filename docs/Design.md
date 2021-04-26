@@ -42,11 +42,10 @@
 
 ```plantuml
 @startuml
-object Order {
+object Order <<Root aggregate>> {
   + String orderId
     OrderItem items[]
     OrderPayment payments[]
-    Tax taxes[]
     OrderTotal totals
     OrderStateEnum orderState
     Map attributes
@@ -62,13 +61,11 @@ object OrderStateEnum {
   - COMPLETED
 }
 
-object OrderItem {
+object OrderItem <<Entity>> {
   + String orderItemId
     Item catalogItem
     Amount unitPrice
     number quantity
-    String salesUnitOfMeasure
-    number count
     Amount grossAmount
     Amount netAmount
     Tax taxes[]
@@ -76,7 +73,7 @@ object OrderItem {
     Map attributes
 }
 
-object OrderPayment {
+object OrderPayment <<Entity>> {
   + orderPaymentId
     Amount authorizedAmount
     Tender tender
@@ -98,6 +95,7 @@ object OrderTotal {
   Amount grossAmount
   Amount netAmount
   number itemCount
+  Tax taxes[]
 }
 
 object Item {
@@ -116,7 +114,7 @@ object Item {
     Amount priceChangeMinimumAmount
     Amount priceChangeMaximumAmount
     boolean blockedForSale
-    number custerorMinimumAge
+    number customerMinimumAge
     number operatorMinimumAge
     String linkedItems[]
     boolean isDepositItem
@@ -145,13 +143,13 @@ object Metadata {
 
 Order *-- "n" OrderItem
 Order *-- "n" OrderPayment
-Order *-- "n" Tax
 Order *-- "1" OrderTotal
 Order *-- "1" OrderStateEnum
 Order *-- "1" Metadata
 OrderItem *-- "n" Tax
 OrderItem *-- "1" Item
 OrderPayment *-- "1" Tender
+OrderTotal *-- "n" Tax
 Item *-- "1" NLSText
 Tender *-- "1" NLSText
 @enduml
@@ -242,7 +240,7 @@ mapper .. addOrderItemCommand
 * Implement mongo orderRepository
 * Implement command handler for create order (call order factory and persist to the orderRepository)
 * Implement the get order query handler (query the orderRepository)
-* Implement OrderItemFactory?
+* Implement OrderItemFactory
 * Implement priceService (interface + minimal dummy Impl)
 * Implement itemService (interface + minimal dummy Impl)
 * Implement add item operation in the domain (e.g. update items, update total)
