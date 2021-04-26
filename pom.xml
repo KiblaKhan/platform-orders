@@ -21,8 +21,10 @@
     <release.number>0.0.1</release.number>
     <release.build>SNAPSHOT</release.build>
     <revision>${release.number}-${release.build}</revision>
+    <openapi.build.directory>${project.build.directory}/generated-openapi</openapi.build.directory>
     <ecp-dependencies-bom.version>${revision}</ecp-dependencies-bom.version>
     <ecp-framework.version>${revision}</ecp-framework.version>
+    <ecp-common-openapi.version>${revision}</ecp-common-openapi.version>
   </properties>
 
   <dependencyManagement>
@@ -38,48 +40,6 @@
       <!--#endregion-->
     </dependencies>
   </dependencyManagement>
-
-  <build>
-    <plugins>
-      <plugin>
-        <groupId>org.commonjava.maven.plugins</groupId>
-        <artifactId>directory-maven-plugin</artifactId>
-        <executions>
-          <execution>
-            <id>directories</id>
-            <goals>
-              <goal>directory-of</goal>
-            </goals>
-            <phase>initialize</phase>
-            <configuration>
-              <property>project.root.directory</property>
-              <project>
-                <groupId>com.tgcs.ecp.service</groupId>
-                <artifactId>orders</artifactId>
-              </project>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-      <plugin>
-        <groupId>it.traeck.tools.openapi</groupId>
-        <artifactId>openapi-validator-maven-plugin</artifactId>
-        <executions>
-          <execution>
-            <id>validate-openapi-orders</id>
-            <goals>
-              <goal>validate</goal>
-            </goals>
-            <configuration>
-              <inputSpec>${project.root.directory}/orders.yaml</inputSpec>
-              <outputPath>${project.root.directory}/target/generated-openapi</outputPath>
-              <outputFilename>orders</outputFilename>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-    </plugins>
-  </build>
 
   <repositories>
     <repository>

@@ -52,6 +52,70 @@
     <testSourceDirectory>${project.basedir}/src/test/java</testSourceDirectory>
     <plugins>
       <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>unpack-openapi-files</id>
+            <phase>initialize</phase>
+            <goals>
+              <goal>unpack</goal>
+            </goals>
+            <configuration>
+              <artifactItems>
+                <artifactItem>
+                  <groupId>com.tgcs.ecp.platform</groupId>
+                  <artifactId>common-openapi</artifactId>
+                  <version>${ecp-common-openapi.version}</version>
+                  <overWrite>true</overWrite>
+                </artifactItem>
+              </artifactItems>
+              <includes>**</includes>
+              <outputDirectory>${openapi.build.directory}</outputDirectory>
+              <overWriteReleases>true</overWriteReleases>
+              <overWriteSnapshots>true</overWriteSnapshots>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>copy-openapi-file</id>
+            <phase>initialize</phase>
+            <goals>
+              <goal>run</goal>
+            </goals>
+            <configuration>
+              <target>
+                <echo message="Copying project's OpenAPI yaml-file to the working dir" />
+                <copy file="${project.basedir}/../orders.yaml" todir="${openapi.build.directory}" />
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>it.traeck.tools.openapi</groupId>
+        <artifactId>openapi-validator-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>validate-openapi-orders</id>
+            <phase>initialize</phase>
+            <goals>
+              <goal>validate</goal>
+            </goals>
+            <configuration>
+              <inputSpec>${openapi.build.directory}/orders.yaml</inputSpec>
+              <outputPath>${openapi.build.directory}</outputPath>
+              <outputFilename>orders</outputFilename>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
         <groupId>org.openapitools</groupId>
         <artifactId>openapi-generator-maven-plugin</artifactId>
         <executions>
@@ -63,7 +127,7 @@
             </goals>
             <configuration>
               <verbose>true</verbose>
-              <inputSpec>${project.basedir}/../orders.yaml</inputSpec>
+              <inputSpec>${openapi.build.directory}/orders.yaml</inputSpec>
               <configOptions>
                 <ecpServicePackage>com.tgcs.ecp.orders.api.service</ecpServicePackage>
                 <ecpHandlerPackage>com.tgcs.ecp.orders.api.handler</ecpHandlerPackage>
@@ -96,7 +160,7 @@
               <goal>generate</goal>
             </goals>
             <configuration>
-              <inputSpec>${project.basedir}/../orders.yaml</inputSpec>
+              <inputSpec>${openapi.build.directory}/orders.yaml</inputSpec>
               <configOptions>
                 <ecpServicePackage>com.tgcs.ecp.orders.api.service</ecpServicePackage>
                 <ecpHandlerPackage>com.tgcs.ecp.orders.api.handler</ecpHandlerPackage>
@@ -127,7 +191,7 @@
               <goal>generate</goal>
             </goals>
             <configuration>
-              <inputSpec>${project.basedir}/../orders.yaml</inputSpec>
+              <inputSpec>${openapi.build.directory}/orders.yaml</inputSpec>
               <configOptions>
                 <ecpServicePackage>com.tgcs.ecp.orders.api.service</ecpServicePackage>
                 <ecpHandlerPackage>com.tgcs.ecp.orders.api.handler</ecpHandlerPackage>
@@ -158,7 +222,7 @@
               <goal>generate</goal>
             </goals>
             <configuration>
-              <inputSpec>${project.basedir}/../orders.yaml</inputSpec>
+              <inputSpec>${openapi.build.directory}/orders.yaml</inputSpec>
               <configOptions>
                 <ecpServicePackage>com.tgcs.ecp.orders.api.service</ecpServicePackage>
                 <ecpHandlerPackage>com.tgcs.ecp.orders.api.handler</ecpHandlerPackage>
@@ -189,7 +253,7 @@
               <goal>generate</goal>
             </goals>
             <configuration>
-              <inputSpec>${project.basedir}/../orders.yaml</inputSpec>
+              <inputSpec>${openapi.build.directory}/orders.yaml</inputSpec>
               <configOptions>
                 <ecpServicePackage>com.tgcs.ecp.orders.api.service</ecpServicePackage>
                 <ecpHandlerPackage>com.tgcs.ecp.orders.api.handler</ecpHandlerPackage>
