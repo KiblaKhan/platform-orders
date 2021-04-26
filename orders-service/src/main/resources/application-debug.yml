@@ -1,0 +1,8 @@
+spring:
+  profiles:
+    active: devel
+
+logging:
+  level:
+    org:
+      springframework: info

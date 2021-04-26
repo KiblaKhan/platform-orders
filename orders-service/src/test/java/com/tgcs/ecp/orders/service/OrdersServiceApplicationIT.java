@@ -1,0 +1,58 @@
+package com.tgcs.ecp.orders.service;
+
+import com.tgcs.ecp.orders.client.OrdersClient;
+import org.junit.Rule;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.MongoDBContainer;
+import org.testcontainers.containers.Network;
+import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+import java.util.concurrent.ExecutionException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.testcontainers.containers.Network.newNetwork;
+
+@Testcontainers
+@ExtendWith(SpringExtension.class)
+@EnableAutoConfiguration
+@SpringBootTest
+public class OrdersServiceApplicationIT
+{
+  @Rule
+  public static Network network = newNetwork();
+
+  private static final String mongoContainer = "mongodb";
+
+  @Container()
+  public static final MongoDBContainer mongo = new MongoDBContainer("mongo:4.4-bionic").withNetwork(network).withNetworkAliases(mongoContainer);
+
+  @Rule
+  public static final GenericContainer appContainer = new GenericContainer("orders:latest").withNetwork(network);
+
+  @Autowired
+  @Qualifier("ecpOrdersClient")
+  OrdersClient client;
+
+  @DynamicPropertySource
+  static void setProperties(DynamicPropertyRegistry registry)
+  {
+    mongo.start();
+    mongo.waitingFor(Wait.forListeningPort());
+
+    appContainer.addEnv("spring.data.mongodb.host", mongoContainer);
+    appContainer.start();
+    appContainer.waitingFor(Wait.forListeningPort());
+    registry.add("ecp.orders.client.port", appContainer.getMappedPort(8080)::intValue);
+  }
+}

@@ -1,20 +1,24 @@
 openapi: 3.0.0
 servers:
-  - url: .
+  - url: http://localhost
 security:
   - bearerAuth: []
 
 info:
-  version: Working Draft
-  title: ECP ordering API
+  version: 1.0.0
+  title: Orders Service
+  x-ecp-application-service: Orders
+  x-ecp-root-aggregates:
+    - Order
 paths:
   /orders:
     post:
       summary: >
-        Operation to create a new Order. 
+        Operation to create a new Order.
       tags:
         - order
       operationId: createOrder
+      x-ecp-operation-type: command
       requestBody:
         content:
           application/json:
@@ -42,6 +46,7 @@ paths:
       tags:
         - order
       operationId: getOrder
+      x-ecp-operation-type: query
       parameters:
       - in: path
         name: orderId
@@ -70,6 +75,7 @@ paths:
       tags:
         - order
       operationId: cancelOrder.
+      x-ecp-operation-type: command
       parameters:
       - in: path
         name: orderId
@@ -94,6 +100,7 @@ paths:
   /orders/{orderId}/{entityVersion}/items:
     post:
       operationId: addItemToOrder
+      x-ecp-operation-type: command
       summary: >
         Operation to add an item to the Order. Will attempt to add the specified item to the order. The resulting order will have the item added the the list of items.
         It will also have it's totals updated to include the added item.
@@ -136,6 +143,7 @@ paths:
   /orders/{orderId}/{entityVersion}/items/{orderItemId}/void:
     post:
       operationId: voidItemOnOrder
+      x-ecp-operation-type: command
       summary: >
         Operation to void an item on the Order. This will void the entire item, if you want to only remove a certain quantity 
         from the item then use the changeQuantity operation.
@@ -177,6 +185,7 @@ paths:
   /orders/{orderId}/{entityVersion}/items/{orderItemId}/quantity:
     post:
       operationId: changeItemQuantity
+      x-ecp-operation-type: command
       summary: >
         Operation to change the quantity of an item on the Order. Will attempt to set the quantity of the item to the specified quantity. 
       tags:
@@ -224,6 +233,7 @@ paths:
   /orders/{orderId}/{entityVersion}/items/{orderItemId}/unit-price:
     post:
       operationId: changeItemUnitPrice
+      x-ecp-operation-type: command
       summary: >
         Operation to change the price of an item in the Order. Attempts to set a new unitPrice for the item (i.e. the new price will apply for each quantity of the item). 
       tags:
@@ -271,6 +281,7 @@ paths:
   /orders/{orderId}/{entityVersion}/payments:
     post:
       operationId: addPaymentToOrder
+      x-ecp-operation-type: command
       summary: >
         Operation to add a payment to a Order. Will add the payment to the order. The resulting order will have it's totals updated to include the added payment.
       tags:
@@ -312,6 +323,7 @@ paths:
   /orders/{orderId}/{entityVersion}/payments/{orderPaymentId}/void:
     post:
       operationId: voidPaymentOnOrder
+      x-ecp-operation-type: command
       summary: >
         Operation to void a payment on the Order. Will attempt to void the payment on the order. 
       tags:
@@ -358,6 +370,16 @@ components:
   schemas:
     CreateOrderRequest:
       type: object
+      properties:
+        skuId:
+          type: string
+          description: A manually entered (or scanned) item identifier.
+        itemId:
+          type: string
+          description: The primary id of the item.
+        quantity:
+          type: number
+          description: The quantity of the item to add.
 
     AddItemRequest:
       type: object
@@ -404,7 +426,6 @@ components:
         tenderId:
           type: string
           description: The tender used for the payment.
-
 
     Order:
       type: object
@@ -472,9 +493,12 @@ components:
         voided:
           type: boolean
           description: Indicates that this item was voided
-        unitOfMeasure:
+        salesUnitOfMeasure:
           type: string
-          description: The unit of measure for this item (per piece, per weight, ...)
+          description: The sales unit of measure for this item (per piece, per weight, ...)
+        count:
+          type: number
+          description: The item count
         attributes:
           type: object
           additionalProperties: {}
@@ -512,9 +536,10 @@ components:
         netAmount: 
           description: The total amount including taxes and discounts.
           type: number    
+        itemCount:
+          type: number
+          description: The item count
 
-
-    
     Tax:
       type: object
       properties:
@@ -545,7 +570,7 @@ components:
           type: string
           description: > 
             The unique id of the item. The chosen value is retailer dependant. 
-            Could be a primary barcode, a SKU id, or some other unique identifer.
+            Could be a primary barcode, a SKU id, or some other unique identifier.
         catalogId:
           type: string
           description: The unique id of the catalog to which this item belongs.
@@ -556,9 +581,56 @@ components:
         aliases:
           type: array
           description: >
-            A list of additional identifiers for the item. These could be barcodes, PLUs, or other identifers.
+            A list of additional identifiers for the item. These could be barcodes, PLUs, or other identifiers.
           items:
             type: string
+        quantityRequired:
+          type: boolean
+          description: The required quantity
+        quantityAllowed:
+          type: boolean
+          description: Does this item allow quantity to be set
+        minimumQuantity:
+          type: number
+          description: The minimum quantity allowed to be set
+        maximumQuantity:
+          type: number
+          description: The maximum quantity allowed to be set
+        quantityChangeAllowed:
+          type: boolean
+          description: Item change quantity allowed
+        salesUnitOfMeasure:
+          type: string
+          description: The sales unit of measure for this item (per piece, per weight, ...)
+        priceEntryRequired:
+          type: boolean
+          description: Item price entry mandatory
+        priceChangeAllowed:
+          type: boolean
+          description: Allowed to change the price of the item
+        priceChangeMinimumAmount:
+          type: number
+          description: Minimum price allowed during price change
+        priceChangeMaximumAmount:
+          type: number
+          description: Maximum price allowed during price change
+        blockedForSale:
+          type: boolean
+          description: Item blocked for sale
+        customerMinimumAge:
+          type: number
+          description: Customer minimum age for item sale
+        operatorMinimumAge:
+          type: number
+          description: Operator minimum age for item sale
+        linkedItems:
+          type: array
+          items:
+            type: string
+          description: Array of linked items
+        isDepositItem:
+          type: boolean
+          description:
         attributes:
           type: object
           additionalProperties: {}

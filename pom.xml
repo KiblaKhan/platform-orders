@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    
+  <!-- Setting common variables used across modules -->
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.tgcs.ecp.platform</groupId>
+    <artifactId>parent</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.tgcs.ecp.service</groupId>
+  <artifactId>orders</artifactId>
+  <version>${revision}</version>
+  <packaging>pom</packaging>
+
+  <properties>
+    <github.repo>platform-orders</github.repo>
+    <release.number>0.0.1</release.number>
+    <release.build>SNAPSHOT</release.build>
+    <revision>${release.number}-${release.build}</revision>
+    <ecp-dependencies-bom.version>${revision}</ecp-dependencies-bom.version>
+    <ecp-framework.version>${revision}</ecp-framework.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!--#region BOMs -->
+      <dependency>
+        <groupId>com.tgcs.ecp.platform</groupId>
+        <artifactId>dependencies-bom</artifactId>
+        <version>${ecp-dependencies-bom.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <!--#endregion-->
+    </dependencies>
+  </dependencyManagement>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.commonjava.maven.plugins</groupId>
+        <artifactId>directory-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>directories</id>
+            <goals>
+              <goal>directory-of</goal>
+            </goals>
+            <phase>initialize</phase>
+            <configuration>
+              <property>project.root.directory</property>
+              <project>
+                <groupId>com.tgcs.ecp.service</groupId>
+                <artifactId>orders</artifactId>
+              </project>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>it.traeck.tools.openapi</groupId>
+        <artifactId>openapi-validator-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>validate-openapi-orders</id>
+            <goals>
+              <goal>validate</goal>
+            </goals>
+            <configuration>
+              <inputSpec>${project.root.directory}/orders.yaml</inputSpec>
+              <outputPath>${project.root.directory}/target/generated-openapi</outputPath>
+              <outputFilename>orders</outputFilename>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+  <repositories>
+    <repository>
+      <id>github</id>
+      <url>https://maven.pkg.github.com/tgcs-ecp/*</url>
+      <snapshots>
+        <enabled>true</enabled>
+      </snapshots>
+    </repository>
+  </repositories>
+
+  <modules>
+    <module>orders-api</module>
+    <module>orders-api-client-http</module>
+    <module>orders-api-controller-http</module>
+    <module>orders-application</module>
+    <module>orders-domain</module>
+    <module>orders-repository</module>
+    <module>orders-repository-mongodb</module>
+    <module>orders-service</module>
+    <module>orders-mapper</module>
+  </modules>
+
+</project>
