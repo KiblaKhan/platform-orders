@@ -19,12 +19,6 @@ paths:
         - order
       operationId: createOrder
       x-ecp-operation-type: command
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateOrderRequest'
-        required: true
       responses:
         200:
           description: Order created.
@@ -368,9 +362,6 @@ components:
       scheme: bearer
 
   schemas:
-    CreateOrderRequest:
-      type: object
-
     AddItemRequest:
       type: object
       required:
