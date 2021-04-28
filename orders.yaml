@@ -1,0 +1,630 @@
+openapi: 3.0.0
+servers:
+  - url: http://localhost
+security:
+  - bearerAuth: []
+
+info:
+  version: 1.0.0
+  title: Orders Service
+  x-ecp-application-service: Orders
+  x-ecp-root-aggregates:
+    - Order
+paths:
+  /orders:
+    post:
+      summary: >
+        Operation to create a new Order.
+      tags:
+        - order
+      operationId: createOrder
+      x-ecp-operation-type: command
+      responses:
+        200:
+          description: Order created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        default:
+          description: An unexpected error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+
+  /orders/{orderId}:
+    get:
+      summary: >
+        Operation to retrieve an existing Order. 
+      tags:
+        - order
+      operationId: getOrder
+      x-ecp-operation-type: query
+      parameters:
+      - in: path
+        name: orderId
+        description: The unique id of the Order.
+        required: true
+        schema:
+          type: string
+      responses:
+        200:
+          description: Order retrieved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        default:
+          description: An unexpected error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+
+  /orders/{orderId}/cancellation:
+    post:
+      summary: >
+        Operation to cancel a Order. Will attempt to cancel the order and void any associated payments to effectively undo the order.
+      tags:
+        - order
+      operationId: cancelOrder.
+      x-ecp-operation-type: command
+      parameters:
+      - in: path
+        name: orderId
+        description: The unique id of the Order.
+        required: true
+        schema:
+          type: string
+      responses:
+        200:
+          description: Order cancelled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        default:
+          description: An unexpected error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+
+  /orders/{orderId}/{entityVersion}/items:
+    post:
+      operationId: addItemToOrder
+      x-ecp-operation-type: command
+      summary: >
+        Operation to add an item to the Order. Will attempt to add the specified item to the order. The resulting order will have the item added the the list of items.
+        It will also have it's totals updated to include the added item.
+      tags:
+        - order-items
+      parameters:
+      - in: path
+        name: orderId
+        description: The unique id of the Order.
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: entityVersion
+        description: The entity version of the Order.
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddItemRequest'
+        description: item add request object
+        required: true
+      responses:
+        200:
+          description: Item added.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        default:
+          description: An unexpected error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+
+  /orders/{orderId}/{entityVersion}/items/{orderItemId}/void:
+    post:
+      operationId: voidItemOnOrder
+      x-ecp-operation-type: command
+      summary: >
+        Operation to void an item on the Order. This will void the entire item, if you want to only remove a certain quantity 
+        from the item then use the changeQuantity operation.
+      tags:
+        - order-items
+      parameters:
+      - in: path
+        name: orderId
+        description: The unique id of the Order.
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: entityVersion
+        description: The entity version of the Order.
+        required: true
+        schema:
+          type: integer
+      - in: path
+        name: orderItemId
+        description: The id of the OrderItem to void.
+        required: true
+        schema:
+          type: string
+      responses:
+        200:
+          description: Item voided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        default:
+          description: An unexpected error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+
+  /orders/{orderId}/{entityVersion}/items/{orderItemId}/quantity:
+    post:
+      operationId: changeItemQuantity
+      x-ecp-operation-type: command
+      summary: >
+        Operation to change the quantity of an item on the Order. Will attempt to set the quantity of the item to the specified quantity. 
+      tags:
+        - order-items 
+      parameters:
+      - in: path
+        name: orderId
+        description: The unique id of the Order.
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: entityVersion
+        description: The entity version of the Order.
+        required: true
+        schema:
+          type: integer
+      - in: path
+        name: orderItemId
+        description: The id of the OrderItem of which the quantity should be changed.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeItemQuantityRequest'
+        description: item quantity change request object
+        required: true
+      responses:
+        200:
+          description: Item quantity changed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        default:
+          description: An unexpected error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+
+  /orders/{orderId}/{entityVersion}/items/{orderItemId}/unit-price:
+    post:
+      operationId: changeItemUnitPrice
+      x-ecp-operation-type: command
+      summary: >
+        Operation to change the price of an item in the Order. Attempts to set a new unitPrice for the item (i.e. the new price will apply for each quantity of the item). 
+      tags:
+        - order-items
+      parameters:
+      - in: path
+        name: orderId
+        description: The unique id of the Order.
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: entityVersion
+        description: The entity version of the Order.
+        required: true
+        schema:
+          type: integer
+      - in: path
+        name: orderItemId
+        description: The id of the SaleOrderItem of which to change the unit price.
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeItemUnitPriceRequest'
+        description: item change price request object
+        required: true
+      responses:
+        200:
+          description: Item unit price changed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        default:
+          description: An unexpected error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+
+  /orders/{orderId}/{entityVersion}/payments:
+    post:
+      operationId: addPaymentToOrder
+      x-ecp-operation-type: command
+      summary: >
+        Operation to add a payment to a Order. Will add the payment to the order. The resulting order will have it's totals updated to include the added payment.
+      tags:
+        - order-payments
+      parameters:
+      - in: path
+        name: orderId
+        description: The unique id of the Order.
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: entityVersion
+        description: The entity version of the Order.
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddPaymentRequest'
+        description: add payment request object
+        required: true
+      responses:
+        200:
+          description: Payment added.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        default:
+          description: An unexpected error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+
+  /orders/{orderId}/{entityVersion}/payments/{orderPaymentId}/void:
+    post:
+      operationId: voidPaymentOnOrder
+      x-ecp-operation-type: command
+      summary: >
+        Operation to void a payment on the Order. Will attempt to void the payment on the order. 
+      tags:
+        - order-payments
+      parameters:
+      - in: path
+        name: orderId
+        description: The unique id of the Order.
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: entityVersion
+        description: The entity version of the Order.
+        required: true
+        schema:
+          type: integer
+      - in: path
+        name: orderPaymentId
+        description: The id of the OrderPayment to void.
+        required: true
+        schema:
+          type: string
+      responses:
+        200:
+          description: Payment voided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        default:
+          description: An unexpected error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+
+  schemas:
+    AddItemRequest:
+      type: object
+      required:
+        - quantity
+      properties:
+        skuId:
+          type: string
+          description: A manually entered (or scanned) item identifier.
+        itemId:
+          type: string
+          description: The primary id of the item.
+        quantity:
+          type: number
+          description: The quantity of the item to add.
+
+    ChangeItemQuantityRequest:
+      type: object
+      required:
+        - quantity
+      properties:
+        quantity:
+          type: number
+          description: The new quantity for the item.
+
+    ChangeItemUnitPriceRequest:
+      type: object
+      required:
+        - unitPrice
+      properties:
+        quantity:
+          type: number
+          description: The new unit price for the item.
+
+    AddPaymentRequest:
+      type: object
+      required:
+        - authorizedAmount
+        - tenderId
+      properties:
+        authorizedAmount:
+          type: number
+          description: The amount that was paid and should be added to the order.
+        tenderId:
+          type: string
+          description: The tender used for the payment.
+
+    Order:
+      type: object
+      properties:
+        metadata:
+          $ref: 'common-openapi.yaml#/components/schemas/Metadata'
+          description: common metadata for objects
+        orderId:
+          type: string
+          description: The unique id of the order.
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderPayment'
+        totals:
+          $ref: '#/components/schemas/OrderTotal'
+        orderState:
+          type: string
+          enum:
+            - BASKET
+            - CHECKOUT
+            - SUBMITTED
+            - EXPIRED
+            - CANCELLED
+            - COMPLETED
+        attributes:
+          type: object
+          additionalProperties: {}
+          description: object to store additional attributes
+
+    OrderItem:
+      type: object
+      properties:
+        orderItemId:
+          type: string
+          description: The unique id of the OrderItem within the order.
+        item:
+          $ref: '#/components/schemas/Item'
+          description: item details from the item catalog
+        unitPrice:
+          type: number
+          description: The price of a single unitOfMeasure of this item
+        quantity:
+          type: number
+          description: The quantity sold of this item
+        grossAmount:
+          type: number
+          description: The total amount to pay for the item excluding taxes and discounts
+        netAmount:
+          type: number
+          description: The total amount to pay for the item including taxes and discounts
+        taxes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tax'
+          description: Array with all taxes that apply to this item
+        voided:
+          type: boolean
+          description: Indicates that this item was voided
+        attributes:
+          type: object
+          additionalProperties: {}
+          description: object to store additional attributes
+
+    OrderPayment:
+      type: object
+      properties:
+        orderPaymentId:
+          type: string
+          description: The unique id of the orderPayment within the order.
+        authorizedAmount:
+          type: number
+          description: The authorized amount of the payment
+        tender:
+          $ref: '#/components/schemas/Tender'
+          description: tender details
+        voided:
+          type: boolean
+          description: Indicates that this payment was voided
+        attributes:
+          type: object
+          additionalProperties: {}
+          description: object to store additional attributes
+
+    OrderTotal:
+      type: object
+      properties:
+        discountAmount:
+          description: The total discount amount applied.
+          type: number
+        grossAmount: 
+          description: The total amount excluding taxes and discounts.
+          type: number
+        netAmount: 
+          description: The total amount including taxes and discounts.
+          type: number    
+        itemCount:
+          type: number
+          description: The item count
+        taxes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tax'
+
+    Tax:
+      type: object
+      properties:
+        taxAmount:
+          type: number
+          description: The tax amount
+        taxRate:
+          type: number
+          description: The tax rate
+        rateType:
+          type: string
+          description: The tax type (could be percentage, amount, ...)
+        taxGroup:
+          type: string
+          description: The tax group
+        indicator:
+          type: string
+          description: The tax indicator
+        attributes:
+          type: object
+          additionalProperties: {}
+          description: object to store additional attributes
+
+    Item:
+      type: object
+      properties:
+        itemId:
+          type: string
+          description: > 
+            The unique id of the item. The chosen value is retailer dependant. 
+            Could be a primary barcode, a SKU id, or some other unique identifier.
+        catalogId:
+          type: string
+          description: The unique id of the catalog to which this item belongs.
+        description:
+          type: array
+          items:
+            $ref: 'common-openapi.yaml#/components/schemas/NLSText'
+        aliases:
+          type: array
+          description: >
+            A list of additional identifiers for the item. These could be barcodes, PLUs, or other identifiers.
+          items:
+            type: string
+        quantityRequired:
+          type: boolean
+          description: The required quantity
+        quantityAllowed:
+          type: boolean
+          description: Does this item allow quantity to be set
+        minimumQuantity:
+          type: number
+          description: The minimum quantity allowed to be set
+        maximumQuantity:
+          type: number
+          description: The maximum quantity allowed to be set
+        quantityChangeAllowed:
+          type: boolean
+          description: Item change quantity allowed
+        salesUnitOfMeasure:
+          type: string
+          description: The sales unit of measure for this item (per piece, per weight, ...)
+        priceEntryRequired:
+          type: boolean
+          description: Item price entry mandatory
+        priceChangeAllowed:
+          type: boolean
+          description: Allowed to change the price of the item
+        priceChangeMinimumAmount:
+          type: number
+          description: Minimum price allowed during price change
+        priceChangeMaximumAmount:
+          type: number
+          description: Maximum price allowed during price change
+        blockedForSale:
+          type: boolean
+          description: Item blocked for sale
+        customerMinimumAge:
+          type: number
+          description: Customer minimum age for item sale
+        operatorMinimumAge:
+          type: number
+          description: Operator minimum age for item sale
+        linkedItems:
+          type: array
+          items:
+            type: string
+          description: Array of linked items
+        isDepositItem:
+          type: boolean
+          description:
+        attributes:
+          type: object
+          additionalProperties: {}
+          description: object to store additional attributes
+
+    Tender:
+      type: object
+      properties:
+        tenderId:
+          type: string
+          description: The unique id of the configured tender.
+        description:
+          type: array
+          items:
+            $ref: 'common-openapi.yaml#/components/schemas/NLSText'
+        currencyCode:
+          type: string
+          description: currency code in ISO 4217 
+        attributes:
+          type: object
+          additionalProperties: {}
+          description: object to store additional attributes

@@ -1,0 +1,5 @@
+ecp:
+  orders:
+    client:
+      address: localhost
+      port: 8080

@@ -1,0 +1,14 @@
+ecp:
+  bus:
+    exchanger-name: 'ecp-bus-events'
+    orders:
+      queue-name: 'orders-listener'
+      topic: 'orders.%s'
+spring:
+  profiles:
+    active: rabbitmq
+  rabbitmq:
+    host: ${RABBITMQ_ADDRESS:localhost}
+    port: ${RABBITMQ_PORT:5772}
+    username: ${MONGODB_USERNAME:conn_ecp}
+    password: ${MONGODB_PASSWORD:ecp123456}

@@ -1,0 +1,32 @@
+{
+  "groups": [
+    {
+      "name": "ecp.orders.client",
+      "type": "com.tgcs.ecp.orders.api.client.http.config.OrdersClientProperties",
+      "sourceType": "com.tgcs.ecp.orders.api.client.http.config.OrdersClientProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "ecp.orders.client.address",
+      "type": "java.lang.String",
+      "defaultValue": "orders"
+    },
+    {
+      "name": "ecp.orders.client.port",
+      "type": "java.lang.Integer",
+      "defaultValue": 8080
+    }
+  ],
+  "hints": [
+    {
+      "name": "ecp.orders.client.port",
+      "values": [
+        {
+          "value": "8080",
+          "description": "Enable mock repository."
+        }
+      ]
+    }
+  ]
+}
