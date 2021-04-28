@@ -1,0 +1,34 @@
+name: Publish SNAPSHOT artifacts to GitHub Packages
+on:
+  # workflow_dispatch enables manual workflow start
+  workflow_dispatch:
+  # start this workflow on pushes to the maim branch, except some paths that don't affect the code and artifacts don't need to be updated
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '.gitignore'
+      - '*.md'
+      - 'docs/**'
+      - '.github/**'
+
+# allow only one running instance of this workflow for the main branch
+concurrency: 
+  group: release-snapshot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      # clones the current project
+      - uses: actions/checkout@v2
+      # sets up a Maven settings.xml file that contains the GitHub Package Registry credentials
+      - uses: actions/setup-java@v1
+        with:
+          java-version: 11
+      # publishes artifacts
+      - name: Publish packages
+        run: mvn deploy --batch-mode --no-transfer-progress -DskipTests
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUBPAT }}
