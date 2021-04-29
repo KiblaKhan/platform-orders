@@ -2,6 +2,7 @@ package com.tgcs.ecp.orders.repository.mongodb;
 
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
+import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.bson.types.ObjectId;
 import org.slf4j.Logger;
@@ -63,7 +64,7 @@ public class OrdersRepositoryImpl implements OrdersRepository {
 
 // TODO: remove this once the mapper is available.
 interface OrderMapper {
-  com.tgcs.ecp.orders.model.Order convertToDto(Order entity);
+  OrderDto convertToDto(Order entity);
 
-  Order convertToEntity(com.tgcs.ecp.orders.model.Order dto);
+  Order convertToEntity(OrderDto dto);
 }
