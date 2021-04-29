@@ -2,6 +2,7 @@ package com.tgcs.ecp.orders.repository.mongodb;
 
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
+import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.bson.types.ObjectId;
@@ -14,11 +15,11 @@ public class OrdersRepositoryImpl implements OrdersRepository {
   private static final Logger logger = LoggerFactory.getLogger(OrdersRepositoryImpl.class);
 
   private final SpringDataOrdersRepository repository;
-  private OrderMapper mapper;
+  private final OrderMapper mapper;
 
-  public OrdersRepositoryImpl(SpringDataOrdersRepository repository) {
+  public OrdersRepositoryImpl(SpringDataOrdersRepository repository, OrderMapper mapper) {
     this.repository = repository;
-    // TODO: need to add the mapper
+    this.mapper = mapper;
   }
 
   @Override
@@ -60,11 +61,4 @@ public class OrdersRepositoryImpl implements OrdersRepository {
     }
     return orderId.hasValue();
   }
-}
-
-// TODO: remove this once the mapper is available.
-interface OrderMapper {
-  OrderDto convertToDto(Order entity);
-
-  Order convertToEntity(OrderDto dto);
 }
