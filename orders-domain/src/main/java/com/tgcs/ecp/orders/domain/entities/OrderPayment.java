@@ -21,17 +21,6 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId> implements Aggr
     super(identifier);
   }
 
-  public OrderPaymentId getOrderPaymentId()
-  {
-    return orderPaymentId;
-  }
-
-  public OrderPayment setOrderPaymentId(OrderPaymentId orderPaymentId)
-  {
-    this.orderPaymentId = orderPaymentId;
-    return this;
-  }
-
   public BigDecimal getAuthorizedAmount()
   {
     return authorizedAmount;

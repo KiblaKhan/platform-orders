@@ -26,18 +26,6 @@ public class OrderItem extends AbstractEntity<OrderItemId> implements AggregateR
     super(identifier);
   }
 
-
-  public OrderItemId getOrderItemId()
-  {
-    return orderItemId;
-  }
-
-  public OrderItem setOrderItemId(OrderItemId orderItemId)
-  {
-    this.orderItemId = orderItemId;
-    return this;
-  }
-
   public Item getCatalogItem()
   {
     return catalogItem;
