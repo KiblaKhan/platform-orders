@@ -6,6 +6,7 @@ import com.tgcs.ecp.orders.api.handler.OrdersCommandHandler;
 import com.tgcs.ecp.orders.application.OrdersFactory;
 import com.tgcs.ecp.orders.application.handler.CreateOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
+import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,10 +22,11 @@ public class OrdersApplicationServiceAutoConfig {
   CreateOrderCommandHandler createOrderCommandHandler(
       OrdersDomainService service,
       OrdersRepository repository,
-      @Qualifier("ecpOrdersCommandDispatcher") OrdersCommandDispatcher dispatcher
+      @Qualifier("ecpOrdersCommandDispatcher") OrdersCommandDispatcher dispatcher,
+      OrderMapper mapper
   ) {
     logger.debug("Create CreateOrderCommandHandler");
-    var handler = new CreateOrderCommandHandlerImpl(service, repository);
+    var handler = new CreateOrderCommandHandlerImpl(service, repository, mapper);
     dispatcher.registerHandler((OrdersCommandHandler) handler);
     return handler;
   }
