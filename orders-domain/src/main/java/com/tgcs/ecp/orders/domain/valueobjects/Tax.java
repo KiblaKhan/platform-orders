@@ -12,6 +12,16 @@ public class Tax
   private String indicator;
   private HashMap<String, Object> attributes;
 
+  public Tax()
+  {
+    this.taxAmount = new CurrencyAmount();
+    this.taxRate = BigDecimal.ZERO;
+    this.rateType = "";
+    this.taxGroup = "";
+    this.indicator = "";
+    this.attributes = new HashMap<>();
+  }
+
   public CurrencyAmount getTaxAmount()
   {
     return taxAmount;

@@ -5,6 +5,12 @@ public class NLSText
   private String languageCode;
   private String text;
 
+  public NLSText()
+  {
+    this.languageCode = "";
+    this.text = "";
+  }
+
   public String getLanguageCode()
   {
     return languageCode;

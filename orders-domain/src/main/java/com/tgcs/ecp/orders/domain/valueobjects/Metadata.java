@@ -10,6 +10,15 @@ public class Metadata
   private OffsetDateTime lastModificationTimestamp;
   private String lastModificationUser;
 
+  public Metadata()
+  {
+    this.modelVersion = "";
+    this.entityVersion = 1;
+    this.creationTimestamp = OffsetDateTime.now();
+    this.lastModificationTimestamp = OffsetDateTime.now();
+    this.lastModificationUser = "";
+  }
+
   public String getModelVersion()
   {
     return modelVersion;

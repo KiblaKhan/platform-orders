@@ -426,7 +426,7 @@ components:
           items:
             $ref: '#/components/schemas/OrderPaymentDto'
         totals:
-          $ref: '#/components/schemas/OrderTotal'
+          $ref: '#/components/schemas/OrderTotalDto'
         orderState:
           type: string
           enum:
@@ -465,7 +465,7 @@ components:
         taxes:
           type: array
           items:
-            $ref: '#/components/schemas/Tax'
+            $ref: '#/components/schemas/TaxDto'
           description: Array with all taxes that apply to this item
         voided:
           type: boolean
@@ -485,7 +485,7 @@ components:
           type: number
           description: The authorized amount of the payment
         tender:
-          $ref: '#/components/schemas/Tender'
+          $ref: '#/components/schemas/TenderDto'
           description: tender details
         voided:
           type: boolean
@@ -495,7 +495,7 @@ components:
           additionalProperties: {}
           description: object to store additional attributes
 
-    OrderTotal:
+    OrderTotalDto:
       type: object
       properties:
         discountAmount:
@@ -513,9 +513,9 @@ components:
         taxes:
           type: array
           items:
-            $ref: '#/components/schemas/Tax'
+            $ref: '#/components/schemas/TaxDto'
 
-    Tax:
+    TaxDto:
       type: object
       properties:
         taxAmount:
@@ -611,7 +611,7 @@ components:
           additionalProperties: {}
           description: object to store additional attributes
 
-    Tender:
+    TenderDto:
       type: object
       properties:
         tenderId:

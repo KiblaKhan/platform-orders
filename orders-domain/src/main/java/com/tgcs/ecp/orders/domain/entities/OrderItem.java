@@ -2,8 +2,8 @@ package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.core.AbstractEntity;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
-import com.tgcs.ecp.orders.domain.valueobjects.Item;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 
 import java.math.BigDecimal;
@@ -13,7 +13,7 @@ import java.util.List;
 
 public class OrderItem extends AbstractEntity<OrderItemId>
 {
-  private Item catalogItem;
+  private CatalogItem catalogItem;
   private CurrencyAmount unitPrice;
   private BigDecimal quantity;
   private CurrencyAmount grossAmount;
@@ -25,7 +25,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
   public OrderItem(OrderItemId id)
   {
     super(id);
-    this.catalogItem = new Item();
+    this.catalogItem = new CatalogItem();
     this.unitPrice = new CurrencyAmount();
     this.quantity = BigDecimal.ZERO;
     this.grossAmount = new CurrencyAmount();
@@ -35,12 +35,12 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     this.attributes = new HashMap<>();
   }
 
-  public Item getCatalogItem()
+  public CatalogItem getItem()
   {
     return catalogItem;
   }
 
-  public OrderItem setCatalogItem(Item catalogItem)
+  public OrderItem setItem(CatalogItem catalogItem)
   {
     this.catalogItem = catalogItem;
     return this;
