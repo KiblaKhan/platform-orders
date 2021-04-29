@@ -391,7 +391,7 @@ components:
       required:
         - unitPrice
       properties:
-        quantity:
+        unitPrice:
           type: number
           description: The new unit price for the item.
 
