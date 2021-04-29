@@ -29,10 +29,8 @@ public interface OrderMapperMapstruct extends OrderMapper
   Order convertToEntity(OrderDto order);
 
   //region Collections Utility methods
-  @Mapping(target = "id", ignore = true)
   List<OrderItem> orderItemDtoToOrderItem(List<OrderItemDto> itemsDto);
 
-  @Mapping(target = "id", ignore = true)
   List<OrderItemDto> orderItemToOrderItemDto(List<OrderItem> items);
 
   List<OrderPayment> orderPaymentDtoToOrderPayment(List<OrderPaymentDto> paymentsDto);
@@ -47,6 +45,17 @@ public interface OrderMapperMapstruct extends OrderMapper
   @Mapping(source = "isDepositItem", target = "depositItem")
   Item ItemDtoToItem(ItemDto itemDto);
 
+  @Mapping(target = "orderItemId", source = "id")
+  OrderItemDto convertToDto(OrderItem item);
+
+  @Mapping(target = "id", source = "orderItemId")
+  OrderItem convertToEntity(OrderItemDto item);
+
+  @Mapping(target = "orderPaymentId", source = "id")
+  OrderPaymentDto convertToDto(OrderPayment payment);
+
+  @Mapping(target = "id", source = "orderPaymentId")
+  OrderPayment convertToEntity(OrderPaymentDto payment);
 
 
   //region utility methods for IDs
