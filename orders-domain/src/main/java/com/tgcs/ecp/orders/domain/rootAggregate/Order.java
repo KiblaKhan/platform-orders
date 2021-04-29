@@ -26,17 +26,6 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     super(id);
   }
 
-  public OrderId getOrderId()
-  {
-    return orderId;
-  }
-
-  public Order setOrderId(OrderId orderId)
-  {
-    this.orderId = orderId;
-    return this;
-  }
-
   public OrderItem[] getItems()
   {
     return items;
