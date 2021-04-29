@@ -7,7 +7,6 @@ import java.math.BigDecimal;
 public interface OrdersDomainService
 {
   Order createOrder();
-  Order getOrder(String orderId);
   Order cancelOrder(String orderId);
   Order addItemToOrder(String orderId, Integer entityVersion, String skuId, String itemId, BigDecimal quantity);
   Order voidItemOnOrder(String orderId, Integer entityVersion, String orderItemId);
