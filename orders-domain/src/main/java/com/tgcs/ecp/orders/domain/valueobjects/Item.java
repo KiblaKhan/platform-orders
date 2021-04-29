@@ -10,21 +10,21 @@ public class Item
   private String itemId;
   private List<NLSText> description;
   private List<String> aliases;
-  private boolean isQuantityRequired;
-  private boolean isQuantityAllowed;
+  private boolean quantityRequired;
+  private boolean quantityAllowed;
   private BigDecimal minimumQuantity;
   private BigDecimal maximumQuantity;
-  private boolean isQuantityChangeAllowed;
+  private boolean quantityChangeAllowed;
   private UnitOfMeasure salesUnitOfMeasure;
-  private boolean isPriceEntryRequired;
-  private boolean isPriceChangeAllowed;
+  private boolean priceEntryRequired;
+  private boolean priceChangeAllowed;
   private CurrencyAmount priceChangeMinimumAmount;
   private CurrencyAmount priceChangeMaximumAmount;
-  private boolean isBlockedForSale;
+  private boolean blockedForSale;
   private int customerMinimumAge;
   private int operatorMinimumAge;
   private List<String> linkedItems;
-  private boolean isDepositItem;
+  private boolean depositItem;
   private HashMap<String, Object> attributes;
 
   public String getCatalogId()
@@ -73,23 +73,23 @@ public class Item
 
   public boolean isQuantityRequired()
   {
-    return isQuantityRequired;
+    return quantityRequired;
   }
 
   public Item setQuantityRequired(boolean quantityRequired)
   {
-    isQuantityRequired = quantityRequired;
+    this.quantityRequired = quantityRequired;
     return this;
   }
 
   public boolean isQuantityAllowed()
   {
-    return isQuantityAllowed;
+    return quantityAllowed;
   }
 
   public Item setQuantityAllowed(boolean quantityAllowed)
   {
-    isQuantityAllowed = quantityAllowed;
+    this.quantityAllowed = quantityAllowed;
     return this;
   }
 
@@ -117,12 +117,12 @@ public class Item
 
   public boolean isQuantityChangeAllowed()
   {
-    return isQuantityChangeAllowed;
+    return quantityChangeAllowed;
   }
 
   public Item setQuantityChangeAllowed(boolean quantityChangeAllowed)
   {
-    isQuantityChangeAllowed = quantityChangeAllowed;
+    this.quantityChangeAllowed = quantityChangeAllowed;
     return this;
   }
 
@@ -139,23 +139,23 @@ public class Item
 
   public boolean isPriceEntryRequired()
   {
-    return isPriceEntryRequired;
+    return priceEntryRequired;
   }
 
   public Item setPriceEntryRequired(boolean priceEntryRequired)
   {
-    isPriceEntryRequired = priceEntryRequired;
+    this.priceEntryRequired = priceEntryRequired;
     return this;
   }
 
   public boolean isPriceChangeAllowed()
   {
-    return isPriceChangeAllowed;
+    return priceChangeAllowed;
   }
 
   public Item setPriceChangeAllowed(boolean priceChangeAllowed)
   {
-    isPriceChangeAllowed = priceChangeAllowed;
+    this.priceChangeAllowed = priceChangeAllowed;
     return this;
   }
 
@@ -183,12 +183,12 @@ public class Item
 
   public boolean isBlockedForSale()
   {
-    return isBlockedForSale;
+    return blockedForSale;
   }
 
   public Item setBlockedForSale(boolean blockedForSale)
   {
-    isBlockedForSale = blockedForSale;
+    this.blockedForSale = blockedForSale;
     return this;
   }
 
@@ -227,12 +227,12 @@ public class Item
 
   public boolean isDepositItem()
   {
-    return isDepositItem;
+    return depositItem;
   }
 
   public Item setDepositItem(boolean depositItem)
   {
-    isDepositItem = depositItem;
+    this.depositItem = depositItem;
     return this;
   }
 
