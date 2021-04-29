@@ -1,8 +1,6 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
-public enum UnitOfMeasure
+public class UnitOfMeasure
 {
-  PIECE,
-  KG
-  //todo add moar
+  private String uom;
 }

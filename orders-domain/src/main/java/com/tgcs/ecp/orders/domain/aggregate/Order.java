@@ -24,6 +24,11 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   protected Order(OrderId id)
   {
     super(id);
+    this.items = null;
+    this.payments = null;
+    this.orderState = OrderStateEnum.BASKET;
+    this.attributes = new HashMap<>();
+    this.metadata = null;
   }
 
   public List<OrderItem> getItems()
