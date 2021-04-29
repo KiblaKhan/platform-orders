@@ -22,27 +22,46 @@ public class OrdersRepositoryImpl implements OrdersRepository {
 
   @Override
   public OrderId generateId() {
-    // TODO: what id strategy do we want to use?
+    // TODO: what id strategy do we want to use? This just makes a string from a mongo object id.
     return new OrderId(new ObjectId().toString());
   }
 
   @Override
   public Optional<Order> findById(OrderId id) {
-    return repository.findById(id.getValue()).map(mapper::convertToEntity);
+    if (isValidOrderId(id)) {
+      return repository.findById(id.getValue()).map(mapper::convertToEntity);
+    }
+    else {
+      return Optional.empty();
+    }
   }
 
   @Override
   public void deleteById(OrderId id) {
-    repository.deleteById(id.getValue());
+    if (isValidOrderId(id)) {
+      repository.deleteById(id.getValue());
+    }
   }
 
   @Override
   public Order save(Order order) {
+    if (order == null) {
+      return null;
+    }
+
     var dto = mapper.convertToDto(order);
     return mapper.convertToEntity(repository.save(dto));
   }
+
+  private boolean isValidOrderId(OrderId orderId) {
+    if (orderId == null) {
+      return false;
+    }
+    return orderId.hasValue();
+  }
 }
 
+// TODO: remove this once the mapper is available.
 interface OrderMapper {
   com.tgcs.ecp.orders.model.Order convertToDto(Order entity);
 
