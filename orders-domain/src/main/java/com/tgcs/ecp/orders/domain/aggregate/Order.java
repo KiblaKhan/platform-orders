@@ -9,6 +9,7 @@ import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
@@ -21,14 +22,15 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   private HashMap<String, Object> attributes;
   private Metadata metadata;
 
-  protected Order(OrderId id)
+  public Order(OrderId id)
   {
     super(id);
-    this.items = null;
-    this.payments = null;
+    this.items = new ArrayList<>();
+    this.payments = new ArrayList<>();
+    this.totals = new OrderTotal();
     this.orderState = OrderStateEnum.BASKET;
     this.attributes = new HashMap<>();
-    this.metadata = null;
+    this.metadata = new Metadata().setEntityVersion(1);
   }
 
   public List<OrderItem> getItems()

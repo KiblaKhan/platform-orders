@@ -18,8 +18,8 @@ public class Item
   private UnitOfMeasure salesUnitOfMeasure;
   private boolean isPriceEntryRequired;
   private boolean isPriceChangeAllowed;
-  private BigDecimal priceChangeMinimumAmount;
-  private BigDecimal priceChangeMaximumAmount;
+  private CurrencyAmount priceChangeMinimumAmount;
+  private CurrencyAmount priceChangeMaximumAmount;
   private boolean isBlockedForSale;
   private int customerMinimumAge;
   private int operatorMinimumAge;
@@ -159,23 +159,23 @@ public class Item
     return this;
   }
 
-  public BigDecimal getPriceChangeMinimumAmount()
+  public CurrencyAmount getPriceChangeMinimumAmount()
   {
     return priceChangeMinimumAmount;
   }
 
-  public Item setPriceChangeMinimumAmount(BigDecimal priceChangeMinimumAmount)
+  public Item setPriceChangeMinimumAmount(CurrencyAmount priceChangeMinimumAmount)
   {
     this.priceChangeMinimumAmount = priceChangeMinimumAmount;
     return this;
   }
 
-  public BigDecimal getPriceChangeMaximumAmount()
+  public CurrencyAmount getPriceChangeMaximumAmount()
   {
     return priceChangeMaximumAmount;
   }
 
-  public Item setPriceChangeMaximumAmount(BigDecimal priceChangeMaximumAmount)
+  public Item setPriceChangeMaximumAmount(CurrencyAmount priceChangeMaximumAmount)
   {
     this.priceChangeMaximumAmount = priceChangeMaximumAmount;
     return this;

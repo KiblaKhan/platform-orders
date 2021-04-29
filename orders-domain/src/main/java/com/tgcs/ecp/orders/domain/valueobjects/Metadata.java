@@ -6,8 +6,8 @@ public class Metadata
 {
   private String modelVersion;
   private int entityVersion;
-  private OffsetDateTime creationTimeStamp;
-  private OffsetDateTime  lastModificationTimeStamp;
+  private OffsetDateTime creationTimestamp;
+  private OffsetDateTime lastModificationTimestamp;
   private String lastModificationUser;
 
   public String getModelVersion()
@@ -32,25 +32,25 @@ public class Metadata
     return this;
   }
 
-  public OffsetDateTime getCreationTimeStamp()
+  public OffsetDateTime getCreationTimestamp()
   {
-    return creationTimeStamp;
+    return creationTimestamp;
   }
 
-  public Metadata setCreationTimeStamp(OffsetDateTime creationTimeStamp)
+  public Metadata setCreationTimestamp(OffsetDateTime creationTimestamp)
   {
-    this.creationTimeStamp = creationTimeStamp;
+    this.creationTimestamp = creationTimestamp;
     return this;
   }
 
-  public OffsetDateTime getLastModificationTimeStamp()
+  public OffsetDateTime getLastModificationTimestamp()
   {
-    return lastModificationTimeStamp;
+    return lastModificationTimestamp;
   }
 
-  public Metadata setLastModificationTimeStamp(OffsetDateTime lastModificationTimeStamp)
+  public Metadata setLastModificationTimestamp(OffsetDateTime lastModificationTimestamp)
   {
-    this.lastModificationTimeStamp = lastModificationTimeStamp;
+    this.lastModificationTimestamp = lastModificationTimestamp;
     return this;
   }
 
