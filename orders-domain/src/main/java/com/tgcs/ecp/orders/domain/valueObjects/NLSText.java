@@ -1,0 +1,29 @@
+package com.tgcs.ecp.orders.domain.valueObjects;
+
+public class NLSText
+{
+  private String languageCode;
+  private String text;
+
+  public String getLanguageCode()
+  {
+    return languageCode;
+  }
+
+  public NLSText setLanguageCode(String languageCode)
+  {
+    this.languageCode = languageCode;
+    return this;
+  }
+
+  public String getText()
+  {
+    return text;
+  }
+
+  public NLSText setText(String text)
+  {
+    this.text = text;
+    return this;
+  }
+}
