@@ -1,11 +1,11 @@
-package com.tgcs.ecp.orders.domain.valueObjects;
+package com.tgcs.ecp.orders.domain.valueobjects;
 
 import java.time.OffsetDateTime;
 
 public class Metadata
 {
   private String modelVersion;
-  private Integer entityVersion;
+  private int entityVersion;
   private OffsetDateTime creationTimeStamp;
   private OffsetDateTime  lastModificationTimeStamp;
   private String lastModificationUser;
@@ -21,12 +21,12 @@ public class Metadata
     return this;
   }
 
-  public Integer getEntityVersion()
+  public int getEntityVersion()
   {
     return entityVersion;
   }
 
-  public Metadata setEntityVersion(Integer entityVersion)
+  public Metadata setEntityVersion(int entityVersion)
   {
     this.entityVersion = entityVersion;
     return this;

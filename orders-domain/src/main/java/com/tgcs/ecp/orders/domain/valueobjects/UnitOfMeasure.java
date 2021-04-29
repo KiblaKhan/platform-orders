@@ -1,4 +1,4 @@
-package com.tgcs.ecp.orders.domain.valueObjects;
+package com.tgcs.ecp.orders.domain.valueobjects;
 
 public enum UnitOfMeasure
 {
