@@ -23,6 +23,13 @@ public class OrderItem extends AbstractEntity<OrderItemId>
   protected OrderItem(OrderItemId identifier)
   {
     super(identifier);
+    this.unitPrice = BigDecimal.ZERO;
+    this.quantity = BigDecimal.ZERO;
+    this.grossAmount = BigDecimal.ZERO;
+    this.netAmount = BigDecimal.ZERO;
+    this.taxes = null;
+    this.voided = false;
+    this.attributes = new HashMap<>();
   }
 
   public Item getCatalogItem()

@@ -17,6 +17,10 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
   protected OrderPayment(OrderPaymentId identifier)
   {
     super(identifier);
+    this.authorizedAmount = BigDecimal.ZERO;
+    this.tender = null;
+    this.voided = false;
+    this.attributes = new HashMap<>();
   }
 
   public BigDecimal getAuthorizedAmount()
