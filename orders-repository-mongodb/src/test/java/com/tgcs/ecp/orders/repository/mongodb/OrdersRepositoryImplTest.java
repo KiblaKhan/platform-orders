@@ -17,6 +17,7 @@ import org.testcontainers.junit.jupiter.Container;
 
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -47,7 +48,13 @@ public class OrdersRepositoryImplTest {
 
   @Test
   void generateIdTest() {
-    assertNotNull(repository.generateId());
+    var newId1 = repository.generateId();
+    var newId2  = repository.generateId();
+
+    assertNotNull(newId1);
+    assertTrue(newId1.hasValue());
+    assertNotNull(newId1.getValue());;
+    assertNotEquals(newId1, newId2);
   }
 
   @Test
