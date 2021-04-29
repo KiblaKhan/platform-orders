@@ -1,6 +1,5 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 

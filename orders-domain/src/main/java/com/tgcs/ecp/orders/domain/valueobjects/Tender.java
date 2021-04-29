@@ -10,6 +10,14 @@ public class Tender
   private String currencyCode;
   private HashMap<String, Object> attributes;
 
+  public Tender()
+  {
+    this.tenderId = "";
+    this.description = List.of(new NLSText());
+    this.currencyCode = "";
+    this.attributes = new HashMap<>();
+  }
+
   public String getTenderId()
   {
     return tenderId;
