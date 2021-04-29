@@ -1,6 +1,7 @@
-package com.tgcs.ecp.orders.domain.valueObjects;
+package com.tgcs.ecp.orders.domain.valueobjects;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public class OrderTotal
 {
@@ -8,7 +9,7 @@ public class OrderTotal
   private BigDecimal grossAmount;
   private BigDecimal netAmount;
   private int itemCount;
-  private Tax[] taxes;
+  private List<Tax> taxes;
 
   public BigDecimal getDiscountAmount()
   {
@@ -54,12 +55,12 @@ public class OrderTotal
     return this;
   }
 
-  public Tax[] getTaxes()
+  public List<Tax> getTaxes()
   {
     return taxes;
   }
 
-  public OrderTotal setTaxes(Tax[] taxes)
+  public OrderTotal setTaxes(List<Tax> taxes)
   {
     this.taxes = taxes;
     return this;

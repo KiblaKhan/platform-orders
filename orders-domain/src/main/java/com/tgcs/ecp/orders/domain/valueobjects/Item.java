@@ -1,14 +1,15 @@
-package com.tgcs.ecp.orders.domain.valueObjects;
+package com.tgcs.ecp.orders.domain.valueobjects;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
+import java.util.List;
 
 public class Item
 {
   private String catalogId;
   private String itemId;
-  private NLSText[] description;
-  private String[] aliases;
+  private List<NLSText> description;
+  private List<String> aliases;
   private boolean isQuantityRequired;
   private boolean isQuantityAllowed;
   private BigDecimal minimumQuantity;
@@ -22,7 +23,7 @@ public class Item
   private boolean isBlockedForSale;
   private int customerMinimumAge;
   private int operatorMinimumAge;
-  private String[] linkedItems;
+  private List<String> linkedItems;
   private boolean isDepositItem;
   private HashMap<String, Object> attributes;
 
@@ -48,23 +49,23 @@ public class Item
     return this;
   }
 
-  public NLSText[] getDescription()
+  public List<NLSText> getDescription()
   {
     return description;
   }
 
-  public Item setDescription(NLSText[] description)
+  public Item setDescription(List<NLSText> description)
   {
     this.description = description;
     return this;
   }
 
-  public String[] getAliases()
+  public List<String> getAliases()
   {
     return aliases;
   }
 
-  public Item setAliases(String[] aliases)
+  public Item setAliases(List<String> aliases)
   {
     this.aliases = aliases;
     return this;
@@ -213,12 +214,12 @@ public class Item
     return this;
   }
 
-  public String[] getLinkedItems()
+  public List<String> getLinkedItems()
   {
     return linkedItems;
   }
 
-  public Item setLinkedItems(String[] linkedItems)
+  public Item setLinkedItems(List<String> linkedItems)
   {
     this.linkedItems = linkedItems;
     return this;

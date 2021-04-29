@@ -1,16 +1,14 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.core.AbstractEntity;
-import com.tgcs.ecp.domain.core.AggregateRoot;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
-import com.tgcs.ecp.orders.domain.valueObjects.Tender;
+import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
 
-public class OrderPayment extends AbstractEntity<OrderPaymentId> implements AggregateRoot
+public class OrderPayment extends AbstractEntity<OrderPaymentId>
 {
-  private OrderPaymentId orderPaymentId;
   private BigDecimal authorizedAmount;
   private Tender tender;
   private boolean voided;

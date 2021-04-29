@@ -1,23 +1,22 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.core.AbstractEntity;
-import com.tgcs.ecp.domain.core.AggregateRoot;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
-import com.tgcs.ecp.orders.domain.valueObjects.Item;
-import com.tgcs.ecp.orders.domain.valueObjects.Tax;
+import com.tgcs.ecp.orders.domain.valueobjects.Item;
+import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
+import java.util.List;
 
-public class OrderItem extends AbstractEntity<OrderItemId> implements AggregateRoot
+public class OrderItem extends AbstractEntity<OrderItemId>
 {
-  private OrderItemId orderItemId;
   private Item catalogItem;
   private BigDecimal unitPrice;
   private BigDecimal quantity;
   private BigDecimal grossAmount;
   private BigDecimal netAmount;
-  private Tax[] taxes;
+  private List<Tax> taxes;
   private boolean voided;
   private HashMap<String, Object> attributes;
 
@@ -81,12 +80,12 @@ public class OrderItem extends AbstractEntity<OrderItemId> implements AggregateR
     return this;
   }
 
-  public Tax[] getTaxes()
+  public List<Tax> getTaxes()
   {
     return taxes;
   }
 
-  public OrderItem setTaxes(Tax[] taxes)
+  public OrderItem setTaxes(List<Tax> taxes)
   {
     this.taxes = taxes;
     return this;
