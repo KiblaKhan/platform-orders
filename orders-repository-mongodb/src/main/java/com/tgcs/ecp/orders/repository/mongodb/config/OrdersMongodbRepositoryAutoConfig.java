@@ -1,5 +1,8 @@
 package com.tgcs.ecp.orders.repository.mongodb.config;
 
+import com.tgcs.ecp.orders.repository.OrdersRepository;
+import com.tgcs.ecp.orders.repository.mongodb.OrdersRepositoryImpl;
+import com.tgcs.ecp.orders.repository.mongodb.SpringDataOrdersRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
@@ -14,4 +17,10 @@ public class OrdersMongodbRepositoryAutoConfig
 {
   private static final Logger logger = LoggerFactory.getLogger(OrdersMongodbRepositoryAutoConfig.class);
 
+  @Bean
+  OrdersRepository ordersRepository(SpringDataOrdersRepository repository)
+  {
+    logger.debug("Creating Mongodb OrdersRepository");
+    return new OrdersRepositoryImpl(repository);
+  }
 }
