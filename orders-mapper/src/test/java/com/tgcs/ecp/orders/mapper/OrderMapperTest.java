@@ -344,7 +344,7 @@ public class OrderMapperTest
     assertNotNull(orderPayments.get(0));
     var orderPayment = orderPayments.get(0);
     assertEquals(paymentId, orderPayment.getId().getValue());
-    assertFalse(orderPayment.getVoided());
+    assertFalse(orderPayment.isVoided());
     assertEquals(BigDecimal.valueOf(6), orderPayment.getAuthorizedAmount().getAmount());
     assertNotNull(orderPayment.getTender());
     assertEquals(new HashMap<String, Object>(), orderPayment.getAttributes());
