@@ -31,6 +31,7 @@ public interface OrderMapperMapstruct extends OrderMapper
   //region Collections Utility methods
   List<OrderItem> orderItemDtoToOrderItem(List<OrderItemDto> itemsDto);
 
+  @Mapping(target = "id", ignore = true)
   List<OrderItemDto> orderItemToOrderItemDto(List<OrderItem> items);
 
   List<OrderPayment> orderPaymentDtoToOrderPayment(List<OrderPaymentDto> paymentsDto);
