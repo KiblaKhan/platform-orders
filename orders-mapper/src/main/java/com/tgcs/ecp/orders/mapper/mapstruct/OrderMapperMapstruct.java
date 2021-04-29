@@ -1,4 +1,4 @@
-package com.tgcs.ecp.orders.mapper;
+package com.tgcs.ecp.orders.mapper.mapstruct;
 
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
@@ -6,9 +6,9 @@ import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
+import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
-import com.tgcs.ecp.orders.domain.valueobjects.Item;
-import com.tgcs.ecp.orders.domain.valueobjects.UnitOfMeasure;
+import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.model.ItemDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.orders.model.OrderItemDto;
@@ -22,28 +22,19 @@ import java.util.List;
 @Mapper
 public interface OrderMapperMapstruct extends OrderMapper
 {
-  @Mapping(target = "orderId", ignore = true)
+  @Mapping(target = "orderId", source = "id")
   OrderDto convertToDto(Order order);
 
-  @Mapping(target = "id", ignore = true)
+  @Mapping(target = "id", source = "orderId")
   Order convertToEntity(OrderDto order);
 
-  //region Collections Utility methods
-  List<OrderItem> orderItemDtoToOrderItem(List<OrderItemDto> itemsDto);
+  @Mapping(target = "isDepositItem", source = "depositItem")
+  @Mapping(target = "salesUnitOfMeasure", source = "salesUnitOfMeasure.uom")
+  ItemDto ItemToItemDto(CatalogItem catalogItem);
 
-  List<OrderItemDto> orderItemToOrderItemDto(List<OrderItem> items);
-
-  List<OrderPayment> orderPaymentDtoToOrderPayment(List<OrderPaymentDto> paymentsDto);
-
-  List<OrderPaymentDto> orderPaymentToOrderPaymentDto(List<OrderPayment> payments);
-
-  //endregion
-
-  @Mapping(source = "depositItem", target = "isDepositItem")
-  ItemDto ItemToItemDto(Item item);
-
-  @Mapping(source = "isDepositItem", target = "depositItem")
-  Item ItemDtoToItem(ItemDto itemDto);
+  @Mapping(target = "depositItem", source = "isDepositItem")
+  @Mapping(target = "salesUnitOfMeasure.uom", source = "salesUnitOfMeasure")
+  CatalogItem ItemDtoToItem(ItemDto itemDto);
 
   @Mapping(target = "orderItemId", source = "id")
   OrderItemDto convertToDto(OrderItem item);
@@ -52,11 +43,22 @@ public interface OrderMapperMapstruct extends OrderMapper
   OrderItem convertToEntity(OrderItemDto item);
 
   @Mapping(target = "orderPaymentId", source = "id")
+  @Mapping(target = "authorizedAmount", source = "authorizedAmount.amount")
   OrderPaymentDto convertToDto(OrderPayment payment);
 
   @Mapping(target = "id", source = "orderPaymentId")
+  @Mapping(target = "authorizedAmount.amount", source = "authorizedAmount")
   OrderPayment convertToEntity(OrderPaymentDto payment);
 
+  //region utility methods for Collections
+  List<OrderItem> orderItemDtoToOrderItem(List<OrderItemDto> itemsDto);
+
+  List<OrderItemDto> orderItemToOrderItemDto(List<OrderItem> items);
+
+  List<OrderPayment> orderPaymentDtoToOrderPayment(List<OrderPaymentDto> paymentsDto);
+
+  List<OrderPaymentDto> orderPaymentToOrderPaymentDto(List<OrderPayment> payments);
+  //endregion
 
   //region utility methods for IDs
 
@@ -98,30 +100,35 @@ public interface OrderMapperMapstruct extends OrderMapper
 
   //endregion
 
+  //region utility methods for CurrencyAmount
+
   @Mapping(source = ".", target = "amount")
   default CurrencyAmount convertBigDecimalToCurrencyAmount(BigDecimal amount)
   {
-    return new CurrencyAmount().setAmount(amount);
+    if (amount != null)
+    {
+      return new CurrencyAmount().setAmount(amount);
+    }
+    else
+    {
+      return null;
+    }
   }
 
   @Mapping(source = "amount", target = ".")
   default BigDecimal convertCurrencyAmountToBigDecimal(CurrencyAmount amount)
   {
-    return amount.getAmount();
+    if (amount != null)
+    {
+      return amount.getAmount();
+    }
+    else
+    {
+      return null;
+    }
+
   }
 
-  @Mapping(source = ".", target = "uom")
-  default UnitOfMeasure convertStringToUom(String uom)
-  {
-    return new UnitOfMeasure().setUom(uom);
-  }
-
-  @Mapping(source = "uom", target = ".")
-  default String convertUomToString(UnitOfMeasure uom)
-  {
-    return uom.getUom();
-  }
-
-
+  //endregion
 
 }
