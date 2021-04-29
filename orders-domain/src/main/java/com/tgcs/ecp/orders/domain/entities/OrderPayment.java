@@ -45,7 +45,7 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
     return this;
   }
 
-  public boolean isVoided()
+  public boolean getVoided()
   {
     return voided;
   }

@@ -4,6 +4,17 @@ import java.util.List;
 
 public class UnitOfMeasure
 {
+  public String getUom()
+  {
+    return uom;
+  }
+
+  public UnitOfMeasure setUom(String uom)
+  {
+    this.uom = uom;
+    return this;
+  }
+
   private String uom;
   private List<NLSText> description;
 

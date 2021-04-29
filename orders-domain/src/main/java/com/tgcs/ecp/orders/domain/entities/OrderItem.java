@@ -101,7 +101,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     return this;
   }
 
-  public boolean isVoided()
+  public boolean getVoided()
   {
     return voided;
   }
