@@ -5,19 +5,19 @@ import java.util.HashMap;
 
 public class Tax
 {
-  private BigDecimal taxAmount;
+  private CurrencyAmount taxAmount;
   private BigDecimal taxRate;
   private String rateType;
   private String taxGroup;
   private String indicator;
   private HashMap<String, Object> attributes;
 
-  public BigDecimal getTaxAmount()
+  public CurrencyAmount getTaxAmount()
   {
     return taxAmount;
   }
 
-  public Tax setTaxAmount(BigDecimal taxAmount)
+  public Tax setTaxAmount(CurrencyAmount taxAmount)
   {
     this.taxAmount = taxAmount;
     return this;

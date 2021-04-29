@@ -25,7 +25,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Order'
+                $ref: '#/components/schemas/OrderDto'
         default:
           description: An unexpected error occurred.
           content:
@@ -54,7 +54,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Order'
+                $ref: '#/components/schemas/OrderDto'
         default:
           description: An unexpected error occurred.
           content:
@@ -83,7 +83,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Order'
+                $ref: '#/components/schemas/OrderDto'
         default:
           description: An unexpected error occurred.
           content:
@@ -126,7 +126,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Order'
+                $ref: '#/components/schemas/OrderDto'
         default:
           description: An unexpected error occurred.
           content:
@@ -168,7 +168,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Order'
+                $ref: '#/components/schemas/OrderDto'
         default:
           description: An unexpected error occurred.
           content:
@@ -216,7 +216,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Order'
+                $ref: '#/components/schemas/OrderDto'
         default:
           description: An unexpected error occurred.
           content:
@@ -264,7 +264,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Order'
+                $ref: '#/components/schemas/OrderDto'
         default:
           description: An unexpected error occurred.
           content:
@@ -306,7 +306,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Order'
+                $ref: '#/components/schemas/OrderDto'
         default:
           description: An unexpected error occurred.
           content:
@@ -347,7 +347,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Order'
+                $ref: '#/components/schemas/OrderDto'
         default:
           description: An unexpected error occurred.
           content:
@@ -408,7 +408,7 @@ components:
           type: string
           description: The tender used for the payment.
 
-    Order:
+    OrderDto:
       type: object
       properties:
         metadata:
@@ -420,11 +420,11 @@ components:
         items:
           type: array
           items:
-            $ref: '#/components/schemas/OrderItem'
+            $ref: '#/components/schemas/OrderItemDto'
         payments:
           type: array
           items:
-            $ref: '#/components/schemas/OrderPayment'
+            $ref: '#/components/schemas/OrderPaymentDto'
         totals:
           $ref: '#/components/schemas/OrderTotal'
         orderState:
@@ -441,7 +441,7 @@ components:
           additionalProperties: {}
           description: object to store additional attributes
 
-    OrderItem:
+    OrderItemDto:
       type: object
       properties:
         orderItemId:
@@ -475,7 +475,7 @@ components:
           additionalProperties: {}
           description: object to store additional attributes
 
-    OrderPayment:
+    OrderPaymentDto:
       type: object
       properties:
         orderPaymentId:

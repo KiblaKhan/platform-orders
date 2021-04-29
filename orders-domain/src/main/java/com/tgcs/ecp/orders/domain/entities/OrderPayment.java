@@ -2,33 +2,33 @@ package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.core.AbstractEntity;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
+import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 
-import java.math.BigDecimal;
 import java.util.HashMap;
 
 public class OrderPayment extends AbstractEntity<OrderPaymentId>
 {
-  private BigDecimal authorizedAmount;
+  private CurrencyAmount authorizedAmount;
   private Tender tender;
   private boolean voided;
   private HashMap<String, Object> attributes;
 
-  protected OrderPayment(OrderPaymentId identifier)
+  public OrderPayment(OrderPaymentId id)
   {
-    super(identifier);
-    this.authorizedAmount = BigDecimal.ZERO;
+    super(id);
+    this.authorizedAmount = new CurrencyAmount();
     this.tender = null;
     this.voided = false;
     this.attributes = new HashMap<>();
   }
 
-  public BigDecimal getAuthorizedAmount()
+  public CurrencyAmount getAuthorizedAmount()
   {
     return authorizedAmount;
   }
 
-  public OrderPayment setAuthorizedAmount(BigDecimal authorizedAmount)
+  public OrderPayment setAuthorizedAmount(CurrencyAmount authorizedAmount)
   {
     this.authorizedAmount = authorizedAmount;
     return this;

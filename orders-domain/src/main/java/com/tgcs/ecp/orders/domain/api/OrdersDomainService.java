@@ -2,7 +2,8 @@ package com.tgcs.ecp.orders.domain.api;
 
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
-import com.tgcs.ecp.orders.domain.entities.OrderPayment;
+import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 
 import java.math.BigDecimal;
 
@@ -14,6 +15,6 @@ public interface OrdersDomainService
   Order voidItemOnOrder(String orderId, int entityVersion, String orderItemId);
   Order changeItemQuantity(String orderId, int entityVersion, String orderItemId, BigDecimal quantity);
   Order changeItemUnitPrice(String orderId, int entityVersion, String orderItemId, BigDecimal price);
-  Order addPaymentToOrder(String orderId, int entityVersion, OrderPayment payment);
+  Order addPaymentToOrder(String orderId, int entityVersion, Tender tender, CurrencyAmount authorizedAmount);
   Order voidPaymentOnOrder(String orderId, int entityVersion, String orderPaymentId);
 }

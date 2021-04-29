@@ -2,32 +2,35 @@ package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.core.AbstractEntity;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Item;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
 public class OrderItem extends AbstractEntity<OrderItemId>
 {
   private Item catalogItem;
-  private BigDecimal unitPrice;
+  private CurrencyAmount unitPrice;
   private BigDecimal quantity;
-  private BigDecimal grossAmount;
-  private BigDecimal netAmount;
+  private CurrencyAmount grossAmount;
+  private CurrencyAmount netAmount;
   private List<Tax> taxes;
   private boolean voided;
   private HashMap<String, Object> attributes;
 
-  protected OrderItem(OrderItemId identifier)
+  public OrderItem(OrderItemId id)
   {
-    super(identifier);
-    this.unitPrice = BigDecimal.ZERO;
+    super(id);
+    this.catalogItem = new Item();
+    this.unitPrice = new CurrencyAmount();
     this.quantity = BigDecimal.ZERO;
-    this.grossAmount = BigDecimal.ZERO;
-    this.netAmount = BigDecimal.ZERO;
-    this.taxes = null;
+    this.grossAmount = new CurrencyAmount();
+    this.netAmount = new CurrencyAmount();
+    this.taxes = new ArrayList<>();
     this.voided = false;
     this.attributes = new HashMap<>();
   }
@@ -43,12 +46,12 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     return this;
   }
 
-  public BigDecimal getUnitPrice()
+  public CurrencyAmount getUnitPrice()
   {
     return unitPrice;
   }
 
-  public OrderItem setUnitPrice(BigDecimal unitPrice)
+  public OrderItem setUnitPrice(CurrencyAmount unitPrice)
   {
     this.unitPrice = unitPrice;
     return this;
@@ -65,23 +68,23 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     return this;
   }
 
-  public BigDecimal getGrossAmount()
+  public CurrencyAmount getGrossAmount()
   {
     return grossAmount;
   }
 
-  public OrderItem setGrossAmount(BigDecimal grossAmount)
+  public OrderItem setGrossAmount(CurrencyAmount grossAmount)
   {
     this.grossAmount = grossAmount;
     return this;
   }
 
-  public BigDecimal getNetAmount()
+  public CurrencyAmount getNetAmount()
   {
     return netAmount;
   }
 
-  public OrderItem setNetAmount(BigDecimal netAmount)
+  public OrderItem setNetAmount(CurrencyAmount netAmount)
   {
     this.netAmount = netAmount;
     return this;
