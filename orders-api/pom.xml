@@ -126,7 +126,7 @@
               <goal>generate</goal>
             </goals>
             <configuration>
-              <verbose>true</verbose>
+              <verbose>false</verbose>
               <inputSpec>${openapi.build.directory}/orders.yaml</inputSpec>
               <configOptions>
                 <ecpServicePackage>com.tgcs.ecp.orders.api.service</ecpServicePackage>
@@ -277,7 +277,6 @@
               <generateModelDocumentation>false</generateModelDocumentation>
             </configuration>
           </execution>
-
         </executions>
         <dependencies>
           <dependency>
