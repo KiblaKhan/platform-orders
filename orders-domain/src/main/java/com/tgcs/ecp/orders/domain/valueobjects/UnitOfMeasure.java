@@ -12,7 +12,7 @@ public class UnitOfMeasure
     uom = "";
     description = List.of(new NLSText());
   }
-  
+
   public String getUom()
   {
     return uom;
