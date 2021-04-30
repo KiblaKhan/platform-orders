@@ -9,7 +9,8 @@ import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class CreateOrderCommandHandlerImpl implements CreateOrderCommandHandler {
+public class CreateOrderCommandHandlerImpl implements CreateOrderCommandHandler
+{
 
   private static final Logger logger = LoggerFactory.getLogger(CreateOrderCommandHandlerImpl.class);
 
@@ -25,7 +26,8 @@ public class CreateOrderCommandHandlerImpl implements CreateOrderCommandHandler 
   }
 
   @Override
-  public CreateOrderCommandResponse execute(CreateOrderCommand command) {
+  public CreateOrderCommandResponse execute(CreateOrderCommand command)
+  {
 
     var order = this.service.createOrder();
 
