@@ -13,7 +13,7 @@ import java.util.List;
 
 public class OrderItem extends AbstractEntity<OrderItemId>
 {
-  private Item item;
+  private CatalogItem catalogItem;
   private CurrencyAmount unitPrice;
   private BigDecimal quantity;
   private CurrencyAmount grossAmount;
@@ -25,7 +25,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
   public OrderItem(OrderItemId id)
   {
     super(id);
-    this.item = new Item();
+    this.catalogItem = new CatalogItem();
     this.unitPrice = new CurrencyAmount();
     this.quantity = BigDecimal.ZERO;
     this.grossAmount = new CurrencyAmount();
@@ -35,14 +35,14 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     this.attributes = new HashMap<>();
   }
 
-  public Item getItem()
+  public CatalogItem getItem()
   {
-    return item;
+    return catalogItem;
   }
 
-  public OrderItem setItem(Item item)
+  public OrderItem setItem(CatalogItem catalogItem)
   {
-    this.item = item;
+    this.catalogItem = catalogItem;
     return this;
   }
 
