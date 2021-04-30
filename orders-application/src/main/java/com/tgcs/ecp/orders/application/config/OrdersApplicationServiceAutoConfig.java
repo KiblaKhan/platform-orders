@@ -15,7 +15,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-public class OrdersApplicationServiceAutoConfig {
+public class OrdersApplicationServiceAutoConfig
+{
   private static final Logger logger = LoggerFactory.getLogger(OrdersApplicationServiceAutoConfig.class);
 
   @Bean
@@ -24,7 +25,8 @@ public class OrdersApplicationServiceAutoConfig {
       OrdersRepository repository,
       @Qualifier("ecpOrdersCommandDispatcher") OrdersCommandDispatcher dispatcher,
       OrderMapper mapper
-  ) {
+  )
+  {
     logger.debug("Create CreateOrderCommandHandler");
     var handler = new CreateOrderCommandHandlerImpl(service, repository, mapper);
     dispatcher.registerHandler((OrdersCommandHandler) handler);
@@ -32,7 +34,8 @@ public class OrdersApplicationServiceAutoConfig {
   }
 
   @Bean
-  OrdersFactory ordersFactory(OrdersRepository repository) {
+  OrdersFactory ordersFactory(OrdersRepository repository)
+  {
     return new OrdersFactory(repository);
   }
 }
