@@ -11,7 +11,6 @@ import org.slf4j.LoggerFactory;
 
 public class CreateOrderCommandHandlerImpl implements CreateOrderCommandHandler
 {
-
   private static final Logger logger = LoggerFactory.getLogger(CreateOrderCommandHandlerImpl.class);
 
   private final OrdersDomainService service;
@@ -28,7 +27,6 @@ public class CreateOrderCommandHandlerImpl implements CreateOrderCommandHandler
   @Override
   public CreateOrderCommandResponse execute(CreateOrderCommand command)
   {
-
     var order = this.service.createOrder();
 
     var persistedOrder = this.repository.save(order);
