@@ -8,8 +8,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.convert.converter.Converter;
 import org.springframework.data.mongodb.config.EnableMongoAuditing;
+import org.springframework.data.mongodb.core.convert.MongoCustomConversions;
 import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;
+
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.Arrays;
+import java.util.Date;
 
 @EnableMongoAuditing()
 @EnableMongoRepositories("com.tgcs.ecp.orders.repository.mongodb")
@@ -23,5 +30,35 @@ public class OrdersMongodbRepositoryAutoConfig
   {
     logger.debug("Creating Mongodb OrdersRepository");
     return new OrdersRepositoryImpl(repository, mapper);
+  }
+
+  // TODO: these kind of custom conversions that apply to all services should be moved to a common framework layer.
+  @Bean
+  public MongoCustomConversions mongoCustomConversions()
+  {
+    return new MongoCustomConversions(Arrays.asList(
+        new OffsetDateTimeReadConverter(),
+        new OffsetDateTimeWriteConverter()
+    ));
+  }
+
+  static class OffsetDateTimeWriteConverter implements Converter<OffsetDateTime, Date>
+  {
+
+    @Override
+    public Date convert(OffsetDateTime source)
+    {
+      return source == null ? null : Date.from(source.toInstant().atZone(ZoneOffset.UTC).toInstant());
+    }
+  }
+
+  static class OffsetDateTimeReadConverter implements Converter<Date, OffsetDateTime>
+  {
+
+    @Override
+    public OffsetDateTime convert(Date source)
+    {
+      return source == null ? null : source.toInstant().atOffset(ZoneOffset.UTC);
+    }
   }
 }

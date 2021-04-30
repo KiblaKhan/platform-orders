@@ -416,6 +416,8 @@ components:
           description: common metadata for objects
         orderId:
           type: string
+          # TODO: remove this temporary hack
+          x-ecp-id-field: true
           description: The unique id of the order.
         items:
           type: array
