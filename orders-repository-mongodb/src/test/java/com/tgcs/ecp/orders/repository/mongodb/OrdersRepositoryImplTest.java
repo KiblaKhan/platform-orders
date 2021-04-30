@@ -15,30 +15,29 @@ import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
 
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 @ExtendWith(SpringExtension.class)
 @EnableAutoConfiguration
 @SpringBootTest(classes = {OrdersRepositoryImplTest.class})
-public class OrdersRepositoryImplTest {
-
-  @Container()
+public class OrdersRepositoryImplTest
+{
+  @Container
   public static final MongoDBContainer mongo = new MongoDBContainer("mongo:4.4-bionic");
 
   @Autowired
   OrdersRepository repository;
 
   @DynamicPropertySource
-  static void setProperties(DynamicPropertyRegistry registry) {
+  public static void setProperties(DynamicPropertyRegistry registry)
+  {
     mongo.start();
     mongo.waitingFor(Wait.forListeningPort());
 
@@ -47,67 +46,81 @@ public class OrdersRepositoryImplTest {
   }
 
   @Test
-  void generateIdTest() {
+  public void generateIdTest()
+  {
     var newId1 = repository.generateId();
-    var newId2  = repository.generateId();
+    var newId2 = repository.generateId();
 
     assertNotNull(newId1);
     assertTrue(newId1.hasValue());
-    assertNotNull(newId1.getValue());;
+    assertNotNull(newId1.getValue());
     assertNotEquals(newId1, newId2);
   }
 
   @Test
-  void saveTest() {
-    OrderId orderId = repository.generateId();
+  public void saveTest()
+  {
+    var orderId = repository.generateId();
+    var order = new Order(orderId);
+    var result = repository.save(order);
 
-    Order order = new Order(orderId);
-
-    var response = repository.save(order);
-
-    assertNotNull(response);
+    assertNotNull(result);
+    assertEquals(order, result);
   }
 
   @Test
-  void saveNullTest() {
+  public void saveNullTest()
+  {
     assertNull(repository.save(null));
   }
 
   @Test
-  void deleteByIdTest() {
+  public void deleteByIdTest()
+  {
     var orderId = repository.generateId();
+    var order = new Order(orderId);
 
-    Order order = new Order(orderId);
-
-    var response = repository.save(order);
-
+    repository.save(order);
     assertTrue(repository.findById(orderId).isPresent());
 
     repository.deleteById(orderId);
-
     assertFalse(repository.findById(orderId).isPresent());
   }
 
   @Test
-  void deleteByIdNullTest() {
+  public void deleteByIdNullTest()
+  {
     assertDoesNotThrow(() -> repository.deleteById(null));
   }
 
   @Test
-  void findByIdTest() {
+  public void findByIdTest()
+  {
     var orderId = repository.generateId();
+    var order = new Order(orderId);
+    var result = repository.save(order);
 
-    Order order = new Order(orderId);
-
-    var response = repository.save(order);
-
-    assertNotNull(response);
+    assertNotNull(result);
+    assertEquals(order, result);
     assertTrue(repository.findById(orderId).isPresent());
   }
 
   @Test
-  void findByIdNullTest() {
-    assertEquals(Optional.empty(), repository.findById(null));
+  public void findByIdNotFoundTest()
+  {
+    var result = repository.findById(new OrderId("does not exist"));
+
+    assertNotNull(result);
+    assertFalse(result.isPresent());
+  }
+
+  @Test
+  public void findByIdNullTest()
+  {
+    var result = repository.findById(null);
+
+    assertNotNull(result);
+    assertFalse(result.isPresent());
   }
 
 }
