@@ -1,8 +1,18 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
+import java.util.List;
+
 public class UnitOfMeasure
 {
-  private String uom = "";
+  private String uom;
+  private List<NLSText> description;
+
+  UnitOfMeasure()
+  {
+    uom = "";
+    description = List.of(new NLSText());
+  }
+
 
   public String getUom()
   {
@@ -12,6 +22,17 @@ public class UnitOfMeasure
   public UnitOfMeasure setUom(String uom)
   {
     this.uom = uom;
+    return this;
+  }
+
+  public List<NLSText> getDescription()
+  {
+    return description;
+  }
+
+  public UnitOfMeasure setDescription(List<NLSText> description)
+  {
+    this.description = description;
     return this;
   }
 }
