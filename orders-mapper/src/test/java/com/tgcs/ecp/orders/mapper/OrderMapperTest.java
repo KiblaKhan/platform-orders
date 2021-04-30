@@ -425,7 +425,7 @@ public class OrderMapperTest
             .setMinimumQuantity(null)
             .setSalesUnitOfMeasure(null);
 
-    var itemDto = mapper.ItemToItemDto(catalogItem);
+    var itemDto = mapper.itemToItemDto(catalogItem);
 
     OrderItem orderItem = new OrderItem(new OrderItemId(orderItemId));
     orderItem.setItem(null);
