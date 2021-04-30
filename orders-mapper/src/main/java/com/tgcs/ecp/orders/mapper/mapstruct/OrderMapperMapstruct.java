@@ -25,30 +25,30 @@ public interface OrderMapperMapstruct extends OrderMapper
   @Mapping(target = "orderId", source = "id")
   OrderDto convertToDto(Order order);
 
-  @Mapping(target = "id", source = "orderId")
-  Order convertToEntity(OrderDto order);
-
-  @Mapping(target = "isDepositItem", source = "depositItem")
-  @Mapping(target = "salesUnitOfMeasure", source = "salesUnitOfMeasure.uom")
-  ItemDto ItemToItemDto(CatalogItem catalogItem);
-
-  @Mapping(target = "depositItem", source = "isDepositItem")
-  @Mapping(target = "salesUnitOfMeasure.uom", source = "salesUnitOfMeasure")
-  CatalogItem ItemDtoToItem(ItemDto itemDto);
-
   @Mapping(target = "orderItemId", source = "id")
   OrderItemDto convertToDto(OrderItem item);
-
-  @Mapping(target = "id", source = "orderItemId")
-  OrderItem convertToEntity(OrderItemDto item);
 
   @Mapping(target = "orderPaymentId", source = "id")
   @Mapping(target = "authorizedAmount", source = "authorizedAmount.amount")
   OrderPaymentDto convertToDto(OrderPayment payment);
 
+  @Mapping(target = "id", source = "orderId")
+  Order convertToEntity(OrderDto order);
+
+  @Mapping(target = "id", source = "orderItemId")
+  OrderItem convertToEntity(OrderItemDto item);
+
   @Mapping(target = "id", source = "orderPaymentId")
   @Mapping(target = "authorizedAmount.amount", source = "authorizedAmount")
   OrderPayment convertToEntity(OrderPaymentDto payment);
+
+  @Mapping(target = "isDepositItem", source = "depositItem")
+  @Mapping(target = "salesUnitOfMeasure", source = "salesUnitOfMeasure.uom")
+  ItemDto itemToItemDto(CatalogItem catalogItem);
+
+  @Mapping(target = "depositItem", source = "isDepositItem")
+  @Mapping(target = "salesUnitOfMeasure.uom", source = "salesUnitOfMeasure")
+  CatalogItem itemDtoToItem(ItemDto itemDto);
 
   //region utility methods for Collections
   List<OrderItem> orderItemDtoToOrderItem(List<OrderItemDto> itemsDto);
