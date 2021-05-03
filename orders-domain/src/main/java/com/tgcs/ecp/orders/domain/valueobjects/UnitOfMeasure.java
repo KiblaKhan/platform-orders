@@ -7,12 +7,11 @@ public class UnitOfMeasure
   private String uom;
   private List<NLSText> description;
 
-  UnitOfMeasure()
+  public UnitOfMeasure()
   {
     uom = "";
     description = List.of(new NLSText());
   }
-
 
   public String getUom()
   {

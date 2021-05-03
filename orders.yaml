@@ -416,6 +416,8 @@ components:
           description: common metadata for objects
         orderId:
           type: string
+          # TODO: remove this temporary hack
+          x-ecp-id-field: true
           description: The unique id of the order.
         items:
           type: array
@@ -448,7 +450,7 @@ components:
           type: string
           description: The unique id of the OrderItem within the order.
         item:
-          $ref: '#/components/schemas/Item'
+          $ref: '#/components/schemas/ItemDto'
           description: item details from the item catalog
         unitPrice:
           type: number
@@ -538,7 +540,7 @@ components:
           additionalProperties: {}
           description: object to store additional attributes
 
-    Item:
+    ItemDto:
       type: object
       properties:
         itemId:

@@ -22,6 +22,6 @@ public interface OrdersDomainService
   Order changeItemUnitPrice(String orderId, int entityVersion, String orderItemId, BigDecimal price);
 
   Order addPaymentToOrder(String orderId, int entityVersion, Tender tender, CurrencyAmount authorizedAmount);
-
+  
   Order voidPaymentOnOrder(String orderId, int entityVersion, String orderPaymentId);
 }
