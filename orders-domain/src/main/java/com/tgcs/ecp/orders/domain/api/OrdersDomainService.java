@@ -10,11 +10,18 @@ import java.math.BigDecimal;
 public interface OrdersDomainService
 {
   Order createOrder();
+
   Order cancelOrder(String orderId);
+
   Order addItemToOrder(String orderId, int entityVersion, OrderItem item);
+
   Order voidItemOnOrder(String orderId, int entityVersion, String orderItemId);
+
   Order changeItemQuantity(String orderId, int entityVersion, String orderItemId, BigDecimal quantity);
+
   Order changeItemUnitPrice(String orderId, int entityVersion, String orderItemId, BigDecimal price);
+
   Order addPaymentToOrder(String orderId, int entityVersion, Tender tender, CurrencyAmount authorizedAmount);
+
   Order voidPaymentOnOrder(String orderId, int entityVersion, String orderPaymentId);
 }

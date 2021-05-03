@@ -1,0 +1,31 @@
+package com.tgcs.ecp.orders.domain;
+
+import com.tgcs.ecp.orders.domain.api.PriceService;
+import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+
+import java.math.BigDecimal;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+@EnableAutoConfiguration
+@ExtendWith(SpringExtension.class)
+public class DummyPriceServiceTest
+{
+  @Autowired
+  PriceService priceService;
+
+  @Test
+  public void getUnitPriceTest()
+  {
+    CurrencyAmount amount = priceService.getUnitPrice("1", "1");
+    assertNotNull(amount);
+    assertEquals("EUR", amount.getCurrency().getCurrencyCode());
+    assertEquals(new BigDecimal(1), amount.getAmount());
+  }
+}
