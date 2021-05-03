@@ -9,6 +9,7 @@ import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
+import com.tgcs.ecp.orders.model.CurrencyAmountDto;
 import com.tgcs.ecp.orders.model.ItemDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.orders.model.OrderItemDto;
@@ -17,7 +18,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 import java.math.BigDecimal;
-import java.util.List;
+import java.util.Currency;
 
 @Mapper
 public interface OrderMapperMapstruct extends OrderMapper
@@ -50,84 +51,66 @@ public interface OrderMapperMapstruct extends OrderMapper
   @Mapping(target = "salesUnitOfMeasure.uom", source = "salesUnitOfMeasure")
   CatalogItem itemDtoToItem(ItemDto itemDto);
 
-  //region utility methods for Collections
-  List<OrderItem> orderItemDtoToOrderItem(List<OrderItemDto> itemsDto);
-
-  List<OrderItemDto> orderItemToOrderItemDto(List<OrderItem> items);
-
-  List<OrderPayment> orderPaymentDtoToOrderPayment(List<OrderPaymentDto> paymentsDto);
-
-  List<OrderPaymentDto> orderPaymentToOrderPaymentDto(List<OrderPayment> payments);
-  //endregion
-
   //region utility methods for IDs
-
-  @Mapping(source = ".", target = "value")
+  @Mapping(target = "value", source = ".")
   default OrderId convertStringToOrderId(String value)
   {
     return new OrderId(value);
   }
 
-  @Mapping(source = "value", target = ".")
+  @Mapping(target = ".", source = "value")
   default String convertOrderIdToString(OrderId value)
   {
     return value.getValue();
   }
 
-  @Mapping(source = ".", target = "value")
+  @Mapping(target = "value", source = ".")
   default OrderItemId convertStringToOrderItemId(String value)
   {
     return new OrderItemId(value);
   }
 
-  @Mapping(source = "value", target = ".")
+  @Mapping(target = ".", source = "value")
   default String convertOrderItemIdToString(OrderItemId value)
   {
     return value.getValue();
   }
 
-  @Mapping(source = ".", target = "value")
+  @Mapping(target = "value", source = ".")
   default OrderPaymentId convertStringToOrderPaymentId(String value)
   {
     return new OrderPaymentId(value);
   }
 
-  @Mapping(source = "value", target = ".")
+  @Mapping(target = "value", source = ".")
   default String convertOrderPaymentIdToString(OrderPaymentId value)
   {
     return value.getValue();
   }
-
   //endregion
 
   //region utility methods for CurrencyAmount
 
+  default CurrencyAmount map(CurrencyAmountDto amount)
+  {
+    return (amount == null) ? new CurrencyAmount() : new CurrencyAmount()
+            .setCurrency(Currency.getInstance(amount.getCurrencyCode()))
+            .setAmount(amount.getAmount());
+  }
+
+  @Mapping(target = "scale", ignore = true)
+  default BigDecimal map(CurrencyAmount value)
+  {
+    return (value != null) ? value.getAmount() : null;
+  }
+
+  @Mapping(target = "currencyCode", source = "currency.currencyCode")
+  CurrencyAmountDto mapToCurrencyDto(CurrencyAmount amount);
+
   @Mapping(source = ".", target = "amount")
-  default CurrencyAmount convertBigDecimalToCurrencyAmount(BigDecimal amount)
-  {
-    if (amount != null)
-    {
-      return new CurrencyAmount().setAmount(amount);
-    }
-    else
-    {
-      return null;
-    }
-  }
+  @Mapping(target = "currency", ignore = true)
+  CurrencyAmount mapToCurrency(BigDecimal amount);
 
-  @Mapping(source = "amount", target = ".")
-  default BigDecimal convertCurrencyAmountToBigDecimal(CurrencyAmount amount)
-  {
-    if (amount != null)
-    {
-      return amount.getAmount();
-    }
-    else
-    {
-      return null;
-    }
-
-  }
 
   //endregion
 

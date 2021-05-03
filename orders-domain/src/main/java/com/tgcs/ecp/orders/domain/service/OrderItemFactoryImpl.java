@@ -28,12 +28,10 @@ public class OrderItemFactoryImpl implements OrderItemFactory
 
       OrderItem orderItem = new OrderItem(orderItemId);
 
-      CatalogItem item = new CatalogItem();
-      item = itemService.getItem(catalogId, itemId);
+      CatalogItem item = itemService.getItem(catalogId, itemId);
       orderItem.setItem(item);
 
-      CurrencyAmount amount = new CurrencyAmount();
-      amount = priceService.getUnitPrice(catalogId, itemId);
+      CurrencyAmount amount = priceService.getUnitPrice(catalogId, itemId);
       orderItem.setUnitPrice(amount);
 
       return orderItem;

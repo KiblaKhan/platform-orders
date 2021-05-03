@@ -25,7 +25,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OrderDto'
+                $ref: '#/components/schemas/Order'
         default:
           description: An unexpected error occurred.
           content:
@@ -36,25 +36,25 @@ paths:
   /orders/{orderId}:
     get:
       summary: >
-        Operation to retrieve an existing Order. 
+        Operation to retrieve an existing Order.
       tags:
         - order
       operationId: getOrder
       x-ecp-operation-type: query
       parameters:
-      - in: path
-        name: orderId
-        description: The unique id of the Order.
-        required: true
-        schema:
-          type: string
+        - in: path
+          name: orderId
+          description: The unique id of the Order.
+          required: true
+          schema:
+            type: string
       responses:
         200:
           description: Order retrieved.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OrderDto'
+                $ref: '#/components/schemas/Order'
         default:
           description: An unexpected error occurred.
           content:
@@ -71,19 +71,19 @@ paths:
       operationId: cancelOrder.
       x-ecp-operation-type: command
       parameters:
-      - in: path
-        name: orderId
-        description: The unique id of the Order.
-        required: true
-        schema:
-          type: string
+        - in: path
+          name: orderId
+          description: The unique id of the Order.
+          required: true
+          schema:
+            type: string
       responses:
         200:
           description: Order cancelled.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OrderDto'
+                $ref: '#/components/schemas/Order'
         default:
           description: An unexpected error occurred.
           content:
@@ -101,18 +101,18 @@ paths:
       tags:
         - order-items
       parameters:
-      - in: path
-        name: orderId
-        description: The unique id of the Order.
-        required: true
-        schema:
-          type: string
-      - in: path
-        name: entityVersion
-        description: The entity version of the Order.
-        required: true
-        schema:
-          type: integer
+        - in: path
+          name: orderId
+          description: The unique id of the Order.
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: entityVersion
+          description: The entity version of the Order.
+          required: true
+          schema:
+            type: integer
       requestBody:
         content:
           application/json:
@@ -126,7 +126,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OrderDto'
+                $ref: '#/components/schemas/Order'
         default:
           description: An unexpected error occurred.
           content:
@@ -139,36 +139,36 @@ paths:
       operationId: voidItemOnOrder
       x-ecp-operation-type: command
       summary: >
-        Operation to void an item on the Order. This will void the entire item, if you want to only remove a certain quantity 
+        Operation to void an item on the Order. This will void the entire item, if you want to only remove a certain quantity
         from the item then use the changeQuantity operation.
       tags:
         - order-items
       parameters:
-      - in: path
-        name: orderId
-        description: The unique id of the Order.
-        required: true
-        schema:
-          type: string
-      - in: path
-        name: entityVersion
-        description: The entity version of the Order.
-        required: true
-        schema:
-          type: integer
-      - in: path
-        name: orderItemId
-        description: The id of the OrderItem to void.
-        required: true
-        schema:
-          type: string
+        - in: path
+          name: orderId
+          description: The unique id of the Order.
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: entityVersion
+          description: The entity version of the Order.
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: orderItemId
+          description: The id of the OrderItem to void.
+          required: true
+          schema:
+            type: string
       responses:
         200:
           description: Item voided.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OrderDto'
+                $ref: '#/components/schemas/Order'
         default:
           description: An unexpected error occurred.
           content:
@@ -181,28 +181,28 @@ paths:
       operationId: changeItemQuantity
       x-ecp-operation-type: command
       summary: >
-        Operation to change the quantity of an item on the Order. Will attempt to set the quantity of the item to the specified quantity. 
+        Operation to change the quantity of an item on the Order. Will attempt to set the quantity of the item to the specified quantity.
       tags:
-        - order-items 
+        - order-items
       parameters:
-      - in: path
-        name: orderId
-        description: The unique id of the Order.
-        required: true
-        schema:
-          type: string
-      - in: path
-        name: entityVersion
-        description: The entity version of the Order.
-        required: true
-        schema:
-          type: integer
-      - in: path
-        name: orderItemId
-        description: The id of the OrderItem of which the quantity should be changed.
-        required: true
-        schema:
-          type: string
+        - in: path
+          name: orderId
+          description: The unique id of the Order.
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: entityVersion
+          description: The entity version of the Order.
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: orderItemId
+          description: The id of the OrderItem of which the quantity should be changed.
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -216,7 +216,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OrderDto'
+                $ref: '#/components/schemas/Order'
         default:
           description: An unexpected error occurred.
           content:
@@ -229,28 +229,28 @@ paths:
       operationId: changeItemUnitPrice
       x-ecp-operation-type: command
       summary: >
-        Operation to change the price of an item in the Order. Attempts to set a new unitPrice for the item (i.e. the new price will apply for each quantity of the item). 
+        Operation to change the price of an item in the Order. Attempts to set a new unitPrice for the item (i.e. the new price will apply for each quantity of the item).
       tags:
         - order-items
       parameters:
-      - in: path
-        name: orderId
-        description: The unique id of the Order.
-        required: true
-        schema:
-          type: string
-      - in: path
-        name: entityVersion
-        description: The entity version of the Order.
-        required: true
-        schema:
-          type: integer
-      - in: path
-        name: orderItemId
-        description: The id of the SaleOrderItem of which to change the unit price.
-        required: true
-        schema:
-          type: string
+        - in: path
+          name: orderId
+          description: The unique id of the Order.
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: entityVersion
+          description: The entity version of the Order.
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: orderItemId
+          description: The id of the SaleOrderItem of which to change the unit price.
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -264,7 +264,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OrderDto'
+                $ref: '#/components/schemas/Order'
         default:
           description: An unexpected error occurred.
           content:
@@ -281,18 +281,18 @@ paths:
       tags:
         - order-payments
       parameters:
-      - in: path
-        name: orderId
-        description: The unique id of the Order.
-        required: true
-        schema:
-          type: string
-      - in: path
-        name: entityVersion
-        description: The entity version of the Order.
-        required: true
-        schema:
-          type: integer
+        - in: path
+          name: orderId
+          description: The unique id of the Order.
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: entityVersion
+          description: The entity version of the Order.
+          required: true
+          schema:
+            type: integer
       requestBody:
         content:
           application/json:
@@ -306,7 +306,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OrderDto'
+                $ref: '#/components/schemas/Order'
         default:
           description: An unexpected error occurred.
           content:
@@ -319,35 +319,35 @@ paths:
       operationId: voidPaymentOnOrder
       x-ecp-operation-type: command
       summary: >
-        Operation to void a payment on the Order. Will attempt to void the payment on the order. 
+        Operation to void a payment on the Order. Will attempt to void the payment on the order.
       tags:
         - order-payments
       parameters:
-      - in: path
-        name: orderId
-        description: The unique id of the Order.
-        required: true
-        schema:
-          type: string
-      - in: path
-        name: entityVersion
-        description: The entity version of the Order.
-        required: true
-        schema:
-          type: integer
-      - in: path
-        name: orderPaymentId
-        description: The id of the OrderPayment to void.
-        required: true
-        schema:
-          type: string
+        - in: path
+          name: orderId
+          description: The unique id of the Order.
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: entityVersion
+          description: The entity version of the Order.
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: orderPaymentId
+          description: The id of the OrderPayment to void.
+          required: true
+          schema:
+            type: string
       responses:
         200:
           description: Payment voided.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OrderDto'
+                $ref: '#/components/schemas/Order'
         default:
           description: An unexpected error occurred.
           content:
@@ -402,13 +402,13 @@ components:
         - tenderId
       properties:
         authorizedAmount:
-          type: number
+          $ref: 'common-openapi.yaml#/components/schemas/CurrencyAmount'
           description: The amount that was paid and should be added to the order.
         tenderId:
           type: string
           description: The tender used for the payment.
 
-    OrderDto:
+    Order:
       type: object
       properties:
         metadata:
@@ -416,19 +416,17 @@ components:
           description: common metadata for objects
         orderId:
           type: string
-          # TODO: remove this temporary hack
-          x-ecp-id-field: true
           description: The unique id of the order.
         items:
           type: array
           items:
-            $ref: '#/components/schemas/OrderItemDto'
+            $ref: '#/components/schemas/OrderItem'
         payments:
           type: array
           items:
-            $ref: '#/components/schemas/OrderPaymentDto'
+            $ref: '#/components/schemas/OrderPayment'
         totals:
-          $ref: '#/components/schemas/OrderTotalDto'
+          $ref: '#/components/schemas/OrderTotal'
         orderState:
           type: string
           enum:
@@ -443,14 +441,14 @@ components:
           additionalProperties: {}
           description: object to store additional attributes
 
-    OrderItemDto:
+    OrderItem:
       type: object
       properties:
         orderItemId:
           type: string
           description: The unique id of the OrderItem within the order.
         item:
-          $ref: '#/components/schemas/ItemDto'
+          $ref: '#/components/schemas/Item'
           description: item details from the item catalog
         unitPrice:
           type: number
@@ -467,7 +465,7 @@ components:
         taxes:
           type: array
           items:
-            $ref: '#/components/schemas/TaxDto'
+            $ref: '#/components/schemas/Tax'
           description: Array with all taxes that apply to this item
         voided:
           type: boolean
@@ -477,17 +475,17 @@ components:
           additionalProperties: {}
           description: object to store additional attributes
 
-    OrderPaymentDto:
+    OrderPayment:
       type: object
       properties:
         orderPaymentId:
           type: string
           description: The unique id of the orderPayment within the order.
         authorizedAmount:
-          type: number
+          $ref: 'common-openapi.yaml#/components/schemas/CurrencyAmount'
           description: The authorized amount of the payment
         tender:
-          $ref: '#/components/schemas/TenderDto'
+          $ref: '#/components/schemas/Tender'
           description: tender details
         voided:
           type: boolean
@@ -497,27 +495,27 @@ components:
           additionalProperties: {}
           description: object to store additional attributes
 
-    OrderTotalDto:
+    OrderTotal:
       type: object
       properties:
         discountAmount:
           description: The total discount amount applied.
           type: number
-        grossAmount: 
+        grossAmount:
           description: The total amount excluding taxes and discounts.
           type: number
-        netAmount: 
+        netAmount:
           description: The total amount including taxes and discounts.
-          type: number    
+          type: number
         itemCount:
           type: number
           description: The item count
         taxes:
           type: array
           items:
-            $ref: '#/components/schemas/TaxDto'
+            $ref: '#/components/schemas/Tax'
 
-    TaxDto:
+    Tax:
       type: object
       properties:
         taxAmount:
@@ -540,13 +538,13 @@ components:
           additionalProperties: {}
           description: object to store additional attributes
 
-    ItemDto:
+    Item:
       type: object
       properties:
         itemId:
           type: string
-          description: > 
-            The unique id of the item. The chosen value is retailer dependant. 
+          description: >
+            The unique id of the item. The chosen value is retailer dependant.
             Could be a primary barcode, a SKU id, or some other unique identifier.
         catalogId:
           type: string
@@ -613,7 +611,7 @@ components:
           additionalProperties: {}
           description: object to store additional attributes
 
-    TenderDto:
+    Tender:
       type: object
       properties:
         tenderId:
@@ -625,7 +623,7 @@ components:
             $ref: 'common-openapi.yaml#/components/schemas/NLSText'
         currencyCode:
           type: string
-          description: currency code in ISO 4217 
+          description: currency code in ISO 4217
         attributes:
           type: object
           additionalProperties: {}
