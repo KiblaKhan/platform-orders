@@ -1,7 +1,8 @@
-package com.tgcs.ecp.orders.domain;
+package com.tgcs.ecp.orders.gateways;
 
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,11 +31,12 @@ public class DummyItemServiceTest
   }
 
   @Test
-  public void itemNotFoundTest()
+  public void itemNotFoundExceptionTest()
   {
     try
     {
       CatalogItem item = itemService.getItem("1", "999");
+      Assertions.fail("Exception was not thrown");
     }
     catch (Exception ex)
     {

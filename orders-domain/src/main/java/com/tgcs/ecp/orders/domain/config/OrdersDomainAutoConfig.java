@@ -1,11 +1,7 @@
 package com.tgcs.ecp.orders.domain.config;
 
-import com.tgcs.ecp.orders.domain.api.ItemService;
-import com.tgcs.ecp.orders.domain.api.PriceService;
-import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
-import com.tgcs.ecp.orders.domain.service.DummyItemServiceImpl;
-import com.tgcs.ecp.orders.domain.service.OrderItemFactoryImpl;
-import com.tgcs.ecp.orders.domain.service.DummyPriceServiceImpl;
+import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
+import com.tgcs.ecp.orders.domain.service.OrdersDomainServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
@@ -17,23 +13,9 @@ public class OrdersDomainAutoConfig
   private static final Logger logger = LoggerFactory.getLogger(OrdersDomainAutoConfig.class);
 
   @Bean
-  public ItemService itemService()
+  public OrdersDomainService ordersDomainService()
   {
-    logger.debug("Create DummyItemServiceImpl");
-    return new DummyItemServiceImpl();
-  }
-
-  @Bean
-  public PriceService priceService()
-  {
-    logger.debug("Create DummyPriceServiceImpl");
-    return new DummyPriceServiceImpl();
-  }
-
-  @Bean
-  public OrderItemFactory orderItemFactory()
-  {
-    logger.debug("Create OrderItemFactory");
-    return new OrderItemFactoryImpl();
+    logger.debug("Create OrdersDomainService");
+    return new OrdersDomainServiceImpl();
   }
 }

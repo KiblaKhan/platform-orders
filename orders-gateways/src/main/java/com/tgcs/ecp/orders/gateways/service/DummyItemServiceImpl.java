@@ -1,4 +1,4 @@
-package com.tgcs.ecp.orders.domain.service;
+package com.tgcs.ecp.orders.gateways.service;
 
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;

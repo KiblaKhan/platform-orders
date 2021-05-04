@@ -12,8 +12,7 @@ import com.tgcs.ecp.orders.application.handler.AddItemToOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.CreateOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.GetOrderQueryHandlerImpl;
 import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
-import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
-import com.tgcs.ecp.orders.domain.service.OrderItemFactoryImpl;
+import com.tgcs.ecp.orders.application.OrderItemFactory;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.slf4j.Logger;
@@ -73,7 +72,7 @@ public class OrdersApplicationServiceAutoConfig
   OrderItemFactory orderItemFactory()
   {
     logger.debug("Create OrderItemFactory");
-    return new OrderItemFactoryImpl();
+    return new OrderItemFactory();
   }
 
   @Bean

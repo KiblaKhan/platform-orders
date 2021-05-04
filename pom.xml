@@ -61,6 +61,7 @@
     <module>orders-repository-mongodb</module>
     <module>orders-service</module>
     <module>orders-mapper</module>
+    <module>orders-gateways</module>
   </modules>
 
 </project>

@@ -3,9 +3,9 @@ package com.tgcs.ecp.orders.application.handler;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommandResponse;
 import com.tgcs.ecp.orders.api.handler.AddItemToOrderCommandHandler;
+import com.tgcs.ecp.orders.application.OrderItemFactory;
 import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
-import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.slf4j.Logger;
@@ -33,7 +33,7 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
   @Override
   public AddItemToOrderCommandResponse execute(AddItemToOrderCommand command)
   {
-    OrderItem orderItem = orderItemFactory.createOrderItem("", command.getItemId());
+    OrderItem orderItem = orderItemFactory.create("", command.getItemId());
 
     var order = service.addItemToOrder(command.getOrderId(), command.getEntityVersion(), orderItem);
 

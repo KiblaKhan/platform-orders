@@ -1,4 +1,4 @@
-package com.tgcs.ecp.orders.domain.service;
+package com.tgcs.ecp.orders.gateways.service;
 
 import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;

@@ -1,9 +1,8 @@
-package com.tgcs.ecp.orders.domain.service;
+package com.tgcs.ecp.orders.application;
 
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
-import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
@@ -11,7 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.UUID;
 
-public class OrderItemFactoryImpl implements OrderItemFactory
+public class OrderItemFactory
 {
   @Autowired
   private ItemService itemService;
@@ -19,8 +18,7 @@ public class OrderItemFactoryImpl implements OrderItemFactory
   @Autowired
   private PriceService priceService;
 
-  @Override
-  public OrderItem createOrderItem(String catalogId, String itemId)
+  public OrderItem create(String catalogId, String itemId)
   {
     try
     {
