@@ -13,7 +13,7 @@ public interface OrdersDomainService
 
   Order cancelOrder(String orderId);
 
-  Order addItemToOrder(String orderId, int entityVersion, OrderItem item);
+  Order addItemToOrder(Order order, int entityVersion, OrderItem item);
 
   Order voidItemOnOrder(String orderId, int entityVersion, String orderItemId);
 

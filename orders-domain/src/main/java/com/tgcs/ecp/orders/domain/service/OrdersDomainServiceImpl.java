@@ -23,9 +23,13 @@ public class OrdersDomainServiceImpl implements OrdersDomainService
   }
 
   @Override
-  public Order addItemToOrder(String orderId, int entityVersion, OrderItem item)
+  public Order addItemToOrder(Order order, int entityVersion, OrderItem item)
   {
-    return null;
+    validateOrder(order, entityVersion);
+
+    order.addOrderItem(item);
+
+    return order;
   }
 
   @Override
@@ -56,5 +60,18 @@ public class OrdersDomainServiceImpl implements OrdersDomainService
   public Order voidPaymentOnOrder(String orderId, int entityVersion, String orderPaymentId)
   {
     return null;
+  }
+
+  protected void validateOrder(Order order, int entityVersion)
+  {
+    if (order == null)
+    {
+      throw new RuntimeException("Order can not be null");
+    }
+
+    if (order.getMetadata().getEntityVersion() != entityVersion)
+    {
+      throw new RuntimeException("Idempotency error, order is at a different version");
+    }
   }
 }

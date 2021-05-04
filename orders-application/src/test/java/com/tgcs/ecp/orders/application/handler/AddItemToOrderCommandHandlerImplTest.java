@@ -58,7 +58,7 @@ public class AddItemToOrderCommandHandlerImplTest
     List<OrderItem> orderItemList = new ArrayList<>();
     orderItemList.add(orderItem);
 
-    when(service.addItemToOrder(anyString(), anyInt(), any())).thenReturn(new Order(new OrderId(orderId)).setItems(orderItemList));
+    when(service.addItemToOrder(any(), anyInt(), any())).thenReturn(new Order(new OrderId(orderId)).setItems(orderItemList));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = AddItemToOrderCommand

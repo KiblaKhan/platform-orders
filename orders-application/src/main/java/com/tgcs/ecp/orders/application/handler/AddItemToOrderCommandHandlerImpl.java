@@ -6,6 +6,7 @@ import com.tgcs.ecp.orders.api.handler.AddItemToOrderCommandHandler;
 import com.tgcs.ecp.orders.application.OrderItemFactory;
 import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
+import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.slf4j.Logger;
@@ -35,12 +36,19 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
   {
     OrderItem orderItem = orderItemFactory.create("", command.getItemId());
 
-    var order = service.addItemToOrder(command.getOrderId(), command.getEntityVersion(), orderItem);
+    var order = repository.findById(new OrderId(command.getOrderId()));
 
-    var persistedOrder = repository.save(order);
+    if (order.isEmpty())
+    {
+      throw new RuntimeException("Order not found");
+    }
+
+    var returnedOrder = service.addItemToOrder(order.get(), command.getEntityVersion(), orderItem);
+
+    var persistedOrder = repository.save(returnedOrder);
 
     return AddItemToOrderCommandResponse.builder()
-            .orderDto(mapper.convertToDto(persistedOrder))
-            .build();
+        .orderDto(mapper.convertToDto(persistedOrder))
+        .build();
   }
 }

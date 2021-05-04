@@ -5,10 +5,13 @@ import com.tgcs.ecp.domain.core.AggregateRoot;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
+import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -31,6 +34,54 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     this.orderState = OrderStateEnum.BASKET;
     this.attributes = new HashMap<>();
     this.metadata = new Metadata().setEntityVersion(1);
+  }
+
+  public void addOrderItem(OrderItem orderItem)
+  {
+    if (orderItem == null)
+    {
+      throw new IllegalArgumentException("OrderItem can not be null");
+    }
+
+    if (containsOrderItemId(orderItem.getId()))
+    {
+      throw new RuntimeException(String.format("OrderItem with id %s already exists in order %s", orderItem.getId(), getId()));
+    }
+
+    items.add(orderItem);
+
+    updateMetadata();
+    updateTotals();
+  }
+
+  protected boolean containsOrderItemId(OrderItemId orderItemId)
+  {
+    return items.stream()
+        .anyMatch(orderItem -> orderItem.getId().equals(orderItemId));
+  }
+
+  protected void updateMetadata()
+  {
+    this.metadata.setEntityVersion(this.metadata.getEntityVersion() + 1);
+  }
+
+  protected void updateTotals()
+  {
+    int itemCount = 0;
+    BigDecimal netAmount = BigDecimal.ZERO;
+
+    for (OrderItem orderItem : items)
+    {
+      // TODO: in the future take into account the UnitOfMeasure of the item.
+      itemCount += orderItem.getQuantity().intValue();
+
+      // TODO: take into account the currency of the unitPrice.
+      netAmount = netAmount.add(orderItem.getQuantity().multiply(orderItem.getUnitPrice().getAmount()));
+    }
+
+    totals = new OrderTotal()
+        .setItemCount(itemCount)
+        .setNetAmount(new CurrencyAmount().setAmount(netAmount));
   }
 
   public List<OrderItem> getItems()
