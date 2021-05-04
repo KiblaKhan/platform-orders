@@ -17,7 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class OrderTest
 {
-
   @Test
   public void orderConstructorTest()
   {
@@ -30,6 +29,23 @@ public class OrderTest
     assertNotNull(order.getAttributes());
     assertEquals(OrderStateEnum.BASKET, order.getOrderState());
     assertEquals(1, order.getMetadata().getEntityVersion());
+  }
+
+  @Test
+  public void addNullOrderItemThrows()
+  {
+    var order = new Order(new OrderId("123"));
+    assertThrows(IllegalArgumentException.class, () -> order.addOrderItem(null));
+  }
+
+  @Test
+  public void addOrderItemToFinalizedOrder()
+  {
+    var order = new Order(new OrderId("123"))
+        .setOrderState(OrderStateEnum.COMPLETED);
+    var od = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
+
+    assertThrows(RuntimeException.class, () -> order.addOrderItem(od));
   }
 
   @Test
@@ -79,6 +95,45 @@ public class OrderTest
     assertThrows(RuntimeException.class, () -> order.addOrderItem(od2));
   }
 
+  @Test
+  public void setItemsNull()
+  {
+    var order = new Order(new OrderId("123"));
+    order.setItems(null);
+    assertNotNull(order.getItems());
+  }
+
+  @Test
+  public void setPaymentsNull()
+  {
+    var order = new Order(new OrderId("123"));
+    order.setPayments(null);
+    assertNotNull(order.getPayments());
+  }
+
+  @Test
+  public void setMetadataNull()
+  {
+    var order = new Order(new OrderId("123"));
+    order.setMetadata(null);
+    assertNotNull(order.getMetadata());
+  }
+
+  @Test
+  public void setTotalsNull()
+  {
+    var order = new Order(new OrderId("123"));
+    order.setTotals(null);
+    assertNotNull(order.getTotals());
+  }
+
+  @Test
+  public void setAttributesNull()
+  {
+    var order = new Order(new OrderId("123"));
+    order.setAttributes(null);
+    assertNotNull(order.getAttributes());
+  }
 
   private OrderItem createDummyOrderItem(String orderItemId, BigDecimal unitPrice, BigDecimal quantity)
   {

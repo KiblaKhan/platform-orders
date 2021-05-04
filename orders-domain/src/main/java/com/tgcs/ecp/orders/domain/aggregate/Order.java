@@ -33,7 +33,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     this.totals = new OrderTotal();
     this.orderState = OrderStateEnum.BASKET;
     this.attributes = new HashMap<>();
-    this.metadata = new Metadata().setEntityVersion(1);
+    this.metadata = new Metadata();
   }
 
   public void addOrderItem(OrderItem orderItem)
@@ -43,15 +43,27 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       throw new IllegalArgumentException("OrderItem can not be null");
     }
 
+    // TODO: replace these RuntimeExceptions with actual domain exceptions later on.
+
     if (containsOrderItemId(orderItem.getId()))
     {
       throw new RuntimeException(String.format("OrderItem with id %s already exists in order %s", orderItem.getId(), getId()));
+    }
+
+    if (isOrderFinalized())
+    {
+      throw new RuntimeException(String.format("Can not add OrderItem, Order is in state %s", orderState));
     }
 
     items.add(orderItem);
 
     updateMetadata();
     updateTotals();
+  }
+
+  protected boolean isOrderFinalized()
+  {
+    return orderState == OrderStateEnum.COMPLETED;
   }
 
   protected boolean containsOrderItemId(OrderItemId orderItemId)
@@ -91,6 +103,10 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   public Order setItems(List<OrderItem> items)
   {
+    if (items == null)
+    {
+      items = new ArrayList<>();
+    }
     this.items = items;
     return this;
   }
@@ -102,6 +118,10 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   public Order setPayments(List<OrderPayment> payments)
   {
+    if (payments == null)
+    {
+      payments = new ArrayList<>();
+    }
     this.payments = payments;
     return this;
   }
@@ -113,6 +133,10 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   public Order setTotals(OrderTotal totals)
   {
+    if (totals == null)
+    {
+      totals = new OrderTotal();
+    }
     this.totals = totals;
     return this;
   }
@@ -135,6 +159,10 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   public Order setAttributes(HashMap<String, Object> attributes)
   {
+    if (attributes == null)
+    {
+      attributes = new HashMap<>();
+    }
     this.attributes = attributes;
     return this;
   }
@@ -146,6 +174,10 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   public Order setMetadata(Metadata metadata)
   {
+    if (metadata == null)
+    {
+      metadata = new Metadata();
+    }
     this.metadata = metadata;
     return this;
   }
