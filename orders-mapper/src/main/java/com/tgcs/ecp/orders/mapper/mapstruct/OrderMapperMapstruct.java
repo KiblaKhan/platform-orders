@@ -120,8 +120,11 @@ public interface OrderMapperMapstruct extends OrderMapper
   {
     var list =  new ArrayList<NLSTextDto>();
 
-    value.getTranslations().stream()
-            .map(x -> list.add(NLSTextDto.builder().text(x.getText()).languageCode(x.getLanguageCode()).build()));
+    if (value != null)
+    {
+      value.getTranslations()
+              .forEach(x -> list.add(NLSTextDto.builder().text(x.getText()).languageCode(x.getLanguageCode()).build()));
+    }
 
     return list;
   }
@@ -130,8 +133,7 @@ public interface OrderMapperMapstruct extends OrderMapper
   {
     var response = new NLSText();
 
-    value.stream()
-            .map(x -> response.addTranslation(x.getLanguageCode(), x.getText()));
+    value.forEach(x -> response.addTranslation(x.getLanguageCode(), x.getText()));
 
     return response;
   }

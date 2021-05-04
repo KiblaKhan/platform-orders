@@ -19,7 +19,10 @@ public class NLSText
 
   public NLSText setTranslations(List<TranslatedText> translations)
   {
-    this.translations = translations;
+    if (translations != null)
+    {
+      this.translations = translations;
+    }
     return this;
   }
 
