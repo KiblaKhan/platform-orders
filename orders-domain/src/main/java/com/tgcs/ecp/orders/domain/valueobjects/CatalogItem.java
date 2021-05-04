@@ -9,7 +9,7 @@ public class CatalogItem
 {
   private String catalogId;
   private String itemId;
-  private List<NLSText> description;
+  private NLSText description;
   private List<String> aliases;
   private boolean quantityRequired;
   private boolean quantityAllowed;
@@ -32,14 +32,14 @@ public class CatalogItem
   {
     this.catalogId = "";
     this.itemId = "";
-    this.description = new ArrayList<>();
+    this.description = new NLSText();
     this.aliases = new ArrayList<>();
     this.quantityRequired = false;
     this.quantityAllowed = false;
     this.minimumQuantity = BigDecimal.ZERO;
     this.maximumQuantity = BigDecimal.TEN;
     this.quantityChangeAllowed = false;
-    this.salesUnitOfMeasure = new UnitOfMeasure().setUom("");
+    this.salesUnitOfMeasure = new UnitOfMeasure();
     this.priceEntryRequired = false;
     this.priceChangeAllowed = false;
     this.priceChangeMinimumAmount = new CurrencyAmount();
@@ -74,12 +74,12 @@ public class CatalogItem
     return this;
   }
 
-  public List<NLSText> getDescription()
+  public NLSText getDescription()
   {
     return description;
   }
 
-  public CatalogItem setDescription(List<NLSText> description)
+  public CatalogItem setDescription(NLSText description)
   {
     this.description = description;
     return this;

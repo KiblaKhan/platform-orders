@@ -8,9 +8,11 @@ import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.orders.domain.valueobjects.NLSText;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.model.CurrencyAmountDto;
 import com.tgcs.ecp.orders.model.ItemDto;
+import com.tgcs.ecp.orders.model.NLSTextDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.orders.model.OrderItemDto;
 import com.tgcs.ecp.orders.model.OrderPaymentDto;
@@ -18,7 +20,9 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Currency;
+import java.util.List;
 
 @Mapper
 public interface OrderMapperMapstruct extends OrderMapper
@@ -110,6 +114,28 @@ public interface OrderMapperMapstruct extends OrderMapper
   @Mapping(source = ".", target = "amount")
   @Mapping(target = "currency", ignore = true)
   CurrencyAmount mapToCurrency(BigDecimal amount);
+
+
+  default List<NLSTextDto> mapNlsToDto(NLSText value)
+  {
+    var list =  new ArrayList<NLSTextDto>();
+
+    value.getTranslations().stream()
+            .map(x -> list.add(NLSTextDto.builder().text(x.getText()).languageCode(x.getLanguageCode()).build()));
+
+    return list;
+  }
+
+  default NLSText mapNlsDtoToNls(List<NLSTextDto> value)
+  {
+    var response = new NLSText();
+
+    value.stream()
+            .map(x -> response.addTranslation(x.getLanguageCode(), x.getText()));
+
+    return response;
+  }
+
 
 
   //endregion

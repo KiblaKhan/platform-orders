@@ -1,7 +1,6 @@
 package com.tgcs.ecp.orders.application.config;
 
 import com.tgcs.ecp.orders.mapper.OrderMapper;
-
 import com.tgcs.ecp.orders.mapper.mapstruct.OrderMapperMapstructImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

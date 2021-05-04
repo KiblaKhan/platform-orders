@@ -1,19 +1,18 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
 import java.util.HashMap;
-import java.util.List;
 
 public class Tender
 {
   private String tenderId;
-  private List<NLSText> description;
+  private NLSText description;
   private String currencyCode;
   private HashMap<String, Object> attributes;
 
   public Tender()
   {
     this.tenderId = "";
-    this.description = List.of(new NLSText());
+    this.description = new NLSText();
     this.currencyCode = "";
     this.attributes = new HashMap<>();
   }
@@ -29,12 +28,12 @@ public class Tender
     return this;
   }
 
-  public List<NLSText> getDescription()
+  public NLSText getDescription()
   {
     return description;
   }
 
-  public Tender setDescription(List<NLSText> description)
+  public Tender setDescription(NLSText description)
   {
     this.description = description;
     return this;

@@ -79,7 +79,7 @@ public class OrderMapperTest
     CatalogItem catalogItem = new CatalogItem();
     catalogItem.setCatalogId(catalogId);
     catalogItem.setItemId(itemId);
-    catalogItem.setDescription(List.of(new NLSText().setLanguageCode(languageCode).setText(itemDescription)));
+    catalogItem.setDescription((new NLSText().addTranslation(languageCode,itemDescription)));
     catalogItem.setDepositItem(false);
     catalogItem.setBlockedForSale(false);
     catalogItem.setQuantityAllowed(true);
@@ -107,7 +107,7 @@ public class OrderMapperTest
     orderItem.setAttributes(additional);
 
     Tender tender = new Tender();
-    tender.setDescription(List.of(new NLSText().setLanguageCode(languageCode).setText(tenderDescription)));
+    tender.setDescription((new NLSText().addTranslation(languageCode,tenderDescription)));
     tender.setTenderId(tenderId);
     tender.setCurrencyCode(currencyCode);
     tender.setAttributes(additional);
@@ -336,9 +336,10 @@ public class OrderMapperTest
     var catalogItem = orderItem.getItem();
     assertEquals(catalogId, catalogItem.getCatalogId());
     assertEquals(itemId, catalogItem.getItemId());
-    assertNotNull(catalogItem.getDescription().get(0));
-    assertEquals(languageCode, catalogItem.getDescription().get(0).getLanguageCode());
-    assertEquals(itemDescription, catalogItem.getDescription().get(0).getText());
+    assertNotNull(catalogItem.getDescription().getText(languageCode));
+    assertEquals(languageCode, catalogItem.getDescription().getTranslations().get(0).getLanguageCode());
+    assertEquals(itemDescription, catalogItem.getDescription().getText(languageCode));
+    assertEquals(itemDescription, catalogItem.getDescription().getTranslations().get(0).getText());
     assertFalse(catalogItem.isDepositItem());
     assertFalse(catalogItem.isBlockedForSale());
     assertTrue(catalogItem.isQuantityAllowed());
@@ -361,9 +362,10 @@ public class OrderMapperTest
     var tender = orderPayment.getTender();
     assertEquals(tenderId, tender.getTenderId());
     assertEquals(currencyCode, tender.getCurrencyCode());
-    assertNotNull(tender.getDescription().get(0));
-    assertEquals(languageCode, tender.getDescription().get(0).getLanguageCode());
-    assertEquals(tenderDescription, tender.getDescription().get(0).getText());
+    assertNotNull(tender.getDescription().getText(languageCode));
+    assertEquals(languageCode, catalogItem.getDescription().getTranslations().get(0).getLanguageCode());
+    assertEquals(tenderDescription, tender.getDescription().getText(languageCode));
+    assertEquals(tenderDescription, tender.getDescription().getTranslations().get(0).getText());
     assertEquals(additional, tender.getAttributes());
   }
 

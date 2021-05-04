@@ -1,35 +1,50 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class NLSText
 {
-  private String languageCode;
-  private String text;
+  private List<TranslatedText> translations;
 
   public NLSText()
   {
-    this.languageCode = "";
-    this.text = "";
+    this.translations = new ArrayList<>();
   }
 
-  public String getLanguageCode()
+  public List<TranslatedText> getTranslations()
   {
-    return languageCode;
+    return translations;
   }
 
-  public NLSText setLanguageCode(String languageCode)
+  public NLSText setTranslations(List<TranslatedText> translations)
   {
-    this.languageCode = languageCode;
+    this.translations = translations;
     return this;
   }
 
-  public String getText()
+  public NLSText addTranslation(String languageCode, String text)
   {
-    return text;
-  }
-
-  public NLSText setText(String text)
-  {
-    this.text = text;
+    this.translations.add(new TranslatedText().setLanguageCode(languageCode).setText(text));
     return this;
   }
+
+  public String getText(String languageCode)
+  {
+    var translatedText =  this.translations.stream()
+            .filter(x -> x.getLanguageCode().equalsIgnoreCase(languageCode))
+            .findAny();
+
+    if (translatedText.isPresent())
+    {
+      return translatedText.get().getText();
+    }
+    else
+    {
+      return this.translations.stream()
+              .filter(x -> x.getLanguageCode().equalsIgnoreCase("default"))
+              .findFirst().get().getText();
+    }
+  }
+
 }
