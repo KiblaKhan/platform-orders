@@ -4,9 +4,6 @@ import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.NLSText;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class DummyItemServiceImpl implements ItemService
 {
   @Override
@@ -18,16 +15,13 @@ public class DummyItemServiceImpl implements ItemService
     }
 
     NLSText text = new NLSText();
-    text.setLanguageCode("en");
-    text.setText("Item " + itemId);
+    text.addTranslation("en", "Item" + itemId);
 
-    List<NLSText> descriptions = new ArrayList<>();
-    descriptions.add(text);
 
     CatalogItem item = new CatalogItem();
     item.setCatalogId(catalogId);
     item.setItemId(itemId);
-    item.setDescription(descriptions);
+    item.setDescription(text);
 
     return item;
   }

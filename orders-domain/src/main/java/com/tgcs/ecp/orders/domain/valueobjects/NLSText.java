@@ -26,14 +26,22 @@ public class NLSText
   public NLSText addTranslation(String languageCode, String text)
   {
     this.translations.add(new TranslatedText().setLanguageCode(languageCode).setText(text));
+
     return this;
   }
 
-  public String getText(String languageCode)
+  /**
+   * Utility method to return the translated text for a provided locale.
+   *
+   * @param locale The language for which we want to find the translated text
+   * @return The translated text for the provided language code.
+   * @exception RuntimeException If no translation exists.
+   */
+  public String getText(String locale)
   {
     var translatedText =  this.translations.stream()
-            .filter(x -> x.getLanguageCode().equalsIgnoreCase(languageCode))
-            .findAny();
+            .filter(x -> x.getLanguageCode().equals(locale))
+            .findFirst();
 
     if (translatedText.isPresent())
     {
@@ -42,9 +50,13 @@ public class NLSText
     else
     {
       return this.translations.stream()
-              .filter(x -> x.getLanguageCode().equalsIgnoreCase("default"))
-              .findFirst().get().getText();
+              .filter(x -> x.getLanguageCode().equals("default"))
+              .findFirst().map(TranslatedText::getText)
+              .orElseGet(() -> "");
+      // TODO should we throw an error or return empty string?
+      // .orElseThrow(() -> new RuntimeException("translation not present."));
     }
   }
+
 
 }

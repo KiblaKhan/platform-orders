@@ -14,6 +14,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Currency;
 import java.util.HashMap;
 import java.util.List;
@@ -39,13 +40,13 @@ public class DomainObjectsTest
     String uomUnitDescription = "one piece of item";
 
     NLSText itemDescription = new NLSText()
-            .setTranslations(List.of(
+            .setTranslations(Arrays.asList(
                     new TranslatedText()
                             .setLanguageCode(languageCode)
                             .setText(itemUnitDescription)
             ));
     NLSText uomDescription = new NLSText()
-            .setTranslations(List.of(
+            .setTranslations(Arrays.asList(
                     new TranslatedText()
                             .setLanguageCode(languageCode)
                             .setText(uomUnitDescription)
@@ -194,7 +195,7 @@ public class DomainObjectsTest
     String languageCode = "it";
     String singleTenderDescription = "Italian Lira";
     NLSText tenderDescription = new NLSText()
-            .setTranslations(List.of(
+            .setTranslations(Arrays.asList(
                     new TranslatedText()
                             .setLanguageCode(languageCode)
                             .setText(singleTenderDescription)
@@ -218,6 +219,36 @@ public class DomainObjectsTest
     assertEquals(NLSText.class, tender.getDescription().getClass());
     assertEquals(singleTenderDescription, tender.getDescription().getText(languageCode));
     assertEquals(currencyCode, tender.getCurrencyCode());
+  }
+
+  @Test
+  public void nlsTextTest()
+  {
+    String italianLanguageCode = "it";
+    String italianText = "mamma mia";
+    String englishLanguageCode = "en";
+    String englishText = "my mother";
+    String frenchLanguageCode = "fr";
+    String frenchText = "ma mère";
+
+    var italianLocalizedTest = new TranslatedText().setLanguageCode(italianLanguageCode).setText(italianText);
+    var englishLocalizedTest = new TranslatedText().setLanguageCode(englishLanguageCode).setText(englishText);
+
+    var nlsText = new NLSText();
+
+    var list = new ArrayList<TranslatedText>();
+    list.add(italianLocalizedTest);
+    list.add(englishLocalizedTest);
+
+    assertNotNull(nlsText);
+    nlsText.setTranslations(list);
+    nlsText.addTranslation(frenchLanguageCode, frenchText);
+
+    assertNotNull(nlsText);
+    assertEquals(italianText, nlsText.getText(italianLanguageCode));
+    assertEquals(englishText, nlsText.getText(englishLanguageCode));
+    assertEquals(frenchText, nlsText.getText(frenchLanguageCode));
+
   }
 
 

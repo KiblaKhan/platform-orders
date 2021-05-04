@@ -1,5 +1,7 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
+import java.util.Locale;
+
 public class TranslatedText
 {
   private String languageCode;
@@ -18,7 +20,7 @@ public class TranslatedText
 
   public TranslatedText setLanguageCode(String languageCode)
   {
-    this.languageCode = languageCode;
+    this.languageCode = languageCode.toLowerCase(Locale.ROOT);
     return this;
   }
 
