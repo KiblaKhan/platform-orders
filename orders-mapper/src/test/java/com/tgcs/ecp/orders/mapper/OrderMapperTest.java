@@ -48,10 +48,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(SpringExtension.class)
 public class OrderMapperTest
 {
-  @Autowired
-  OrderMapperMapstructImpl mapper;
-
-
   private static final String itemId = "123";
   private static final String languageCode = "en";
   private static final String itemDescription = "This is a test item";
@@ -65,13 +61,20 @@ public class OrderMapperTest
   private static final String taxIndicator = "countryDefault";
   private static final String taxGroup = "groupOne";
   private static final String taxRateType = "taxRateTipo1";
-  private static final OffsetDateTime dateTime = LocalDateTime.parse("2021-01-01T12:23:59.123456",DateTimeFormatter.ISO_LOCAL_DATE_TIME)
-          .atZone(ZoneId.of("Europe/Rome")).toOffsetDateTime();
+  private static final OffsetDateTime dateTime = LocalDateTime.parse("2021-01-01T12:23:59.123456", DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+      .atZone(ZoneId.of("Europe/Rome")).toOffsetDateTime();
   private static final String user = "user";
   private static final String modelVersion = "0.0.1";
-  private static final HashMap<String, Object> additional =  new HashMap<>(){{put("test", "ciao");}};
-  private static final List<String> alias = new ArrayList<>(){{add("123456");}};
-
+  private static final HashMap<String, Object> additional = new HashMap<>()
+  {{
+    put("test", "ciao");
+  }};
+  private static final List<String> alias = new ArrayList<>()
+  {{
+    add("123456");
+  }};
+  @Autowired
+  OrderMapperMapstructImpl mapper;
 
   @Test
   public void convertToDtoTest()
@@ -79,7 +82,7 @@ public class OrderMapperTest
     CatalogItem catalogItem = new CatalogItem();
     catalogItem.setCatalogId(catalogId);
     catalogItem.setItemId(itemId);
-    catalogItem.setDescription((new NLSText().addTranslation(languageCode,itemDescription)));
+    catalogItem.setDescription((new NLSText().addTranslation(languageCode, itemDescription)));
     catalogItem.setDepositItem(false);
     catalogItem.setBlockedForSale(false);
     catalogItem.setQuantityAllowed(true);
@@ -107,7 +110,7 @@ public class OrderMapperTest
     orderItem.setAttributes(additional);
 
     Tender tender = new Tender();
-    tender.setDescription((new NLSText().addTranslation(languageCode,tenderDescription)));
+    tender.setDescription((new NLSText().addTranslation(languageCode, tenderDescription)));
     tender.setTenderId(tenderId);
     tender.setCurrencyCode(currencyCode);
     tender.setAttributes(additional);
@@ -158,7 +161,7 @@ public class OrderMapperTest
     assertEquals(BigDecimal.ZERO, totalsDto.getDiscountAmount());
     assertEquals(BigDecimal.TEN, totalsDto.getNetAmount());
     assertEquals(BigDecimal.TEN, totalsDto.getGrossAmount());
-    assertEquals(BigDecimal.valueOf(2),totalsDto.getItemCount());
+    assertEquals(BigDecimal.valueOf(2), totalsDto.getItemCount());
 
     assertNotNull(orderDto.getItems());
     var orderItemDto = orderDto.getItems().get(0);
@@ -219,78 +222,78 @@ public class OrderMapperTest
   {
 
     var itemDto = ItemDto.builder()
-            .catalogId(catalogId)
-            .itemId(itemId)
-            .description(List.of(com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(languageCode).text(itemDescription).build()))
-            .isDepositItem(false)
-            .blockedForSale(false)
-            .quantityAllowed(true)
-            .minimumQuantity(BigDecimal.ONE)
-            .maximumQuantity(BigDecimal.TEN)
-            .customerMinimumAge(BigDecimal.valueOf(18))
-            .operatorMinimumAge(BigDecimal.ONE)
-            .attributes(additional)
-            .aliases(alias)
-            .build();
+        .catalogId(catalogId)
+        .itemId(itemId)
+        .description(List.of(com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(languageCode).text(itemDescription).build()))
+        .isDepositItem(false)
+        .blockedForSale(false)
+        .quantityAllowed(true)
+        .minimumQuantity(BigDecimal.ONE)
+        .maximumQuantity(BigDecimal.TEN)
+        .customerMinimumAge(BigDecimal.valueOf(18))
+        .operatorMinimumAge(BigDecimal.ONE)
+        .attributes(additional)
+        .aliases(alias)
+        .build();
 
     var taxDto = TaxDto.builder()
-            .indicator(taxIndicator)
-            .taxAmount(BigDecimal.valueOf(0.2))
-            .taxGroup(taxGroup)
-            .rateType(taxRateType)
-            .attributes(additional)
-            .build();
+        .indicator(taxIndicator)
+        .taxAmount(BigDecimal.valueOf(0.2))
+        .taxGroup(taxGroup)
+        .rateType(taxRateType)
+        .attributes(additional)
+        .build();
 
     var orderItemDto = OrderItemDto.builder()
-            .orderItemId(orderItemId)
-            .item(itemDto)
-            .taxes(List.of(taxDto))
-            .netAmount(BigDecimal.TEN)
-            .grossAmount(BigDecimal.TEN)
-            .quantity(BigDecimal.valueOf(2))
-            .unitPrice(BigDecimal.valueOf(5))
-            .attributes(additional)
-            .build();
+        .orderItemId(orderItemId)
+        .item(itemDto)
+        .taxes(List.of(taxDto))
+        .netAmount(BigDecimal.TEN)
+        .grossAmount(BigDecimal.TEN)
+        .quantity(BigDecimal.valueOf(2))
+        .unitPrice(BigDecimal.valueOf(5))
+        .attributes(additional)
+        .build();
 
     var tenderDto = TenderDto.builder()
-            .tenderId(tenderId)
-            .description(List.of(com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(languageCode).text(tenderDescription).build()))
-            .currencyCode(currencyCode)
-            .attributes(additional)
-            .build();
+        .tenderId(tenderId)
+        .description(List.of(com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(languageCode).text(tenderDescription).build()))
+        .currencyCode(currencyCode)
+        .attributes(additional)
+        .build();
 
     var paymentDto = OrderPaymentDto.builder()
-            .orderPaymentId(paymentId)
-            .tender(tenderDto)
-            .voided(false)
-            .authorizedAmount(CurrencyAmountDto.builder().amount(BigDecimal.valueOf(6)).currencyCode(currencyCode).build())
-            .attributes(additional)
-            .build();
+        .orderPaymentId(paymentId)
+        .tender(tenderDto)
+        .voided(false)
+        .authorizedAmount(CurrencyAmountDto.builder().amount(BigDecimal.valueOf(6)).currencyCode(currencyCode).build())
+        .attributes(additional)
+        .build();
 
     var metadataDto = com.tgcs.ecp.orders.model.MetadataDto.builder()
-            .entityVersion(2)
-            .modelVersion(modelVersion)
-            .creationTimestamp(dateTime)
-            .lastModificationTimestamp(dateTime)
-            .lastModificationUser(user)
-            .build();
+        .entityVersion(2)
+        .modelVersion(modelVersion)
+        .creationTimestamp(dateTime)
+        .lastModificationTimestamp(dateTime)
+        .lastModificationUser(user)
+        .build();
 
     var totalsDto = com.tgcs.ecp.orders.model.OrderTotalDto.builder()
-            .grossAmount(BigDecimal.TEN)
-            .netAmount(BigDecimal.TEN)
-            .discountAmount(BigDecimal.ZERO)
-            .itemCount(BigDecimal.valueOf(2))
-            .build();
+        .grossAmount(BigDecimal.TEN)
+        .netAmount(BigDecimal.TEN)
+        .discountAmount(BigDecimal.ZERO)
+        .itemCount(BigDecimal.valueOf(2))
+        .build();
 
     var orderDto = OrderDto.builder()
-            .orderId(orderId)
-            .orderState(OrderDto.OrderStateEnum.BASKET)
-            .items(List.of(orderItemDto))
-            .payments(List.of(paymentDto))
-            .metadata(metadataDto)
-            .totals(totalsDto)
-            .attributes(additional)
-            .build();
+        .orderId(orderId)
+        .orderState(OrderDto.OrderStateEnum.BASKET)
+        .items(List.of(orderItemDto))
+        .payments(List.of(paymentDto))
+        .metadata(metadataDto)
+        .totals(totalsDto)
+        .attributes(additional)
+        .build();
 
     var order = mapper.convertToEntity(orderDto);
 
@@ -425,16 +428,16 @@ public class OrderMapperTest
   public void mapperInternalsTest()
   {
     CatalogItem catalogItem = new CatalogItem()
-            .setCatalogId(null)
-            .setItemId(null)
-            .setAliases(null)
-            .setCustomerMinimumAge(null)
-            .setOperatorMinimumAge(null)
-            .setDescription(null)
-            .setLinkedItems(null)
-            .setMaximumQuantity(null)
-            .setMinimumQuantity(null)
-            .setSalesUnitOfMeasure(null);
+        .setCatalogId(null)
+        .setItemId(null)
+        .setAliases(null)
+        .setCustomerMinimumAge(null)
+        .setOperatorMinimumAge(null)
+        .setDescription(null)
+        .setLinkedItems(null)
+        .setMaximumQuantity(null)
+        .setMinimumQuantity(null)
+        .setSalesUnitOfMeasure(null);
 
     var itemDto = mapper.itemToItemDto(catalogItem);
     assertNotNull(itemDto);
@@ -472,66 +475,23 @@ public class OrderMapperTest
     metadata.setModelVersion(null);
 
     OrderTotal total = new OrderTotal()
-            .setGrossAmount(null)
-            .setNetAmount(null)
-            .setDiscountAmount(null);
+        .setGrossAmount(null)
+        .setNetAmount(null)
+        .setDiscountAmount(null);
 
     Order order = new Order(new OrderId(orderId))
-            .setItems(List.of(orderItem))
-            .setPayments(List.of(orderPayment))
-            .setMetadata(null)
-            .setTotals(null)
-            .setAttributes(additional);
+        .setItems(List.of(orderItem))
+        .setPayments(List.of(orderPayment))
+        .setAttributes(additional);
 
     var orderDto = mapper.convertToDto(order);
     assertNotNull(orderDto);
 
     order = new Order(new OrderId(orderId))
-            .setItems(null)
-            .setPayments(null)
-            .setMetadata(null)
-            .setTotals(null)
-            .setAttributes(additional);
+        .setAttributes(additional);
 
     orderDto = mapper.convertToDto(order);
     assertNotNull(orderDto);
-
-  }
-
-  @Test
-  public void mapStructNullCheckTest()
-  {
-    Order order = null;
-    var orderDto = mapper.convertToDto(order);
-    assertNull(orderDto);
-    order = mapper.convertToEntity(orderDto);
-    assertNull(order);
-
-    OrderItem orderItem = null;
-    var orderItemDto = mapper.convertToDto(orderItem);
-    assertNull(orderItemDto);
-    orderItem = mapper.convertToEntity(orderItemDto);
-    assertNull(orderItem);
-
-    OrderPayment orderPayment = null;
-    var orderPaymentDto = mapper.convertToDto(orderPayment);
-    assertNull(orderPaymentDto);
-    orderPayment = mapper.convertToEntity(orderPaymentDto);
-    assertNull(orderPayment);
-
-    ItemDto itemDto = null;
-    var catalogItem = mapper.itemDtoToItem(itemDto);
-    assertNull(catalogItem);
-    itemDto = mapper.itemToItemDto(catalogItem);
-    assertNull(itemDto);
-
-    List<Tax> taxes = null;
-    OrderItem itemNullTaxes = new OrderItem(new OrderItemId(orderItemId)).setTaxes(taxes);
-
-    var orderItemNullTaxesDto = mapper.convertToDto(itemNullTaxes);
-    assertNull(orderItemNullTaxesDto.getTaxes());
-    itemNullTaxes = mapper.convertToEntity(orderItemNullTaxesDto);
-    assertNull(itemNullTaxes.getTaxes());
 
   }
 }
