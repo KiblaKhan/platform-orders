@@ -1,0 +1,50 @@
+package com.tgcs.ecp.orders.domain.service;
+
+import com.tgcs.ecp.orders.domain.aggregate.Order;
+import com.tgcs.ecp.orders.domain.entities.OrderItem;
+import com.tgcs.ecp.orders.domain.ids.OrderId;
+import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+public class OrdersDomainServiceImplTest
+{
+
+  @Test
+  public void addItemToOrderOkay()
+  {
+    var service = new OrdersDomainServiceImpl();
+
+    var order = new Order(new OrderId("123"));
+    var od = new OrderItem(new OrderItemId("item")).setQuantity(BigDecimal.ONE);
+
+    var resultOrder = service.addItemToOrder(order, 1, od);
+
+    assertEquals(order, resultOrder);
+    assertEquals(1, resultOrder.getTotals().getItemCount());
+  }
+
+  @Test
+  public void addItemToNullOrder()
+  {
+    var service = new OrdersDomainServiceImpl();
+
+    var od = new OrderItem(new OrderItemId("item"));
+
+    assertThrows(RuntimeException.class, () -> service.addItemToOrder(null, 1, od));
+  }
+
+  @Test
+  public void addItemToOrderWithIncorrectVersion()
+  {
+    var service = new OrdersDomainServiceImpl();
+
+    var od = new OrderItem(new OrderItemId("item"));
+    var order = new Order(new OrderId("123"));
+    assertThrows(RuntimeException.class, () -> service.addItemToOrder(order, 5, od));
+  }
+}

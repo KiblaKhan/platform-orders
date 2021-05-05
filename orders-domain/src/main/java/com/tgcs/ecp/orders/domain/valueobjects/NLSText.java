@@ -8,7 +8,7 @@ public class NLSText
 {
   private List<TranslatedText> translations;
 
-  private static final String runtimeExeption = "Cannot set a field with a null object.";
+  private static final String runtimeException = "Cannot set a field with a null object.";
 
   public NLSText()
   {
@@ -29,7 +29,7 @@ public class NLSText
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      throw new RuntimeException(runtimeException);
     }
   }
 
@@ -42,7 +42,7 @@ public class NLSText
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      throw new RuntimeException(runtimeException);
     }
   }
 
