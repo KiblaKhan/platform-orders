@@ -3,7 +3,6 @@ package com.tgcs.ecp.orders.application.handler;
 import com.tgcs.ecp.orders.api.handler.GetOrderQueryHandler;
 import com.tgcs.ecp.orders.api.query.GetOrderQuery;
 import com.tgcs.ecp.orders.api.query.GetOrderQueryResponse;
-import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
@@ -14,13 +13,11 @@ public class GetOrderQueryHandlerImpl implements GetOrderQueryHandler
 {
   private static final Logger logger = LoggerFactory.getLogger(CreateOrderCommandHandlerImpl.class);
 
-  private final OrdersDomainService service;
   private final OrdersRepository repository;
   private final OrderMapper mapper;
 
-  public GetOrderQueryHandlerImpl(OrdersDomainService service, OrdersRepository repository, OrderMapper mapper)
+  public GetOrderQueryHandlerImpl(OrdersRepository repository, OrderMapper mapper)
   {
-    this.service = service;
     this.repository = repository;
     this.mapper = mapper;
   }

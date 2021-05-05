@@ -387,6 +387,8 @@ public class DomainObjectsTest
     var metadata1 = new Metadata();
     var metadata2 = new Metadata();
     OffsetDateTime now = OffsetDateTime.now();
+    OffsetDateTime dateTime = LocalDateTime.parse("1981-09-19T20:00:00.000", DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+            .atZone(ZoneId.of("Europe/Rome")).toOffsetDateTime();
 
     metadata1.setCreationTimestamp(now);
     metadata1.setLastModificationTimestamp(now);
@@ -402,7 +404,7 @@ public class DomainObjectsTest
     assertTrue(metadata1.equals(metadata2));
     assertEquals(metadata1.hashCode(), metadata2.hashCode());
 
-    metadata2.setLastModificationTimestamp(OffsetDateTime.now());
+    metadata2.setLastModificationTimestamp(dateTime);
 
     assertFalse(metadata1.equals(metadata2));
     assertFalse(metadata1.equals(null));

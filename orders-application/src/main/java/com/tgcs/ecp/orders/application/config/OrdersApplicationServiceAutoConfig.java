@@ -69,7 +69,7 @@ public class OrdersApplicationServiceAutoConfig
   )
   {
     logger.debug("Create CreateOrderCommandHandler");
-    var handler = new GetOrderQueryHandlerImpl(service, repository, mapper);
+    var handler = new GetOrderQueryHandlerImpl(repository, mapper);
     dispatcher.registerHandler((OrdersQueryHandler) handler);
     return handler;
   }
