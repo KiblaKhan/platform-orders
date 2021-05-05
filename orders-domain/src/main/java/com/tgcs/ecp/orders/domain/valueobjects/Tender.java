@@ -10,6 +10,8 @@ public class Tender
   private String currencyCode;
   private HashMap<String, Object> attributes;
 
+  private static final String runtimeExeption = "Cannot set a field with a null object.";
+
   public Tender()
   {
     this.tenderId = "";
@@ -25,11 +27,15 @@ public class Tender
 
   public Tender setTenderId(String tenderId)
   {
-    if (tenderId != null && !tenderId.isEmpty())
+    if (tenderId != null)
     {
       this.tenderId = tenderId;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public NLSText getDescription()
@@ -42,8 +48,12 @@ public class Tender
     if (description != null)
     {
       this.description = description;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public String getCurrencyCode()
@@ -53,11 +63,15 @@ public class Tender
 
   public Tender setCurrencyCode(String currencyCode)
   {
-    if (currencyCode != null && !currencyCode.isEmpty())
+    if (currencyCode != null)
     {
       this.currencyCode = currencyCode;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public HashMap<String, Object> getAttributes()
@@ -70,8 +84,12 @@ public class Tender
     if (attributes != null)
     {
       this.attributes = attributes;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   @Override

@@ -11,6 +11,8 @@ public class Metadata
   private OffsetDateTime lastModificationTimestamp;
   private String lastModificationUser;
 
+  private static final String runtimeExeption = "Cannot set a field with a null object.";
+
   public Metadata()
   {
     this.modelVersion = "";
@@ -27,8 +29,15 @@ public class Metadata
 
   public Metadata setModelVersion(String modelVersion)
   {
-    this.modelVersion = modelVersion;
-    return this;
+    if (modelVersion != null)
+    {
+      this.modelVersion = modelVersion;
+      return this;
+    }
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public int getEntityVersion()
@@ -52,8 +61,12 @@ public class Metadata
     if (creationTimestamp != null)
     {
       this.creationTimestamp = creationTimestamp;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public OffsetDateTime getLastModificationTimestamp()
@@ -66,8 +79,12 @@ public class Metadata
     if (lastModificationTimestamp != null)
     {
       this.lastModificationTimestamp = lastModificationTimestamp;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public String getLastModificationUser()
@@ -77,11 +94,15 @@ public class Metadata
 
   public Metadata setLastModificationUser(String lastModificationUser)
   {
-    if (lastModificationUser != null && !lastModificationUser.isEmpty())
+    if (lastModificationUser != null)
     {
       this.lastModificationUser = lastModificationUser;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   @Override

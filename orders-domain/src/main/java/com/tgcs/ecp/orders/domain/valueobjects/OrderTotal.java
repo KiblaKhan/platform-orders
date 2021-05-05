@@ -12,6 +12,8 @@ public class OrderTotal
   private int itemCount;
   private List<Tax> taxes;
 
+  private static final String runtimeExeption = "Cannot set a field with a null object.";
+
   public OrderTotal()
   {
     this.discountAmount = new CurrencyAmount();
@@ -31,8 +33,12 @@ public class OrderTotal
     if (discountAmount != null)
     {
       this.discountAmount = discountAmount;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public CurrencyAmount getGrossAmount()
@@ -45,8 +51,12 @@ public class OrderTotal
     if (grossAmount != null)
     {
       this.grossAmount = grossAmount;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public CurrencyAmount getNetAmount()
@@ -59,8 +69,12 @@ public class OrderTotal
     if (netAmount != null)
     {
       this.netAmount = netAmount;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public int getItemCount()
@@ -84,8 +98,12 @@ public class OrderTotal
     if (taxes != null)
     {
       this.taxes = taxes;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   @Override

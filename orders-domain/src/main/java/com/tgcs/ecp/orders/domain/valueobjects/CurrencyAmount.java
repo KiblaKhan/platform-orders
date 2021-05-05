@@ -9,6 +9,8 @@ public class CurrencyAmount
   private Currency currency;
   private BigDecimal amount;
 
+  private static final String runtimeExeption = "Cannot set a field with a null object.";
+
   public CurrencyAmount()
   {
     this.amount = BigDecimal.ZERO;
@@ -27,8 +29,12 @@ public class CurrencyAmount
     if (amount != null)
     {
       this.amount = amount;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public Currency getCurrency()
@@ -41,8 +47,12 @@ public class CurrencyAmount
     if (currency != null)
     {
       this.currency = currency;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   @Override

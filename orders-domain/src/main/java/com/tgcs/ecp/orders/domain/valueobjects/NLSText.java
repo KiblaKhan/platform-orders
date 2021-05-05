@@ -8,6 +8,8 @@ public class NLSText
 {
   private List<TranslatedText> translations;
 
+  private static final String runtimeExeption = "Cannot set a field with a null object.";
+
   public NLSText()
   {
     this.translations = new ArrayList<>();
@@ -23,8 +25,12 @@ public class NLSText
     if (translations != null)
     {
       this.translations = translations;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public NLSText addTranslation(String languageCode, String text)
@@ -32,9 +38,12 @@ public class NLSText
     if (languageCode != null && text != null)
     {
       this.translations.add(new TranslatedText().setLanguageCode(languageCode).setText(text));
+      return this;
     }
-
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   /**

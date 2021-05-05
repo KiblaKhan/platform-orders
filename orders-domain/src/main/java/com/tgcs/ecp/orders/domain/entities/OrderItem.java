@@ -22,6 +22,8 @@ public class OrderItem extends AbstractEntity<OrderItemId>
   private boolean voided;
   private HashMap<String, Object> attributes;
 
+  private static final String runtimeExeption = "Cannot set a field with a null object.";
+
   public OrderItem(OrderItemId id)
   {
     super(id);
@@ -45,8 +47,12 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     if (catalogItem != null)
     {
       this.catalogItem = catalogItem;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public CurrencyAmount getUnitPrice()
@@ -59,8 +65,12 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     if (unitPrice != null)
     {
       this.unitPrice = unitPrice;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public BigDecimal getQuantity()
@@ -73,8 +83,12 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     if (quantity != null)
     {
       this.quantity = quantity;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public CurrencyAmount getGrossAmount()
@@ -87,8 +101,12 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     if (grossAmount != null)
     {
       this.grossAmount = grossAmount;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public CurrencyAmount getNetAmount()
@@ -101,8 +119,12 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     if (netAmount != null)
     {
       this.netAmount = netAmount;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public List<Tax> getTaxes()
@@ -115,8 +137,12 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     if (taxes != null)
     {
       this.taxes = taxes;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public boolean isVoided()
@@ -140,7 +166,11 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     if (attributes != null)
     {
       this.attributes = attributes;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 }

@@ -8,6 +8,8 @@ public class TranslatedText
   private String languageCode;
   private String text;
 
+  private static final String runtimeExeption = "Cannot set a field with a null object.";
+
   public TranslatedText()
   {
     this.languageCode = "";
@@ -21,11 +23,15 @@ public class TranslatedText
 
   public TranslatedText setLanguageCode(String languageCode)
   {
-    if (languageCode != null && !languageCode.isEmpty())
+    if (languageCode != null)
     {
       this.languageCode = languageCode.toLowerCase(Locale.ROOT);
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public String getText()
@@ -35,11 +41,15 @@ public class TranslatedText
 
   public TranslatedText setText(String text)
   {
-    if (text != null && !text.isEmpty())
+    if (text != null)
     {
       this.text = text;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   @Override

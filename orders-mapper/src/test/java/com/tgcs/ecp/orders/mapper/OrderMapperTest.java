@@ -41,7 +41,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @EnableAutoConfiguration
@@ -233,6 +232,7 @@ public class OrderMapperTest
         .customerMinimumAge(BigDecimal.valueOf(18))
         .operatorMinimumAge(BigDecimal.ONE)
         .attributes(additional)
+        .salesUnitOfMeasure("PIECE")
         .aliases(alias)
         .build();
 
@@ -242,6 +242,7 @@ public class OrderMapperTest
         .taxGroup(taxGroup)
         .rateType(taxRateType)
         .attributes(additional)
+        .taxRate(BigDecimal.valueOf(0.1))
         .build();
 
     var orderItemDto = OrderItemDto.builder()
@@ -422,76 +423,5 @@ public class OrderMapperTest
     orderDto.setOrderState(OrderDto.OrderStateEnum.COMPLETED);
     order = mapper.convertToEntity(orderDto);
     assertEquals(OrderStateEnum.COMPLETED, order.getOrderState());
-  }
-
-  @Test
-  public void mapperInternalsTest()
-  {
-    CatalogItem catalogItem = new CatalogItem()
-        .setCatalogId(null)
-        .setItemId(null)
-        .setAliases(null)
-        .setCustomerMinimumAge(null)
-        .setOperatorMinimumAge(null)
-        .setDescription(null)
-        .setLinkedItems(null)
-        .setMaximumQuantity(null)
-        .setMinimumQuantity(null)
-        .setSalesUnitOfMeasure(null);
-
-    var itemDto = mapper.itemToItemDto(catalogItem);
-    assertNotNull(itemDto);
-
-    OrderItem orderItem = new OrderItem(new OrderItemId(orderItemId));
-    orderItem.setItem(null);
-    orderItem.setTaxes(null);
-    orderItem.setNetAmount(null);
-    orderItem.setGrossAmount(null);
-    orderItem.setQuantity(null);
-    orderItem.setUnitPrice(null);
-    orderItem.setAttributes(additional);
-
-    var orderItemDto = mapper.convertToDto(orderItem);
-    assertNotNull(orderItemDto);
-
-    Tender tender = new Tender();
-    tender.setDescription(null);
-    tender.setTenderId(null);
-    tender.setCurrencyCode(null);
-    tender.setAttributes(additional);
-
-    OrderPayment orderPayment = new OrderPayment(new OrderPaymentId(paymentId));
-    orderPayment.setTender(tender);
-    orderPayment.setAuthorizedAmount(null);
-    orderPayment.setAttributes(additional);
-
-    var orderPaymentDto = mapper.convertToDto(orderPayment);
-    assertNotNull(orderPaymentDto);
-
-    Metadata metadata = new Metadata();
-    metadata.setCreationTimestamp(null);
-    metadata.setLastModificationTimestamp(null);
-    metadata.setLastModificationUser(null);
-    metadata.setModelVersion(null);
-
-    OrderTotal total = new OrderTotal()
-        .setGrossAmount(null)
-        .setNetAmount(null)
-        .setDiscountAmount(null);
-
-    Order order = new Order(new OrderId(orderId))
-        .setItems(List.of(orderItem))
-        .setPayments(List.of(orderPayment))
-        .setAttributes(additional);
-
-    var orderDto = mapper.convertToDto(order);
-    assertNotNull(orderDto);
-
-    order = new Order(new OrderId(orderId))
-        .setAttributes(additional);
-
-    orderDto = mapper.convertToDto(order);
-    assertNotNull(orderDto);
-
   }
 }

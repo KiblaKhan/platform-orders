@@ -29,6 +29,8 @@ public class CatalogItem
   private boolean depositItem;
   private HashMap<String, Object> attributes;
 
+  private static final String runtimeExeption = "Cannot set a field with a null object.";
+
   public CatalogItem()
   {
     this.catalogId = "";
@@ -60,11 +62,15 @@ public class CatalogItem
 
   public CatalogItem setCatalogId(String catalogId)
   {
-    if (catalogId != null && !catalogId.isEmpty())
+    if (catalogId != null)
     {
       this.catalogId = catalogId;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public String getItemId()
@@ -74,11 +80,15 @@ public class CatalogItem
 
   public CatalogItem setItemId(String itemId)
   {
-    if (itemId != null && !itemId.isEmpty())
+    if (itemId != null)
     {
       this.itemId = itemId;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public NLSText getDescription()
@@ -91,8 +101,12 @@ public class CatalogItem
     if (description != null)
     {
       this.description = description;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public List<String> getAliases()
@@ -105,8 +119,12 @@ public class CatalogItem
     if (aliases != null)
     {
       this.aliases = aliases;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public boolean isQuantityRequired()
@@ -141,8 +159,12 @@ public class CatalogItem
     if (minimumQuantity != null)
     {
       this.minimumQuantity = minimumQuantity;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public BigDecimal getMaximumQuantity()
@@ -155,8 +177,12 @@ public class CatalogItem
     if (maximumQuantity != null)
     {
       this.maximumQuantity = maximumQuantity;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public boolean isQuantityChangeAllowed()
@@ -180,8 +206,12 @@ public class CatalogItem
     if (salesUnitOfMeasure != null)
     {
       this.salesUnitOfMeasure = salesUnitOfMeasure;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public boolean isPriceEntryRequired()
@@ -216,8 +246,12 @@ public class CatalogItem
     if (priceChangeMinimumAmount != null)
     {
       this.priceChangeMinimumAmount = priceChangeMinimumAmount;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public CurrencyAmount getPriceChangeMaximumAmount()
@@ -230,8 +264,12 @@ public class CatalogItem
     if (priceChangeMaximumAmount != null)
     {
       this.priceChangeMaximumAmount = priceChangeMaximumAmount;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public boolean isBlockedForSale()
@@ -255,8 +293,12 @@ public class CatalogItem
     if (customerMinimumAge != null)
     {
       this.customerMinimumAge = customerMinimumAge;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public BigDecimal getOperatorMinimumAge()
@@ -269,8 +311,12 @@ public class CatalogItem
     if (operatorMinimumAge != null)
     {
       this.operatorMinimumAge = operatorMinimumAge;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public List<String> getLinkedItems()
@@ -283,8 +329,12 @@ public class CatalogItem
     if (linkedItems != null)
     {
       this.linkedItems = linkedItems;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public boolean isDepositItem()
@@ -308,8 +358,12 @@ public class CatalogItem
     if (attributes != null)
     {
       this.attributes = attributes;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   @Override

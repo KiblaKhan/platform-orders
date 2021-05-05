@@ -14,6 +14,8 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
   private boolean voided;
   private HashMap<String, Object> attributes;
 
+  private static final String runtimeExeption = "Cannot set a field with a null object.";
+
   public OrderPayment(OrderPaymentId id)
   {
     super(id);
@@ -30,8 +32,15 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
 
   public OrderPayment setAuthorizedAmount(CurrencyAmount authorizedAmount)
   {
-    this.authorizedAmount = authorizedAmount;
-    return this;
+    if (authorizedAmount != null)
+    {
+      this.authorizedAmount = authorizedAmount;
+      return this;
+    }
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public Tender getTender()
@@ -41,8 +50,15 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
 
   public OrderPayment setTender(Tender tender)
   {
-    this.tender = tender;
-    return this;
+    if (tender != null)
+    {
+      this.tender = tender;
+      return this;
+    }
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public boolean isVoided()
@@ -63,7 +79,14 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
 
   public OrderPayment setAttributes(HashMap<String, Object> attributes)
   {
-    this.attributes = attributes;
-    return this;
+    if (attributes != null)
+    {
+      this.attributes = attributes;
+      return this;
+    }
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 }

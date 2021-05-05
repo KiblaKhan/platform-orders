@@ -13,6 +13,8 @@ public class Tax
   private String indicator;
   private HashMap<String, Object> attributes;
 
+  private static final String runtimeExeption = "Cannot set a field with a null object.";
+
   public Tax()
   {
     this.taxAmount = new CurrencyAmount();
@@ -33,8 +35,12 @@ public class Tax
     if (taxAmount != null)
     {
       this.taxAmount = taxAmount;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public BigDecimal getTaxRate()
@@ -47,8 +53,12 @@ public class Tax
     if (taxRate != null)
     {
       this.taxRate = taxRate;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public String getRateType()
@@ -58,11 +68,15 @@ public class Tax
 
   public Tax setRateType(String rateType)
   {
-    if (rateType != null && !rateType.isEmpty())
+    if (rateType != null)
     {
       this.rateType = rateType;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public String getTaxGroup()
@@ -72,11 +86,15 @@ public class Tax
 
   public Tax setTaxGroup(String taxGroup)
   {
-    if (taxGroup != null && !taxGroup.isEmpty())
+    if (taxGroup != null)
     {
       this.taxGroup = taxGroup;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public String getIndicator()
@@ -86,11 +104,15 @@ public class Tax
 
   public Tax setIndicator(String indicator)
   {
-    if (indicator != null && !indicator.isEmpty())
+    if (indicator != null)
     {
       this.indicator = indicator;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public HashMap<String, Object> getAttributes()
@@ -103,8 +125,12 @@ public class Tax
     if (attributes != null)
     {
       this.attributes = attributes;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   @Override

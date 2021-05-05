@@ -7,6 +7,8 @@ public class UnitOfMeasure
   private String uom;
   private NLSText description;
 
+  private static final String runtimeExeption = "Cannot set a field with a null object.";
+
   public UnitOfMeasure()
   {
     uom = "";
@@ -21,11 +23,15 @@ public class UnitOfMeasure
 
   public UnitOfMeasure setUom(String uom)
   {
-    if (uom != null && !uom.isEmpty())
+    if (uom != null)
     {
       this.uom = uom;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   public NLSText getDescription()
@@ -38,8 +44,12 @@ public class UnitOfMeasure
     if (description != null)
     {
       this.description = description;
+      return this;
     }
-    return this;
+    else
+    {
+      throw new RuntimeException(runtimeExeption);
+    }
   }
 
   @Override

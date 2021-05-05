@@ -33,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @EnableAutoConfiguration
@@ -61,9 +62,7 @@ public class DomainObjectsTest
             .setUnitPrice(currency)
             .setGrossAmount(currency)
             .setNetAmount(currency)
-            .setTaxes(null)
             .setTaxes(Arrays.asList(tax))
-            .setAttributes(null)
             .setAttributes(attributes);
 
     assertNotNull(orderItem);
@@ -97,6 +96,21 @@ public class DomainObjectsTest
   }
 
   @Test
+  public void orderItemExceptionTest()
+  {
+    String itemId = "123";
+    var orderItem = new OrderItem(new OrderItemId(itemId));
+
+    assertThrows(RuntimeException.class, () -> orderItem.setItem(null));
+    assertThrows(RuntimeException.class, () -> orderItem.setUnitPrice(null));
+    assertThrows(RuntimeException.class, () -> orderItem.setQuantity(null));
+    assertThrows(RuntimeException.class, () -> orderItem.setGrossAmount(null));
+    assertThrows(RuntimeException.class, () -> orderItem.setNetAmount(null));
+    assertThrows(RuntimeException.class, () -> orderItem.setAttributes(null));
+    assertThrows(RuntimeException.class, () -> orderItem.setTaxes(null));
+  }
+
+  @Test
   public void orderPaymentTest()
   {
     String paymentId = "123";
@@ -114,7 +128,6 @@ public class DomainObjectsTest
     orderPayment.setVoided(true)
             .setTender(tender)
             .setAuthorizedAmount(authorizedAmount)
-            .setAttributes(null)
             .setAttributes(attributes);
 
     assertNotNull(orderPayment);
@@ -140,6 +153,17 @@ public class DomainObjectsTest
     assertTrue(orderPayment1.equals(orderPayment2));
     assertFalse(orderPayment2.equals(orderPayment3));
 
+  }
+
+  @Test
+  public void orderPaymentExceptionTest()
+  {
+    String paymentId = "123";
+    var orderPayment = new OrderPayment(new OrderPaymentId(paymentId));
+
+    assertThrows(RuntimeException.class, () -> orderPayment.setAuthorizedAmount(null));
+    assertThrows(RuntimeException.class, () -> orderPayment.setTender(null));
+    assertThrows(RuntimeException.class, () -> orderPayment.setAttributes(null));
   }
 
   @Test
@@ -265,6 +289,26 @@ public class DomainObjectsTest
   }
 
   @Test
+  public void catalogItemExceptionTest()
+  {
+    var catalogItem = new CatalogItem();
+
+    assertThrows(RuntimeException.class, () -> catalogItem.setCatalogId(null));
+    assertThrows(RuntimeException.class, () -> catalogItem.setItemId(null));
+    assertThrows(RuntimeException.class, () -> catalogItem.setDescription(null));
+    assertThrows(RuntimeException.class, () -> catalogItem.setAliases(null));
+    assertThrows(RuntimeException.class, () -> catalogItem.setMinimumQuantity(null));
+    assertThrows(RuntimeException.class, () -> catalogItem.setMaximumQuantity(null));
+    assertThrows(RuntimeException.class, () -> catalogItem.setSalesUnitOfMeasure(null));
+    assertThrows(RuntimeException.class, () -> catalogItem.setPriceChangeMinimumAmount(null));
+    assertThrows(RuntimeException.class, () -> catalogItem.setPriceChangeMaximumAmount(null));
+    assertThrows(RuntimeException.class, () -> catalogItem.setCustomerMinimumAge(null));
+    assertThrows(RuntimeException.class, () -> catalogItem.setOperatorMinimumAge(null));
+    assertThrows(RuntimeException.class, () -> catalogItem.setLinkedItems(null));
+    assertThrows(RuntimeException.class, () -> catalogItem.setAttributes(null));
+  }
+
+  @Test
   public void currencyAmountTest()
   {
     Currency usdCurrency = Currency.getInstance("USD");
@@ -299,6 +343,15 @@ public class DomainObjectsTest
     assertFalse(currency1.equals(currency2));
     assertFalse(currency1.equals(null));
     assertNotEquals(currency1.hashCode(), currency2.hashCode());
+  }
+
+  @Test
+  public void currencyExceptionTest()
+  {
+    var currency = new CurrencyAmount();
+
+    assertThrows(RuntimeException.class, () -> currency.setAmount(null));
+    assertThrows(RuntimeException.class, () -> currency.setCurrency(null));
   }
 
   @Test
@@ -357,6 +410,17 @@ public class DomainObjectsTest
   }
 
   @Test
+  public void metadataExceptionTest()
+  {
+    var metadata = new Metadata();
+
+    assertThrows(RuntimeException.class, () -> metadata.setModelVersion(null));
+    assertThrows(RuntimeException.class, () -> metadata.setCreationTimestamp(null));
+    assertThrows(RuntimeException.class, () -> metadata.setLastModificationTimestamp(null));
+    assertThrows(RuntimeException.class, () -> metadata.setLastModificationUser(null));
+  }
+
+  @Test
   public void nlsTextTest()
   {
     String italianLanguageCode = "it";
@@ -398,6 +462,17 @@ public class DomainObjectsTest
     assertFalse(nls1.equals(nls2));
     assertFalse(nls1.equals(null));
     assertNotEquals(nls1.hashCode(), nls2.hashCode());
+  }
+
+  @Test
+  public void nlsExceptionTest()
+  {
+    var nls = new NLSText();
+
+    assertThrows(RuntimeException.class, () -> nls.setTranslations(null));
+    assertThrows(RuntimeException.class, () -> nls.addTranslation(null, ""));
+    assertThrows(RuntimeException.class, () -> nls.addTranslation("", null));
+    assertThrows(RuntimeException.class, () -> nls.addTranslation(null, null));
   }
 
   @Test
@@ -471,6 +546,17 @@ public class DomainObjectsTest
   }
 
   @Test
+  public void orderTotalExceptionTest()
+  {
+    var orderTotal = new OrderTotal();
+
+    assertThrows(RuntimeException.class, () -> orderTotal.setDiscountAmount(null));
+    assertThrows(RuntimeException.class, () -> orderTotal.setGrossAmount(null));
+    assertThrows(RuntimeException.class, () -> orderTotal.setNetAmount(null));
+    assertThrows(RuntimeException.class, () -> orderTotal.setTaxes(null));
+  }
+
+  @Test
   public void taxTest()
   {
     Currency eurCurrency = Currency.getInstance("EUR");
@@ -521,6 +607,19 @@ public class DomainObjectsTest
     assertFalse(tax1.equals(null));
     assertNotEquals(tax1.hashCode(), tax2.hashCode());
 
+  }
+
+  @Test
+  public void taxExceptionTest()
+  {
+    var tax = new Tax();
+
+    assertThrows(RuntimeException.class, () -> tax.setTaxAmount(null));
+    assertThrows(RuntimeException.class, () -> tax.setTaxRate(null));
+    assertThrows(RuntimeException.class, () -> tax.setRateType(null));
+    assertThrows(RuntimeException.class, () -> tax.setTaxGroup(null));
+    assertThrows(RuntimeException.class, () -> tax.setIndicator(null));
+    assertThrows(RuntimeException.class, () -> tax.setAttributes(null));
   }
 
   @Test
@@ -578,6 +677,17 @@ public class DomainObjectsTest
   }
 
   @Test
+  public void tenderExceptionTest()
+  {
+    var tender = new Tender();
+
+    assertThrows(RuntimeException.class, () -> tender.setTenderId(null));
+    assertThrows(RuntimeException.class, () -> tender.setDescription(null));
+    assertThrows(RuntimeException.class, () -> tender.setCurrencyCode(null));
+    assertThrows(RuntimeException.class, () -> tender.setAttributes(null));
+  }
+
+  @Test
   public void translatedTextEqualsTest()
   {
     var ttext1 = new TranslatedText();
@@ -592,6 +702,15 @@ public class DomainObjectsTest
     assertFalse(ttext1.equals(null));
     assertNotEquals(ttext1.hashCode(), ttext2.hashCode());
 
+  }
+
+  @Test
+  public void translatedTextExceptionTest()
+  {
+    var ttext = new TranslatedText();
+
+    assertThrows(RuntimeException.class, () -> ttext.setLanguageCode(null));
+    assertThrows(RuntimeException.class, () -> ttext.setText(null));
   }
 
   @Test
@@ -632,6 +751,15 @@ public class DomainObjectsTest
 
     assertFalse(uom1.equals(null));
     assertNotEquals(uom1.hashCode(), uom2.hashCode());
+  }
+
+  @Test
+  public void uomExceptionTest()
+  {
+    var uom = new UnitOfMeasure();
+
+    assertThrows(RuntimeException.class, () -> uom.setUom(null));
+    assertThrows(RuntimeException.class, () -> uom.setDescription(null));
   }
 
 }
