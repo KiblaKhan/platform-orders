@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Objects;
 
 public class CatalogItem
 {
@@ -271,4 +272,50 @@ public class CatalogItem
     this.attributes = attributes;
     return this;
   }
+
+  @Override
+  public boolean equals(Object o)
+  {
+    if (this == o)
+    {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass())
+    {
+      return false;
+    }
+    CatalogItem totals = (CatalogItem) o;
+
+    return Objects.equals(this.catalogId, totals.catalogId) &&
+           Objects.equals(this.itemId, totals.itemId) &&
+           Objects.equals(this.description, totals.description) &&
+           Objects.equals(this.aliases, totals.aliases) &&
+           Objects.equals(this.quantityRequired, totals.quantityRequired) &&
+           Objects.equals(this.quantityRequired, totals.quantityAllowed) &&
+           Objects.equals(this.minimumQuantity, totals.minimumQuantity) &&
+           Objects.equals(this.maximumQuantity, totals.maximumQuantity) &&
+           Objects.equals(this.quantityChangeAllowed, totals.quantityChangeAllowed) &&
+           Objects.equals(this.salesUnitOfMeasure, totals.salesUnitOfMeasure) &&
+           Objects.equals(this.priceEntryRequired, totals.priceEntryRequired) &&
+           Objects.equals(this.priceChangeAllowed, totals.priceChangeAllowed) &&
+           Objects.equals(this.priceChangeMinimumAmount, totals.priceChangeMinimumAmount) &&
+           Objects.equals(this.priceChangeMaximumAmount, totals.priceChangeMaximumAmount) &&
+           Objects.equals(this.blockedForSale, totals.blockedForSale) &&
+           Objects.equals(this.customerMinimumAge, totals.customerMinimumAge) &&
+           Objects.equals(this.operatorMinimumAge, totals.operatorMinimumAge) &&
+           Objects.equals(this.linkedItems, totals.linkedItems) &&
+           Objects.equals(this.depositItem, totals.depositItem) &&
+           Objects.equals(this.attributes, totals.attributes);
+  }
+
+  @Override
+  public int hashCode()
+  {
+    return Objects.hash(catalogId, itemId, description, aliases, quantityRequired, quantityRequired, minimumQuantity,
+            maximumQuantity, quantityChangeAllowed, salesUnitOfMeasure, priceEntryRequired, priceChangeAllowed,
+            priceChangeMinimumAmount, priceChangeMaximumAmount, blockedForSale, customerMinimumAge, operatorMinimumAge,
+            linkedItems, depositItem, attributes);
+  }
+
+
 }

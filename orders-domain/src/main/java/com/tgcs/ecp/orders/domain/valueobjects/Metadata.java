@@ -1,6 +1,7 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
 import java.time.OffsetDateTime;
+import java.util.Objects;
 
 public class Metadata
 {
@@ -73,4 +74,31 @@ public class Metadata
     this.lastModificationUser = lastModificationUser;
     return this;
   }
+
+  @Override
+  public boolean equals(Object o)
+  {
+    if (this == o)
+    {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass())
+    {
+      return false;
+    }
+    Metadata metadata = (Metadata) o;
+
+    return Objects.equals(this.creationTimestamp, metadata.creationTimestamp) &&
+           Objects.equals(this.lastModificationTimestamp, metadata.lastModificationTimestamp) &&
+           Objects.equals(this.lastModificationUser, metadata.lastModificationUser) &&
+           Objects.equals(this.entityVersion, metadata.entityVersion) &&
+           Objects.equals(this.modelVersion, metadata.modelVersion);
+  }
+
+  @Override
+  public int hashCode()
+  {
+    return Objects.hash(creationTimestamp, lastModificationTimestamp, lastModificationUser, entityVersion, modelVersion);
+  }
+
 }

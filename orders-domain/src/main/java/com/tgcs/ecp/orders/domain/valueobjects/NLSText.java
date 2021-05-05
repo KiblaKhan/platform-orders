@@ -2,6 +2,7 @@ package com.tgcs.ecp.orders.domain.valueobjects;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class NLSText
 {
@@ -61,5 +62,26 @@ public class NLSText
     }
   }
 
+  @Override
+  public boolean equals(Object o)
+  {
+    if (this == o)
+    {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass())
+    {
+      return false;
+    }
+    NLSText nls = (NLSText) o;
+
+    return Objects.equals(this.translations, nls.translations);
+  }
+
+  @Override
+  public int hashCode()
+  {
+    return Objects.hash(translations);
+  }
 
 }

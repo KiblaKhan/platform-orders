@@ -2,6 +2,7 @@ package com.tgcs.ecp.orders.domain.valueobjects;
 
 import java.math.BigDecimal;
 import java.util.Currency;
+import java.util.Objects;
 
 public class CurrencyAmount
 {
@@ -37,4 +38,28 @@ public class CurrencyAmount
     this.currency = currency;
     return this;
   }
+
+  @Override
+  public boolean equals(Object o)
+  {
+    if (this == o)
+    {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass())
+    {
+      return false;
+    }
+    CurrencyAmount currency = (CurrencyAmount) o;
+
+    return Objects.equals(this.currency, currency.currency) &&
+           Objects.equals(this.amount, currency.amount);
+  }
+
+  @Override
+  public int hashCode()
+  {
+    return Objects.hash(currency, amount);
+  }
+
 }

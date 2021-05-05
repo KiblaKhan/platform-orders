@@ -1,6 +1,7 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
 import java.util.Locale;
+import java.util.Objects;
 
 public class TranslatedText
 {
@@ -34,4 +35,28 @@ public class TranslatedText
     this.text = text;
     return this;
   }
+
+  @Override
+  public boolean equals(Object o)
+  {
+    if (this == o)
+    {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass())
+    {
+      return false;
+    }
+    TranslatedText text = (TranslatedText) o;
+
+    return Objects.equals(this.languageCode, text.languageCode) &&
+           Objects.equals(this.text, text.text);
+  }
+
+  @Override
+  public int hashCode()
+  {
+    return Objects.hash(languageCode, text);
+  }
+
 }

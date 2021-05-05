@@ -2,7 +2,9 @@ package com.tgcs.ecp.orders.domain.aggregate;
 
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
 import com.tgcs.ecp.orders.domain.valueobjects.NLSText;
+import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 import com.tgcs.ecp.orders.domain.valueobjects.TranslatedText;
@@ -13,6 +15,10 @@ import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Currency;
@@ -106,7 +112,6 @@ public class DomainObjectsTest
             .setQuantityChangeAllowed(false)
             .setQuantityRequired(false);
 
-
     assertNotNull(catalogItem);
     assertEquals(catalogItemId, catalogItem.getItemId());
     assertEquals(catalogId, catalogItem.getCatalogId());
@@ -129,7 +134,19 @@ public class DomainObjectsTest
     assertFalse(catalogItem.isQuantityAllowed());
     assertFalse(catalogItem.isQuantityChangeAllowed());
     assertFalse(catalogItem.isQuantityRequired());
+  }
 
+  @Test
+  public void catalogItemEqualsTest()
+  {
+    var item1 = new CatalogItem();
+    var item2 = new CatalogItem();
+
+    assertTrue(item1.equals(item2));
+
+    item2.setItemId("123");
+
+    assertFalse(item1.equals(item2));
   }
 
   @Test
@@ -151,8 +168,165 @@ public class DomainObjectsTest
 
     assertEquals(usdCurrency, currencyAmount.getCurrency());
     assertEquals(valueSixtySix, currencyAmount.getAmount());
+  }
 
+  @Test
+  public void currencyEqualsTest()
+  {
+    var currency1 = new CurrencyAmount();
+    var currency2 = new CurrencyAmount();
 
+    assertTrue(currency1.equals(currency2));
+
+    currency2.setAmount(BigDecimal.TEN);
+
+    assertFalse(currency1.equals(currency2));
+  }
+
+  @Test
+  public void metadataTest()
+  {
+    String modelVersion = "Beta_but_really_final_2.0";
+    OffsetDateTime dateTime = LocalDateTime.parse("1981-09-19T20:00:00.000", DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+            .atZone(ZoneId.of("Europe/Rome")).toOffsetDateTime();
+    String user = "BillGates";
+
+    var metadata = new Metadata();
+
+    assertNotNull(metadata);
+    assertEquals("", metadata.getModelVersion());
+    assertEquals(1, metadata.getEntityVersion());
+    assertEquals("", metadata.getLastModificationUser());
+
+    metadata.setModelVersion(modelVersion)
+            .setLastModificationTimestamp(dateTime)
+            .setCreationTimestamp(dateTime)
+            .setLastModificationUser(user);
+
+    assertNotNull(metadata);
+    assertEquals(modelVersion, metadata.getModelVersion());
+    assertEquals(dateTime, metadata.getLastModificationTimestamp());
+    assertEquals(dateTime, metadata.getCreationTimestamp());
+    assertEquals(user, metadata.getLastModificationUser());
+  }
+
+  @Test
+  public void metadataEqualsTest()
+  {
+    var metadata1 = new Metadata();
+    var metadata2 = new Metadata();
+
+    assertTrue(metadata1.equals(metadata1));
+
+    assertFalse(metadata1.equals(metadata2));
+  }
+
+  @Test
+  public void nlsTextTest()
+  {
+    String italianLanguageCode = "it";
+    String italianText = "mamma mia";
+    String englishLanguageCode = "en";
+    String englishText = "my mother";
+    String frenchLanguageCode = "fr";
+    String frenchText = "ma mère";
+
+    var italianLocalizedTest = new TranslatedText().setLanguageCode(italianLanguageCode).setText(italianText);
+    var englishLocalizedTest = new TranslatedText().setLanguageCode(englishLanguageCode).setText(englishText);
+
+    var nlsText = new NLSText();
+
+    var list = new ArrayList<TranslatedText>();
+    list.add(italianLocalizedTest);
+    list.add(englishLocalizedTest);
+
+    assertNotNull(nlsText);
+    nlsText.setTranslations(list);
+    nlsText.addTranslation(frenchLanguageCode, frenchText);
+
+    assertNotNull(nlsText);
+    assertEquals(italianText, nlsText.getText(italianLanguageCode));
+    assertEquals(englishText, nlsText.getText(englishLanguageCode));
+    assertEquals(frenchText, nlsText.getText(frenchLanguageCode));
+  }
+
+  @Test
+  public void nlsEqualsTest()
+  {
+    var nls1 = new NLSText();
+    var nls2 = new NLSText();
+
+    assertTrue(nls1.equals(nls2));
+    nls2.addTranslation("it", "ciao");
+
+    assertFalse(nls1.equals(nls2));
+  }
+
+  @Test
+  public void orderTotalTest()
+  {
+    var orderTotal = new OrderTotal();
+    var currencyDefault = new CurrencyAmount();
+    String euro = "EUR";
+    String us = "USD";
+
+    int itemCount = 10;
+
+    var discountAmount = new CurrencyAmount()
+            .setAmount(BigDecimal.ONE)
+            .setCurrency(Currency.getInstance(euro));
+
+    var amount = new CurrencyAmount()
+            .setAmount(BigDecimal.TEN)
+            .setCurrency(Currency.getInstance(euro));
+
+    assertNotNull(orderTotal);
+    assertEquals(currencyDefault, orderTotal.getDiscountAmount());
+    assertEquals(currencyDefault, orderTotal.getNetAmount());
+    assertEquals(currencyDefault, orderTotal.getGrossAmount());
+    assertEquals(0, orderTotal.getItemCount());
+    assertEquals(ArrayList.class, orderTotal.getTaxes().getClass());
+
+    var taxAmount = new CurrencyAmount()
+            .setAmount(BigDecimal.valueOf(5))
+            .setCurrency(Currency.getInstance(us));
+
+    String taxGroup = "group1";
+    String indicator = "123";
+    String rateType = "4566";
+
+    var tax = new Tax()
+            .setTaxAmount(taxAmount)
+            .setTaxGroup(taxGroup)
+            .setIndicator(indicator)
+            .setRateType(rateType);
+
+    orderTotal.setDiscountAmount(discountAmount)
+            .setNetAmount(amount)
+            .setGrossAmount(amount)
+            .setItemCount(itemCount)
+            .setTaxes(Arrays.asList(tax));
+
+    assertNotNull(orderTotal);
+    assertEquals(discountAmount, orderTotal.getDiscountAmount());
+    assertEquals(amount, orderTotal.getNetAmount());
+    assertEquals(amount, orderTotal.getGrossAmount());
+    assertEquals(itemCount, orderTotal.getItemCount());
+    assertNotNull(orderTotal.getTaxes().get(0));
+    assertEquals(tax, orderTotal.getTaxes().get(0));
+  }
+
+  @Test
+  public void orderTotalEqualsTest()
+  {
+    var orderTotals1 = new OrderTotal();
+    var orderTotals2 = new OrderTotal();
+
+    assertTrue(orderTotals1.equals(orderTotals2));
+
+    orderTotals2.setGrossAmount(new CurrencyAmount().setAmount(BigDecimal.TEN));
+
+    assertFalse(orderTotals1.equals(orderTotals2));
   }
 
   @Test
@@ -186,6 +360,19 @@ public class DomainObjectsTest
     assertEquals(taxIndicator, tax.getIndicator());
     assertNull(tax.getAttributes());
 
+  }
+  
+  @Test
+  public void taxEqualsTest()
+  {
+    var tax1 = new Tax();
+    var tax2 = new Tax();
+
+    assertTrue(tax1.equals(tax2));
+
+    tax2.setTaxGroup("123");
+
+    assertFalse(tax1.equals(tax2));
   }
 
   @Test
@@ -222,34 +409,56 @@ public class DomainObjectsTest
   }
 
   @Test
-  public void nlsTextTest()
+  public void tenderEqualsTest()
   {
-    String italianLanguageCode = "it";
-    String italianText = "mamma mia";
-    String englishLanguageCode = "en";
-    String englishText = "my mother";
-    String frenchLanguageCode = "fr";
-    String frenchText = "ma mère";
+    var tender1 = new Tender();
+    var tender2 = new Tender();
 
-    var italianLocalizedTest = new TranslatedText().setLanguageCode(italianLanguageCode).setText(italianText);
-    var englishLocalizedTest = new TranslatedText().setLanguageCode(englishLanguageCode).setText(englishText);
+    assertTrue(tender1.equals(tender2));
 
-    var nlsText = new NLSText();
+    tender2.setTenderId("123");
 
-    var list = new ArrayList<TranslatedText>();
-    list.add(italianLocalizedTest);
-    list.add(englishLocalizedTest);
-
-    assertNotNull(nlsText);
-    nlsText.setTranslations(list);
-    nlsText.addTranslation(frenchLanguageCode, frenchText);
-
-    assertNotNull(nlsText);
-    assertEquals(italianText, nlsText.getText(italianLanguageCode));
-    assertEquals(englishText, nlsText.getText(englishLanguageCode));
-    assertEquals(frenchText, nlsText.getText(frenchLanguageCode));
-
+    assertFalse(tender1.equals(tender2));
   }
+
+  @Test
+  public void unitOfMeasureTest()
+  {
+    var uom = new UnitOfMeasure();
+    var nls = new NLSText();
+
+    assertNotNull(uom);
+    assertEquals("", uom.getUom());
+    assertEquals(nls, uom.getDescription());
+
+    String italianUom = "KG";
+    String italianLanguageCode = "it";
+    String italianText = "Chilogrammi";
+
+    nls.addTranslation(italianLanguageCode, italianText);
+
+    uom.setUom(italianUom)
+            .setDescription(nls);
+
+    assertNotNull(uom);
+    assertEquals(italianUom, uom.getUom());
+    assertEquals(italianText, uom.getDescription().getText(italianLanguageCode));
+  }
+
+  @Test
+  public void uomEqualsTest()
+  {
+    var uom1 = new UnitOfMeasure();
+    var uom2 = new UnitOfMeasure();
+
+    assertTrue(uom1.equals(uom2));
+
+    uom2.setUom("PIECE");
+
+    assertFalse(uom1.equals(uom2));
+  }
+
+
 
 
 }

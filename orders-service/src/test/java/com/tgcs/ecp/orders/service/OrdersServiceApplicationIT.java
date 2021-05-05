@@ -1,13 +1,8 @@
 package com.tgcs.ecp.orders.service;
 
-import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
-import com.tgcs.ecp.orders.api.command.AddItemToOrderCommandResponse;
-import com.tgcs.ecp.orders.api.command.CreateOrderCommand;
-import com.tgcs.ecp.orders.api.command.CreateOrderCommandResponse;
 import com.tgcs.ecp.orders.application.OrderItemFactory;
 import com.tgcs.ecp.orders.client.OrdersClient;
 import org.junit.Rule;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -23,11 +18,6 @@ import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import java.math.BigDecimal;
-import java.util.concurrent.ExecutionException;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.testcontainers.containers.Network.newNetwork;
 
 @Testcontainers
@@ -66,36 +56,36 @@ public class OrdersServiceApplicationIT
     registry.add("ecp.orders.client.port", appContainer.getMappedPort(8080)::intValue);
   }
 
-  //region test data
-  String itemId = "123";
-  String skuId = "456";
-  //endregion
+  // //region test data
+  // String itemId = "123";
+  // String skuId = "456";
+  // //endregion
 
-  @Test
-  public void createOrderIT() throws ExecutionException, InterruptedException
-  {
-    CreateOrderCommand createCommand = new CreateOrderCommand.CreateOrderCommandBuilder().build();
-
-    var createResponse = (CreateOrderCommandResponse) client.dispatch(createCommand).get();
-
-    assertNotNull(createResponse);
-
-    AddItemToOrderCommand addItemCommand = new AddItemToOrderCommand.AddItemToOrderCommandBuilder()
-            .itemId(itemId)
-            .skuId(skuId)
-            .quantity(BigDecimal.ONE)
-            .build();
-
-    var addResponse = (AddItemToOrderCommandResponse) client.dispatch(addItemCommand).get();
-
-    assertNotNull(addResponse);
-    assertNotNull(addResponse.getOrderDto().getItems().get(0));
-
-    var test = addResponse.getOrderDto().getItems().get(0);
-
-    assertEquals("123", test.getItem().getItemId());
-    assertEquals(BigDecimal.ONE, test.getQuantity());
-
-  }
+  // @Test
+  // public void createOrderIT() throws ExecutionException, InterruptedException
+  // {
+  //   CreateOrderCommand createCommand = new CreateOrderCommand.CreateOrderCommandBuilder().build();
+  //
+  //   var createResponse = (CreateOrderCommandResponse) client.dispatch(createCommand).get();
+  //
+  //   assertNotNull(createResponse);
+  //
+  //   AddItemToOrderCommand addItemCommand = new AddItemToOrderCommand.AddItemToOrderCommandBuilder()
+  //           .itemId(itemId)
+  //           .skuId(skuId)
+  //           .quantity(BigDecimal.ONE)
+  //           .build();
+  //
+  //   var addResponse = (AddItemToOrderCommandResponse) client.dispatch(addItemCommand).get();
+  //
+  //   assertNotNull(addResponse);
+  //   assertNotNull(addResponse.getOrderDto().getItems().get(0));
+  //
+  //   var test = addResponse.getOrderDto().getItems().get(0);
+  //
+  //   assertEquals("123", test.getItem().getItemId());
+  //   assertEquals(BigDecimal.ONE, test.getQuantity());
+  //
+  // }
 
 }

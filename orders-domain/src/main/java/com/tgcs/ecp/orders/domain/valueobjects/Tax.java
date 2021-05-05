@@ -2,6 +2,7 @@ package com.tgcs.ecp.orders.domain.valueobjects;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
+import java.util.Objects;
 
 public class Tax
 {
@@ -87,4 +88,32 @@ public class Tax
     this.attributes = attributes;
     return this;
   }
+
+  @Override
+  public boolean equals(Object o)
+  {
+    if (this == o)
+    {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass())
+    {
+      return false;
+    }
+    Tax tax = (Tax) o;
+
+    return Objects.equals(this.indicator, tax.indicator) &&
+           Objects.equals(this.taxAmount, tax.taxAmount) &&
+           Objects.equals(this.taxGroup, tax.taxGroup) &&
+           Objects.equals(this.rateType, tax.rateType) &&
+           Objects.equals(this.taxRate, tax.taxRate) &&
+           Objects.equals(this.attributes, tax.attributes);
+  }
+
+  @Override
+  public int hashCode()
+  {
+    return Objects.hash(indicator, taxAmount, taxGroup, rateType, taxRate, attributes);
+  }
+
 }

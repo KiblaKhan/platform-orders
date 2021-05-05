@@ -2,6 +2,7 @@ package com.tgcs.ecp.orders.domain.valueobjects;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class OrderTotal
 {
@@ -74,4 +75,31 @@ public class OrderTotal
     this.taxes = taxes;
     return this;
   }
+
+  @Override
+  public boolean equals(Object o)
+  {
+    if (this == o)
+    {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass())
+    {
+      return false;
+    }
+    OrderTotal totals = (OrderTotal) o;
+
+    return Objects.equals(this.discountAmount, totals.discountAmount) &&
+           Objects.equals(this.netAmount, totals.netAmount) &&
+           Objects.equals(this.grossAmount, totals.grossAmount) &&
+           Objects.equals(this.itemCount, totals.itemCount) &&
+           Objects.equals(this.taxes, totals.taxes);
+  }
+
+  @Override
+  public int hashCode()
+  {
+    return Objects.hash(discountAmount, netAmount, grossAmount, itemCount, taxes);
+  }
+
 }
