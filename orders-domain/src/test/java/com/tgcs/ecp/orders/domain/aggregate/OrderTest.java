@@ -28,6 +28,7 @@ public class OrderTest
     assertNotNull(order.getTotals());
     assertNotNull(order.getAttributes());
     assertEquals(OrderStateEnum.BASKET, order.getOrderState());
+    assertEquals(OrderStateEnum.BASKET.toString(), order.getOrderState().getValue());
     assertEquals(1, order.getMetadata().getEntityVersion());
   }
 

@@ -42,7 +42,10 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setItem(CatalogItem catalogItem)
   {
-    this.catalogItem = catalogItem;
+    if (catalogItem != null)
+    {
+      this.catalogItem = catalogItem;
+    }
     return this;
   }
 
@@ -53,7 +56,10 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setUnitPrice(CurrencyAmount unitPrice)
   {
-    this.unitPrice = unitPrice;
+    if (unitPrice != null)
+    {
+      this.unitPrice = unitPrice;
+    }
     return this;
   }
 
@@ -64,7 +70,10 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setQuantity(BigDecimal quantity)
   {
-    this.quantity = quantity;
+    if (quantity != null)
+    {
+      this.quantity = quantity;
+    }
     return this;
   }
 
@@ -75,7 +84,10 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setGrossAmount(CurrencyAmount grossAmount)
   {
-    this.grossAmount = grossAmount;
+    if (grossAmount != null)
+    {
+      this.grossAmount = grossAmount;
+    }
     return this;
   }
 
@@ -86,7 +98,10 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setNetAmount(CurrencyAmount netAmount)
   {
-    this.netAmount = netAmount;
+    if (netAmount != null)
+    {
+      this.netAmount = netAmount;
+    }
     return this;
   }
 
@@ -97,7 +112,10 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setTaxes(List<Tax> taxes)
   {
-    this.taxes = taxes;
+    if (taxes != null)
+    {
+      this.taxes = taxes;
+    }
     return this;
   }
 
@@ -119,7 +137,10 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setAttributes(HashMap<String, Object> attributes)
   {
-    this.attributes = attributes;
+    if (attributes != null)
+    {
+      this.attributes = attributes;
+    }
     return this;
   }
 }

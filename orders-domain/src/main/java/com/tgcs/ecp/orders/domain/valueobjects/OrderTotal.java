@@ -28,7 +28,10 @@ public class OrderTotal
 
   public OrderTotal setDiscountAmount(CurrencyAmount discountAmount)
   {
-    this.discountAmount = discountAmount;
+    if (discountAmount != null)
+    {
+      this.discountAmount = discountAmount;
+    }
     return this;
   }
 
@@ -39,7 +42,10 @@ public class OrderTotal
 
   public OrderTotal setGrossAmount(CurrencyAmount grossAmount)
   {
-    this.grossAmount = grossAmount;
+    if (grossAmount != null)
+    {
+      this.grossAmount = grossAmount;
+    }
     return this;
   }
 
@@ -50,7 +56,10 @@ public class OrderTotal
 
   public OrderTotal setNetAmount(CurrencyAmount netAmount)
   {
-    this.netAmount = netAmount;
+    if (netAmount != null)
+    {
+      this.netAmount = netAmount;
+    }
     return this;
   }
 
@@ -72,7 +81,10 @@ public class OrderTotal
 
   public OrderTotal setTaxes(List<Tax> taxes)
   {
-    this.taxes = taxes;
+    if (taxes != null)
+    {
+      this.taxes = taxes;
+    }
     return this;
   }
 

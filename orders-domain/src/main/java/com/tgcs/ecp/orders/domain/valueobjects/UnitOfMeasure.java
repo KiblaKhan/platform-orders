@@ -21,7 +21,10 @@ public class UnitOfMeasure
 
   public UnitOfMeasure setUom(String uom)
   {
-    this.uom = uom;
+    if (uom != null && !uom.isEmpty())
+    {
+      this.uom = uom;
+    }
     return this;
   }
 
@@ -32,7 +35,10 @@ public class UnitOfMeasure
 
   public UnitOfMeasure setDescription(NLSText description)
   {
-    this.description = description;
+    if (description != null)
+    {
+      this.description = description;
+    }
     return this;
   }
 

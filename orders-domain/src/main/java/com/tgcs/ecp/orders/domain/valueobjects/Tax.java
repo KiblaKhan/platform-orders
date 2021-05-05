@@ -30,7 +30,10 @@ public class Tax
 
   public Tax setTaxAmount(CurrencyAmount taxAmount)
   {
-    this.taxAmount = taxAmount;
+    if (taxAmount != null)
+    {
+      this.taxAmount = taxAmount;
+    }
     return this;
   }
 
@@ -41,7 +44,10 @@ public class Tax
 
   public Tax setTaxRate(BigDecimal taxRate)
   {
-    this.taxRate = taxRate;
+    if (taxRate != null)
+    {
+      this.taxRate = taxRate;
+    }
     return this;
   }
 
@@ -52,7 +58,10 @@ public class Tax
 
   public Tax setRateType(String rateType)
   {
-    this.rateType = rateType;
+    if (rateType != null && !rateType.isEmpty())
+    {
+      this.rateType = rateType;
+    }
     return this;
   }
 
@@ -63,7 +72,10 @@ public class Tax
 
   public Tax setTaxGroup(String taxGroup)
   {
-    this.taxGroup = taxGroup;
+    if (taxGroup != null && !taxGroup.isEmpty())
+    {
+      this.taxGroup = taxGroup;
+    }
     return this;
   }
 
@@ -74,7 +86,10 @@ public class Tax
 
   public Tax setIndicator(String indicator)
   {
-    this.indicator = indicator;
+    if (indicator != null && !indicator.isEmpty())
+    {
+      this.indicator = indicator;
+    }
     return this;
   }
 
@@ -85,7 +100,10 @@ public class Tax
 
   public Tax setAttributes(HashMap<String, Object> attributes)
   {
-    this.attributes = attributes;
+    if (attributes != null)
+    {
+      this.attributes = attributes;
+    }
     return this;
   }
 

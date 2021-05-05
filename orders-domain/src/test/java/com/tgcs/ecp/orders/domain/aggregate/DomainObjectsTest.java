@@ -1,5 +1,9 @@
 package com.tgcs.ecp.orders.domain.aggregate;
 
+import com.tgcs.ecp.orders.domain.entities.OrderItem;
+import com.tgcs.ecp.orders.domain.entities.OrderPayment;
+import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
@@ -27,14 +31,116 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @EnableAutoConfiguration
 @ExtendWith(SpringExtension.class)
 public class DomainObjectsTest
 {
+  @Test
+  public void orderItemTest()
+  {
+    String itemId = "66";
+    var orderItem = new OrderItem(new OrderItemId(itemId));
+
+    var catalogItem = new CatalogItem();
+    var quantity = BigDecimal.TEN;
+    var currency = new CurrencyAmount().setAmount(BigDecimal.ONE);
+    var tax = new Tax();
+    HashMap<String, Object> attributes = new HashMap<>();
+    attributes.put("ciao", "test");
+
+
+    assertNotNull(orderItem);
+
+    orderItem.setItem(catalogItem)
+            .setQuantity(quantity)
+            .setVoided(true)
+            .setUnitPrice(currency)
+            .setGrossAmount(currency)
+            .setNetAmount(currency)
+            .setTaxes(null)
+            .setTaxes(Arrays.asList(tax))
+            .setAttributes(null)
+            .setAttributes(attributes);
+
+    assertNotNull(orderItem);
+
+    assertEquals(itemId, orderItem.getId().toString());
+    assertEquals(quantity, orderItem.getQuantity());
+    assertEquals(catalogItem, orderItem.getItem());
+    assertEquals(currency, orderItem.getUnitPrice());
+    assertEquals(currency, orderItem.getGrossAmount());
+    assertEquals(currency, orderItem.getNetAmount());
+    assertTrue(orderItem.isVoided());
+    assertNotNull(orderItem.getTaxes().get(0));
+    assertEquals(tax, orderItem.getTaxes().get(0));
+    assertNotNull(orderItem.getAttributes());
+    assertEquals(attributes, orderItem.getAttributes());
+  }
+
+  @Test
+  public void orderItemEqualsTest()
+  {
+    String itemId = "123";
+    String itemDiffId = "66";
+    var orderItem1 = new OrderItem(new OrderItemId(itemId));
+    var orderItem2 = new OrderItem(new OrderItemId(itemId));
+    var orderItem3 = new OrderItem(new OrderItemId(itemDiffId));
+
+    orderItem2.setVoided(true);
+
+    assertTrue(orderItem1.equals(orderItem2));
+    assertFalse(orderItem3.equals(orderItem2));
+  }
+
+  @Test
+  public void orderPaymentTest()
+  {
+    String paymentId = "123";
+    String tenderId = "66";
+    var tender = new Tender().setTenderId(tenderId);
+    var authorizedAmount = new CurrencyAmount().setAmount(BigDecimal.TEN);
+    HashMap<String, Object> attributes = new HashMap<>();
+    attributes.put("ciao", "test");
+
+
+    var orderPayment = new OrderPayment(new OrderPaymentId(paymentId));
+
+    assertNotNull(orderPayment);
+
+    orderPayment.setVoided(true)
+            .setTender(tender)
+            .setAuthorizedAmount(authorizedAmount)
+            .setAttributes(null)
+            .setAttributes(attributes);
+
+    assertNotNull(orderPayment);
+    assertEquals(tender, orderPayment.getTender());
+    assertTrue(orderPayment.isVoided());
+    assertEquals(authorizedAmount, orderPayment.getAuthorizedAmount());
+    assertNotNull(orderPayment.getAttributes());
+    assertEquals(attributes, orderPayment.getAttributes());
+  }
+  
+  @Test
+  public void orderPaymentEqualsTest()
+  {
+    String paymentId = "123";
+    String paymentDiffId = "66";
+
+    var orderPayment1 = new OrderPayment(new OrderPaymentId(paymentId));
+    var orderPayment2 = new OrderPayment(new OrderPaymentId(paymentId));
+    var orderPayment3 = new OrderPayment(new OrderPaymentId(paymentDiffId));
+
+    orderPayment2.setVoided(true);
+
+    assertTrue(orderPayment1.equals(orderPayment2));
+    assertFalse(orderPayment2.equals(orderPayment3));
+
+  }
 
   @Test
   public void catalogItemTest()
@@ -44,6 +150,10 @@ public class DomainObjectsTest
     String languageCode = "en";
     String itemUnitDescription = "item description test";
     String uomUnitDescription = "one piece of item";
+    HashMap<String, Object> attributes = new HashMap<>();
+    attributes.put("ciao", "test");
+    String linkedItem1 = "0988433123";
+
 
     NLSText itemDescription = new NLSText()
             .setTranslations(Arrays.asList(
@@ -106,11 +216,12 @@ public class DomainObjectsTest
             .setPriceChangeMaximumAmount(priceChangeMaxAmount)
             .setPriceChangeMinimumAmount(priceChangeMinAmount)
             .setSalesUnitOfMeasure(unitOfMeasure)
-            .setAttributes(null)
             .setPriceEntryRequired(false)
             .setQuantityAllowed(false)
             .setQuantityChangeAllowed(false)
-            .setQuantityRequired(false);
+            .setQuantityRequired(false)
+            .setLinkedItems(Arrays.asList(linkedItem1))
+            .setAttributes(attributes);
 
     assertNotNull(catalogItem);
     assertEquals(catalogItemId, catalogItem.getItemId());
@@ -129,11 +240,12 @@ public class DomainObjectsTest
     assertEquals(priceChangeMinAmount, catalogItem.getPriceChangeMinimumAmount());
     assertEquals(unitOfMeasure, catalogItem.getSalesUnitOfMeasure());
     assertEquals(uomUnitDescription, catalogItem.getSalesUnitOfMeasure().getDescription().getText(languageCode));
-    assertNull(catalogItem.getAttributes());
+    assertEquals(attributes, catalogItem.getAttributes());
     assertFalse(catalogItem.isPriceEntryRequired());
     assertFalse(catalogItem.isQuantityAllowed());
     assertFalse(catalogItem.isQuantityChangeAllowed());
     assertFalse(catalogItem.isQuantityRequired());
+    assertEquals(Arrays.asList(linkedItem1), catalogItem.getLinkedItems());
   }
 
   @Test
@@ -143,10 +255,13 @@ public class DomainObjectsTest
     var item2 = new CatalogItem();
 
     assertTrue(item1.equals(item2));
+    assertEquals(item1.hashCode(), item2.hashCode());
 
     item2.setItemId("123");
 
     assertFalse(item1.equals(item2));
+    assertFalse(item1.equals(null));
+    assertNotEquals(item1.hashCode(), item2.hashCode());
   }
 
   @Test
@@ -177,10 +292,13 @@ public class DomainObjectsTest
     var currency2 = new CurrencyAmount();
 
     assertTrue(currency1.equals(currency2));
+    assertEquals(currency1.hashCode(), currency2.hashCode());
 
     currency2.setAmount(BigDecimal.TEN);
 
     assertFalse(currency1.equals(currency2));
+    assertFalse(currency1.equals(null));
+    assertNotEquals(currency1.hashCode(), currency2.hashCode());
   }
 
   @Test
@@ -215,10 +333,27 @@ public class DomainObjectsTest
   {
     var metadata1 = new Metadata();
     var metadata2 = new Metadata();
+    OffsetDateTime now = OffsetDateTime.now();
+
+    metadata1.setCreationTimestamp(now);
+    metadata1.setLastModificationTimestamp(now);
+    metadata1.setModelVersion("test");
+    metadata1.setEntityVersion(66);
+
+    metadata2.setCreationTimestamp(now);
+    metadata2.setLastModificationTimestamp(now);
+    metadata2.setModelVersion("test");
+    metadata2.setEntityVersion(66);
 
     assertTrue(metadata1.equals(metadata1));
+    assertTrue(metadata1.equals(metadata2));
+    assertEquals(metadata1.hashCode(), metadata2.hashCode());
+
+    metadata2.setLastModificationTimestamp(OffsetDateTime.now());
 
     assertFalse(metadata1.equals(metadata2));
+    assertFalse(metadata1.equals(null));
+    assertNotEquals(metadata1.hashCode(), metadata2.hashCode());
   }
 
   @Test
@@ -242,6 +377,7 @@ public class DomainObjectsTest
 
     assertNotNull(nlsText);
     nlsText.setTranslations(list);
+    assertEquals(list, nlsText.getTranslations());
     nlsText.addTranslation(frenchLanguageCode, frenchText);
 
     assertNotNull(nlsText);
@@ -260,6 +396,8 @@ public class DomainObjectsTest
     nls2.addTranslation("it", "ciao");
 
     assertFalse(nls1.equals(nls2));
+    assertFalse(nls1.equals(null));
+    assertNotEquals(nls1.hashCode(), nls2.hashCode());
   }
 
   @Test
@@ -322,21 +460,26 @@ public class DomainObjectsTest
     var orderTotals1 = new OrderTotal();
     var orderTotals2 = new OrderTotal();
 
+    assertTrue(orderTotals1.equals(orderTotals1));
     assertTrue(orderTotals1.equals(orderTotals2));
 
     orderTotals2.setGrossAmount(new CurrencyAmount().setAmount(BigDecimal.TEN));
 
     assertFalse(orderTotals1.equals(orderTotals2));
+    assertFalse(orderTotals1.equals(null));
+    assertNotEquals(orderTotals1.hashCode(), orderTotals2.hashCode());
   }
 
   @Test
   public void taxTest()
   {
     Currency eurCurrency = Currency.getInstance("EUR");
+    CurrencyAmount amount = new CurrencyAmount().setAmount(BigDecimal.TEN).setCurrency(eurCurrency);
     String taxGroup = "123";
     String taxRateType = "456";
     String taxIndicator = "66";
-
+    HashMap<String, Object> attributes = new HashMap<>();
+    attributes.put("ciao", "test");
 
     var tax = new Tax();
 
@@ -351,14 +494,16 @@ public class DomainObjectsTest
             .setRateType(taxRateType)
             .setTaxGroup(taxGroup)
             .setIndicator(taxIndicator)
-            .setAttributes(null);
+            .setTaxAmount(amount)
+            .setAttributes(attributes);
 
     assertNotNull(tax);
     assertEquals(BigDecimal.TEN, tax.getTaxRate());
     assertEquals(taxRateType, tax.getRateType());
     assertEquals(taxGroup, tax.getTaxGroup());
     assertEquals(taxIndicator, tax.getIndicator());
-    assertNull(tax.getAttributes());
+    assertEquals(amount, tax.getTaxAmount());
+    assertEquals(attributes, tax.getAttributes());
 
   }
   
@@ -373,6 +518,9 @@ public class DomainObjectsTest
     tax2.setTaxGroup("123");
 
     assertFalse(tax1.equals(tax2));
+    assertFalse(tax1.equals(null));
+    assertNotEquals(tax1.hashCode(), tax2.hashCode());
+
   }
 
   @Test
@@ -388,6 +536,9 @@ public class DomainObjectsTest
                             .setText(singleTenderDescription)
             ));
     String currencyCode = "USD";
+    HashMap<String, Object> attributes = new HashMap<>();
+    attributes.put("ciao", "test");
+
 
     var tender = new Tender();
 
@@ -399,13 +550,16 @@ public class DomainObjectsTest
 
     tender.setTenderId(tenderId)
             .setDescription(tenderDescription)
-            .setCurrencyCode(currencyCode);
+            .setCurrencyCode(currencyCode)
+            .setAttributes(attributes);
 
     assertNotNull(tender);
     assertEquals(tenderId, tender.getTenderId());
     assertEquals(NLSText.class, tender.getDescription().getClass());
     assertEquals(singleTenderDescription, tender.getDescription().getText(languageCode));
     assertEquals(currencyCode, tender.getCurrencyCode());
+    assertNotNull(tender.getAttributes());
+    assertEquals(attributes, tender.getAttributes());
   }
 
   @Test
@@ -419,6 +573,25 @@ public class DomainObjectsTest
     tender2.setTenderId("123");
 
     assertFalse(tender1.equals(tender2));
+    assertFalse(tender1.equals(null));
+    assertNotEquals(tender1.hashCode(), tender2.hashCode());
+  }
+
+  @Test
+  public void translatedTextEqualsTest()
+  {
+    var ttext1 = new TranslatedText();
+    var ttext2 = new TranslatedText();
+
+    assertTrue(ttext1.equals(ttext2));
+    assertTrue(ttext1.equals(ttext1));
+
+    ttext2.setText("ciao");
+
+    assertFalse(ttext1.equals(ttext2));
+    assertFalse(ttext1.equals(null));
+    assertNotEquals(ttext1.hashCode(), ttext2.hashCode());
+
   }
 
   @Test
@@ -456,9 +629,9 @@ public class DomainObjectsTest
     uom2.setUom("PIECE");
 
     assertFalse(uom1.equals(uom2));
+
+    assertFalse(uom1.equals(null));
+    assertNotEquals(uom1.hashCode(), uom2.hashCode());
   }
-
-
-
 
 }

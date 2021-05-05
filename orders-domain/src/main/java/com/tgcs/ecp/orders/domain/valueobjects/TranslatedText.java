@@ -21,7 +21,10 @@ public class TranslatedText
 
   public TranslatedText setLanguageCode(String languageCode)
   {
-    this.languageCode = languageCode.toLowerCase(Locale.ROOT);
+    if (languageCode != null && !languageCode.isEmpty())
+    {
+      this.languageCode = languageCode.toLowerCase(Locale.ROOT);
+    }
     return this;
   }
 
@@ -32,7 +35,10 @@ public class TranslatedText
 
   public TranslatedText setText(String text)
   {
-    this.text = text;
+    if (text != null && !text.isEmpty())
+    {
+      this.text = text;
+    }
     return this;
   }
 
