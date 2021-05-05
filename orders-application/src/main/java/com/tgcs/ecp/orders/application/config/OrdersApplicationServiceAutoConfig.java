@@ -35,11 +35,12 @@ public class OrdersApplicationServiceAutoConfig
       OrdersDomainService service,
       OrdersRepository repository,
       @Qualifier("ecpOrdersCommandDispatcher") OrdersCommandDispatcher dispatcher,
-      OrderMapper mapper
+      OrderMapper mapper,
+      OrderFactory orderFactory
   )
   {
     logger.debug("Create CreateOrderCommandHandler");
-    var handler = new CreateOrderCommandHandlerImpl(service, repository, mapper);
+    var handler = new CreateOrderCommandHandlerImpl(service, repository, mapper, orderFactory);
     dispatcher.registerHandler((OrdersCommandHandler) handler);
     return handler;
   }
