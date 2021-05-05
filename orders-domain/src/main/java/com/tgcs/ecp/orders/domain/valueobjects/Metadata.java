@@ -49,7 +49,10 @@ public class Metadata
 
   public Metadata setCreationTimestamp(OffsetDateTime creationTimestamp)
   {
-    this.creationTimestamp = creationTimestamp;
+    if (creationTimestamp != null)
+    {
+      this.creationTimestamp = creationTimestamp;
+    }
     return this;
   }
 
@@ -60,7 +63,10 @@ public class Metadata
 
   public Metadata setLastModificationTimestamp(OffsetDateTime lastModificationTimestamp)
   {
-    this.lastModificationTimestamp = lastModificationTimestamp;
+    if (lastModificationTimestamp != null)
+    {
+      this.lastModificationTimestamp = lastModificationTimestamp;
+    }
     return this;
   }
 
@@ -71,7 +77,10 @@ public class Metadata
 
   public Metadata setLastModificationUser(String lastModificationUser)
   {
-    this.lastModificationUser = lastModificationUser;
+    if (lastModificationUser != null && !lastModificationUser.isEmpty())
+    {
+      this.lastModificationUser = lastModificationUser;
+    }
     return this;
   }
 
@@ -88,11 +97,11 @@ public class Metadata
     }
     Metadata metadata = (Metadata) o;
 
-    return Objects.equals(this.creationTimestamp, metadata.creationTimestamp) &&
-           Objects.equals(this.lastModificationTimestamp, metadata.lastModificationTimestamp) &&
+    return Objects.equals(this.entityVersion, metadata.entityVersion) &&
+           Objects.equals(this.modelVersion, metadata.modelVersion) &&
            Objects.equals(this.lastModificationUser, metadata.lastModificationUser) &&
-           Objects.equals(this.entityVersion, metadata.entityVersion) &&
-           Objects.equals(this.modelVersion, metadata.modelVersion);
+           Objects.equals(this.creationTimestamp, metadata.creationTimestamp) &&
+           Objects.equals(this.lastModificationTimestamp, metadata.lastModificationTimestamp);
   }
 
   @Override

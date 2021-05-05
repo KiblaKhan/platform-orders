@@ -29,7 +29,10 @@ public class NLSText
 
   public NLSText addTranslation(String languageCode, String text)
   {
-    this.translations.add(new TranslatedText().setLanguageCode(languageCode).setText(text));
+    if (languageCode != null && text != null)
+    {
+      this.translations.add(new TranslatedText().setLanguageCode(languageCode).setText(text));
+    }
 
     return this;
   }

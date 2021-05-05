@@ -25,7 +25,10 @@ public class Tender
 
   public Tender setTenderId(String tenderId)
   {
-    this.tenderId = tenderId;
+    if (tenderId != null && !tenderId.isEmpty())
+    {
+      this.tenderId = tenderId;
+    }
     return this;
   }
 
@@ -36,7 +39,10 @@ public class Tender
 
   public Tender setDescription(NLSText description)
   {
-    this.description = description;
+    if (description != null)
+    {
+      this.description = description;
+    }
     return this;
   }
 
@@ -47,7 +53,10 @@ public class Tender
 
   public Tender setCurrencyCode(String currencyCode)
   {
-    this.currencyCode = currencyCode;
+    if (currencyCode != null && !currencyCode.isEmpty())
+    {
+      this.currencyCode = currencyCode;
+    }
     return this;
   }
 
@@ -58,7 +67,10 @@ public class Tender
 
   public Tender setAttributes(HashMap<String, Object> attributes)
   {
-    this.attributes = attributes;
+    if (attributes != null)
+    {
+      this.attributes = attributes;
+    }
     return this;
   }
 

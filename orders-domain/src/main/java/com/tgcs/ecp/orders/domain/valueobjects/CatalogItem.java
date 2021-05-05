@@ -60,7 +60,10 @@ public class CatalogItem
 
   public CatalogItem setCatalogId(String catalogId)
   {
-    this.catalogId = catalogId;
+    if (catalogId != null && !catalogId.isEmpty())
+    {
+      this.catalogId = catalogId;
+    }
     return this;
   }
 
@@ -71,7 +74,10 @@ public class CatalogItem
 
   public CatalogItem setItemId(String itemId)
   {
-    this.itemId = itemId;
+    if (itemId != null && !itemId.isEmpty())
+    {
+      this.itemId = itemId;
+    }
     return this;
   }
 
@@ -82,7 +88,10 @@ public class CatalogItem
 
   public CatalogItem setDescription(NLSText description)
   {
-    this.description = description;
+    if (description != null)
+    {
+      this.description = description;
+    }
     return this;
   }
 
@@ -93,7 +102,10 @@ public class CatalogItem
 
   public CatalogItem setAliases(List<String> aliases)
   {
-    this.aliases = aliases;
+    if (aliases != null)
+    {
+      this.aliases = aliases;
+    }
     return this;
   }
 
@@ -126,7 +138,10 @@ public class CatalogItem
 
   public CatalogItem setMinimumQuantity(BigDecimal minimumQuantity)
   {
-    this.minimumQuantity = minimumQuantity;
+    if (minimumQuantity != null)
+    {
+      this.minimumQuantity = minimumQuantity;
+    }
     return this;
   }
 
@@ -137,7 +152,10 @@ public class CatalogItem
 
   public CatalogItem setMaximumQuantity(BigDecimal maximumQuantity)
   {
-    this.maximumQuantity = maximumQuantity;
+    if (maximumQuantity != null)
+    {
+      this.maximumQuantity = maximumQuantity;
+    }
     return this;
   }
 
@@ -159,7 +177,10 @@ public class CatalogItem
 
   public CatalogItem setSalesUnitOfMeasure(UnitOfMeasure salesUnitOfMeasure)
   {
-    this.salesUnitOfMeasure = salesUnitOfMeasure;
+    if (salesUnitOfMeasure != null)
+    {
+      this.salesUnitOfMeasure = salesUnitOfMeasure;
+    }
     return this;
   }
 
@@ -192,7 +213,10 @@ public class CatalogItem
 
   public CatalogItem setPriceChangeMinimumAmount(CurrencyAmount priceChangeMinimumAmount)
   {
-    this.priceChangeMinimumAmount = priceChangeMinimumAmount;
+    if (priceChangeMinimumAmount != null)
+    {
+      this.priceChangeMinimumAmount = priceChangeMinimumAmount;
+    }
     return this;
   }
 
@@ -203,7 +227,10 @@ public class CatalogItem
 
   public CatalogItem setPriceChangeMaximumAmount(CurrencyAmount priceChangeMaximumAmount)
   {
-    this.priceChangeMaximumAmount = priceChangeMaximumAmount;
+    if (priceChangeMaximumAmount != null)
+    {
+      this.priceChangeMaximumAmount = priceChangeMaximumAmount;
+    }
     return this;
   }
 
@@ -225,7 +252,10 @@ public class CatalogItem
 
   public CatalogItem setCustomerMinimumAge(BigDecimal customerMinimumAge)
   {
-    this.customerMinimumAge = customerMinimumAge;
+    if (customerMinimumAge != null)
+    {
+      this.customerMinimumAge = customerMinimumAge;
+    }
     return this;
   }
 
@@ -236,7 +266,10 @@ public class CatalogItem
 
   public CatalogItem setOperatorMinimumAge(BigDecimal operatorMinimumAge)
   {
-    this.operatorMinimumAge = operatorMinimumAge;
+    if (operatorMinimumAge != null)
+    {
+      this.operatorMinimumAge = operatorMinimumAge;
+    }
     return this;
   }
 
@@ -247,7 +280,10 @@ public class CatalogItem
 
   public CatalogItem setLinkedItems(List<String> linkedItems)
   {
-    this.linkedItems = linkedItems;
+    if (linkedItems != null)
+    {
+      this.linkedItems = linkedItems;
+    }
     return this;
   }
 
@@ -269,7 +305,10 @@ public class CatalogItem
 
   public CatalogItem setAttributes(HashMap<String, Object> attributes)
   {
-    this.attributes = attributes;
+    if (attributes != null)
+    {
+      this.attributes = attributes;
+    }
     return this;
   }
 

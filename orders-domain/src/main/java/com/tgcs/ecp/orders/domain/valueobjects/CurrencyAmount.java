@@ -24,7 +24,10 @@ public class CurrencyAmount
 
   public CurrencyAmount setAmount(BigDecimal amount)
   {
-    this.amount = amount;
+    if (amount != null)
+    {
+      this.amount = amount;
+    }
     return this;
   }
 
@@ -35,7 +38,10 @@ public class CurrencyAmount
 
   public CurrencyAmount setCurrency(Currency currency)
   {
-    this.currency = currency;
+    if (currency != null)
+    {
+      this.currency = currency;
+    }
     return this;
   }
 
