@@ -1,15 +1,20 @@
 package com.tgcs.ecp.orders.domain.aggregate;
 
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
+import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
+import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Currency;
+import java.util.HashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -99,40 +104,103 @@ public class OrderTest
   public void setItemsNull()
   {
     var order = new Order(new OrderId("123"));
-    order.setItems(null);
-    assertNotNull(order.getItems());
+    assertThrows(RuntimeException.class, () -> order.setItems(null));
+  }
+
+  @Test
+  public void setItems()
+  {
+    var order = new Order(new OrderId("123"));
+    var items = new ArrayList<OrderItem>();
+
+    order.setItems(items);
+    assertEquals(items, order.getItems());
   }
 
   @Test
   public void setPaymentsNull()
   {
     var order = new Order(new OrderId("123"));
-    order.setPayments(null);
-    assertNotNull(order.getPayments());
+    assertThrows(RuntimeException.class, () -> order.setPayments(null));
+  }
+
+  @Test
+  public void setPayments()
+  {
+    var order = new Order(new OrderId("123"));
+    var payments = new ArrayList<OrderPayment>();
+
+    order.setPayments(payments);
+    assertEquals(payments, order.getPayments());
   }
 
   @Test
   public void setMetadataNull()
   {
     var order = new Order(new OrderId("123"));
-    order.setMetadata(null);
-    assertNotNull(order.getMetadata());
+    assertThrows(RuntimeException.class, () -> order.setMetadata(null));
+  }
+
+  @Test
+  public void setMetadata()
+  {
+    var order = new Order(new OrderId("123"));
+
+    var metadata = new Metadata();
+    order.setMetadata(metadata);
+
+    assertEquals(metadata, order.getMetadata());
   }
 
   @Test
   public void setTotalsNull()
   {
     var order = new Order(new OrderId("123"));
-    order.setTotals(null);
-    assertNotNull(order.getTotals());
+    assertThrows(RuntimeException.class, () -> order.setTotals(null));
+  }
+
+  @Test
+  public void setTotals()
+  {
+    var order = new Order(new OrderId("123"));
+    var totals = new OrderTotal();
+
+    order.setTotals(totals);
+    assertEquals(totals, order.getTotals());
   }
 
   @Test
   public void setAttributesNull()
   {
     var order = new Order(new OrderId("123"));
-    order.setAttributes(null);
-    assertNotNull(order.getAttributes());
+    assertThrows(RuntimeException.class, () -> order.setAttributes(null));
+  }
+
+  @Test
+  public void testSetAttributes()
+  {
+    var order = new Order(new OrderId("123"));
+    var map = new HashMap<String, Object>();
+
+    order.setAttributes(map);
+
+    assertEquals(map, order.getAttributes());
+  }
+
+  @Test
+  public void setOrderStateNull()
+  {
+    var order = new Order(new OrderId("123"));
+    assertThrows(RuntimeException.class, () -> order.setOrderState(null));
+  }
+
+  @Test
+  public void setOrderState()
+  {
+    var order = new Order(new OrderId("123"));
+    order.setOrderState(OrderStateEnum.SUBMITTED);
+
+    assertEquals(OrderStateEnum.SUBMITTED, order.getOrderState());
   }
 
   private OrderItem createDummyOrderItem(String orderItemId, BigDecimal unitPrice, BigDecimal quantity)

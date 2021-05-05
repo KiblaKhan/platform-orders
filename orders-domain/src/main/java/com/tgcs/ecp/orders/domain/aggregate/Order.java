@@ -105,7 +105,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   {
     if (items == null)
     {
-      items = new ArrayList<>();
+      throw new RuntimeException("items can not be null");
     }
     this.items = items;
     return this;
@@ -120,7 +120,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   {
     if (payments == null)
     {
-      payments = new ArrayList<>();
+      throw new RuntimeException("payments can not be null");
     }
     this.payments = payments;
     return this;
@@ -135,7 +135,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   {
     if (totals == null)
     {
-      totals = new OrderTotal();
+      throw new RuntimeException("totals can not be null");
     }
     this.totals = totals;
     return this;
@@ -148,6 +148,11 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   public Order setOrderState(OrderStateEnum orderState)
   {
+    if (orderState == null)
+    {
+      throw new RuntimeException("orderState can not be null");
+    }
+
     this.orderState = orderState;
     return this;
   }
@@ -161,7 +166,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   {
     if (attributes == null)
     {
-      attributes = new HashMap<>();
+      throw new RuntimeException("attributes can not be null");
     }
     this.attributes = attributes;
     return this;
@@ -176,7 +181,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   {
     if (metadata == null)
     {
-      metadata = new Metadata();
+      throw new RuntimeException("metadata can not be null");
     }
     this.metadata = metadata;
     return this;
