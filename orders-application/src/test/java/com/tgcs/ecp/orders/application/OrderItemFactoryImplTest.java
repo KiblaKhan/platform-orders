@@ -23,7 +23,7 @@ import static org.mockito.Mockito.when;
 
 @EnableAutoConfiguration
 @ExtendWith(SpringExtension.class)
-public class OrderItemFactoryTest
+public class OrderItemFactoryImplTest
 {
   @MockBean
   private ItemService itemService;
@@ -32,7 +32,7 @@ public class OrderItemFactoryTest
   private PriceService priceService;
 
   @Autowired
-  private OrderItemFactory orderItemFactory;
+  private OrderItemFactoryImpl orderItemFactory;
 
   @Test
   public void createOrderItemTest()

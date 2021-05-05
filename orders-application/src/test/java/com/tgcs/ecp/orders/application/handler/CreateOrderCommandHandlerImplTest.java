@@ -23,10 +23,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-
-@ExtendWith(SpringExtension.class)
-@EnableAutoConfiguration
-public class CreateOrderCommandHandlerImplTest
+public class CreateOrderCommandHandlerImplTest extends BaseHandlerQueryTest
 {
   @MockBean
   private OrdersDomainService service;

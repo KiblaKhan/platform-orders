@@ -21,9 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(SpringExtension.class)
-@EnableAutoConfiguration
-public class GetOrderQueryHandlerImplTest
+public class GetOrderQueryHandlerImplTest extends BaseHandlerQueryTest
 {
   @MockBean
   private OrdersDomainService service;

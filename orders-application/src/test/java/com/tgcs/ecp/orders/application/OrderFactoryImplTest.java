@@ -14,14 +14,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(SpringExtension.class)
-@SpringBootTest(classes = {OrdersFactory.class})
-public class OrdersFactoryTest
+@SpringBootTest(classes = {OrderFactoryImpl.class})
+public class OrderFactoryImplTest
 {
   @MockBean
   private OrdersRepository repository;
 
   @Autowired
-  private OrdersFactory factory;
+  private OrderFactoryImpl factory;
 
   @Test
   public void createOrderTest()

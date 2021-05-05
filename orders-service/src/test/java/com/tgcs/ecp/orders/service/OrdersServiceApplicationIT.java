@@ -1,7 +1,8 @@
 package com.tgcs.ecp.orders.service;
 
-import com.tgcs.ecp.orders.application.OrderItemFactory;
+import com.tgcs.ecp.orders.application.OrderItemFactoryImpl;
 import com.tgcs.ecp.orders.client.OrdersClient;
+import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import org.junit.Rule;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;

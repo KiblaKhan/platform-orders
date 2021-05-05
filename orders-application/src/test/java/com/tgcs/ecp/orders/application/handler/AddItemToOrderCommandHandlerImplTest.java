@@ -4,32 +4,30 @@ import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
+import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(SpringExtension.class)
-@EnableAutoConfiguration
-public class AddItemToOrderCommandHandlerImplTest
+public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerQueryTest
 {
   @MockBean
   private OrdersDomainService service;
@@ -37,11 +35,26 @@ public class AddItemToOrderCommandHandlerImplTest
   @MockBean
   private OrdersRepository repository;
 
+  @MockBean
+  private OrderItemFactory orderItemFactory;
+
   @Autowired
   private OrderMapper mapper;
 
   @Autowired
   private AddItemToOrderCommandHandlerImpl handler;
+
+  @Test
+  public void executeFailedOrderNotFound()
+  {
+    when(repository.findById(any())).thenReturn(Optional.empty());
+
+    var request = AddItemToOrderCommand
+        .builder().orderId("123").entityVersion(1).itemId("item1")
+        .build();
+
+    assertThrows(RuntimeException.class, () -> handler.execute(request));
+  }
 
   @Test
   public void executeTest()
@@ -55,15 +68,18 @@ public class AddItemToOrderCommandHandlerImplTest
     OrderItem orderItem = new OrderItem(new OrderItemId("1"));
     orderItem.setItem(catalogItem);
 
+    when(orderItemFactory.create(anyString(), anyString())).thenReturn(orderItem);
+
     List<OrderItem> orderItemList = new ArrayList<>();
     orderItemList.add(orderItem);
 
+    when(repository.findById(any())).thenReturn(Optional.of(new Order(new OrderId(orderId))));
     when(service.addItemToOrder(any(), anyInt(), any())).thenReturn(new Order(new OrderId(orderId)).setItems(orderItemList));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = AddItemToOrderCommand
-            .builder().orderId(orderId).entityVersion(1).itemId(itemId)
-            .build();
+        .builder().orderId(orderId).entityVersion(1).itemId(itemId)
+        .build();
 
     var response = handler.execute(request);
     assertNotNull(response);

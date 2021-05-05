@@ -27,7 +27,7 @@ public class DummyItemServiceTest
     assertNotNull(item);
     assertEquals("1", item.getCatalogId());
     assertEquals("1", item.getItemId());
-    assertNotEquals("", item.getDescription().getText(""));
+    assertNotEquals("", item.getDescription().getText("en"));
   }
 
   @Test
