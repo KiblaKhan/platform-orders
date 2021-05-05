@@ -5,6 +5,8 @@ import com.tgcs.ecp.orders.api.command.AddItemToOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommand;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommandResponse;
 import com.tgcs.ecp.orders.client.OrdersClient;
+import com.tgcs.ecp.orders.domain.api.ItemService;
+import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import org.junit.Rule;
 import org.junit.jupiter.api.Test;
@@ -52,7 +54,6 @@ public class OrdersServiceApplicationIT
   @Autowired
   OrderItemFactory factory;
   //region test data
-  String orderId = "order1";
   String itemId = "123";
   String skuId = "456";
 
@@ -77,12 +78,16 @@ public class OrdersServiceApplicationIT
     var createResponse = (CreateOrderCommandResponse) client.dispatch(createCommand).get();
 
     assertNotNull(createResponse);
+    var orderDto = createResponse.getOrderDto();
+    assertNotNull(orderDto);
+
+    assertNotNull(orderDto.getMetadata());
 
     AddItemToOrderCommand addItemCommand = new AddItemToOrderCommand.AddItemToOrderCommandBuilder()
-        .orderId(orderId)
+        .orderId(orderDto.getOrderId())
         .itemId(itemId)
         .skuId(skuId)
-        .entityVersion(1)
+        .entityVersion(orderDto.getMetadata().getEntityVersion())
         .quantity(BigDecimal.ONE)
         .build();
 

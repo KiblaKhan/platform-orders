@@ -42,6 +42,7 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
     }
 
     var orderItem = orderItemFactory.create("", command.getItemId());
+    orderItem.setQuantity(command.getQuantity());
 
     var returnedOrder = service.addItemToOrder(order.get(), command.getEntityVersion(), orderItem);
 

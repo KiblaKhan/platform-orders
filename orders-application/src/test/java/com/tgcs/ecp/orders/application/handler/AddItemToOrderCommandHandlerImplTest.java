@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -50,7 +51,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerQueryTest
     when(repository.findById(any())).thenReturn(Optional.empty());
 
     var request = AddItemToOrderCommand
-        .builder().orderId("123").entityVersion(1).itemId("item1")
+        .builder().orderId("123").entityVersion(1).itemId("item1").quantity(BigDecimal.ONE)
         .build();
 
     assertThrows(RuntimeException.class, () -> handler.execute(request));
@@ -78,7 +79,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerQueryTest
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = AddItemToOrderCommand
-        .builder().orderId(orderId).entityVersion(1).itemId(itemId)
+        .builder().orderId(orderId).entityVersion(1).itemId(itemId).quantity(BigDecimal.ONE)
         .build();
 
     var response = handler.execute(request);

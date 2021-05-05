@@ -41,6 +41,7 @@ public class CreateOrderCommandHandlerImplTest extends BaseHandlerQueryTest
   public void executeTest()
   {
     when(service.createOrder()).thenReturn(new Order(new OrderId("123")));
+    when(repository.generateId()).thenReturn(new OrderId("123"));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = CreateOrderCommand
