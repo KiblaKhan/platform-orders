@@ -20,11 +20,11 @@ jobs:
       - name: Build Maven project
         run: mvn verify --batch-mode --no-transfer-progress -T2
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUBPAT }}
+          GITHUB_TOKEN: ${{ secrets.CROSS_REPO_TOKEN }}
       # running this step always helps with test report consistency    
       - name: Publish Test Report
         if: ${{ always() }}
         uses: mikepenz/action-junit-report@v2
         with:
           report_paths: '**/surefire-reports/TEST-*.xml'
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          github_token: ${{ secrets.CROSS_REPO_TOKEN }}

@@ -31,4 +31,4 @@ jobs:
       - name: Publish packages
         run: mvn deploy --batch-mode --no-transfer-progress -DskipTests
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUBPAT }}
+          GITHUB_TOKEN: ${{ secrets.CROSS_REPO_TOKEN }}
