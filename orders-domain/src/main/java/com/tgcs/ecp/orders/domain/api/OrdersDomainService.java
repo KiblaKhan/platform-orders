@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 
 public interface OrdersDomainService
 {
-  Order createOrder();
+  Order createOrder(Order order);
 
   Order cancelOrder(String orderId);
 

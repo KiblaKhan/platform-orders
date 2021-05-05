@@ -11,9 +11,11 @@ import java.math.BigDecimal;
 public class OrdersDomainServiceImpl implements OrdersDomainService
 {
   @Override
-  public Order createOrder()
+  public Order createOrder(Order order)
   {
-    return null;
+    validateOrder(order, order.getMetadata().getEntityVersion());
+
+    return order;
   }
 
   @Override
