@@ -14,6 +14,6 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
     @MockBean(ItemService.class),
     @MockBean(PriceService.class)
 })
-public class BaseHandlerQueryTest
+public abstract class BaseHandlerQueryTest
 {
 }
