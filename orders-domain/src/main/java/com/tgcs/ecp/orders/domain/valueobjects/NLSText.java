@@ -40,9 +40,7 @@ public class NLSText
       this.translations.stream()
               .filter(t -> t.getLanguageCode().equals(languageCode))
               .findFirst()
-              .ifPresent(i -> {
-                this.translations.remove(i);
-              });
+              .ifPresent(i -> this.translations.remove(i));
 
       this.translations.add(new TranslatedText().setLanguageCode(languageCode).setText(text));
       return this;
