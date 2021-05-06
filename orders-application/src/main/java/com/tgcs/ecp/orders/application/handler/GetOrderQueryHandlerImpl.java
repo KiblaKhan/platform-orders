@@ -11,7 +11,7 @@ import org.slf4j.LoggerFactory;
 
 public class GetOrderQueryHandlerImpl implements GetOrderQueryHandler
 {
-  private static final Logger logger = LoggerFactory.getLogger(CreateOrderCommandHandlerImpl.class);
+  private static final Logger logger = LoggerFactory.getLogger(GetOrderQueryHandlerImpl.class);
 
   private final OrdersRepository repository;
   private final OrderMapper mapper;
@@ -25,8 +25,6 @@ public class GetOrderQueryHandlerImpl implements GetOrderQueryHandler
   @Override
   public GetOrderQueryResponse execute(GetOrderQuery query)
   {
-    // TODO: what role does the DomainService play? 
-
     var order = repository.findById(new OrderId(query.getOrderId()));
 
     if (order.isPresent())
