@@ -1,0 +1,42 @@
+package com.tgcs.ecp.orders.domain.valueobjects;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@EnableAutoConfiguration
+@ExtendWith(SpringExtension.class)
+public class TranslatedTextTest
+{
+  @Test
+  public void translatedTextEqualsTest()
+  {
+    var ttext1 = new TranslatedText();
+    var ttext2 = new TranslatedText();
+
+    assertTrue(ttext1.equals(ttext2));
+    assertTrue(ttext1.equals(ttext1));
+
+    ttext2.setText("ciao");
+
+    assertFalse(ttext1.equals(ttext2));
+    assertFalse(ttext1.equals(null));
+    assertNotEquals(ttext1.hashCode(), ttext2.hashCode());
+
+  }
+
+  @Test
+  public void translatedTextExceptionTest()
+  {
+    var ttext = new TranslatedText();
+
+    assertThrows(RuntimeException.class, () -> ttext.setLanguageCode(null));
+    assertThrows(RuntimeException.class, () -> ttext.setText(null));
+  }
+}
