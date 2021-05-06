@@ -1,0 +1,30 @@
+name: Validate pull request
+
+on:
+  pull_request:
+    branches: 
+      - main
+
+jobs:
+  validate_pr:
+    name: Build and test 
+    runs-on: ubuntu-latest
+    steps:
+      # set-up Maven's settings.xml file
+      - uses: actions/setup-java@v1
+        with:
+          java-version: 11
+      # clone the repo to build
+      - uses: actions/checkout@v2
+      # build the Maven project using 2 threads per CPU core
+      - name: Build Maven project
+        run: mvn verify --batch-mode --no-transfer-progress -T2
+        env:
+          GITHUB_TOKEN: ${{ secrets.CROSS_REPO_TOKEN }}
+      # running this step always helps with test report consistency    
+      - name: Publish Test Report
+        if: ${{ always() }}
+        uses: mikepenz/action-junit-report@v2
+        with:
+          report_paths: '**/surefire-reports/TEST-*.xml'
+          github_token: ${{ secrets.CROSS_REPO_TOKEN }}
