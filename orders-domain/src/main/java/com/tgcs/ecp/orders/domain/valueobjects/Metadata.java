@@ -11,8 +11,6 @@ public class Metadata
   private OffsetDateTime lastModificationTimestamp;
   private String lastModificationUser;
 
-  private static final String runtimeExeption = "Cannot set a field with a null object.";
-
   public Metadata()
   {
     this.modelVersion = "";
@@ -29,14 +27,14 @@ public class Metadata
 
   public Metadata setModelVersion(String modelVersion)
   {
-    if (modelVersion != null)
+    if (Objects.isNull(modelVersion))
     {
-      this.modelVersion = modelVersion;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.modelVersion = modelVersion;
+      return this;
     }
   }
 
@@ -58,14 +56,14 @@ public class Metadata
 
   public Metadata setCreationTimestamp(OffsetDateTime creationTimestamp)
   {
-    if (creationTimestamp != null)
+    if (Objects.isNull(creationTimestamp))
     {
-      this.creationTimestamp = creationTimestamp;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.creationTimestamp = creationTimestamp;
+      return this;
     }
   }
 
@@ -76,14 +74,14 @@ public class Metadata
 
   public Metadata setLastModificationTimestamp(OffsetDateTime lastModificationTimestamp)
   {
-    if (lastModificationTimestamp != null)
+    if (Objects.isNull(lastModificationTimestamp))
     {
-      this.lastModificationTimestamp = lastModificationTimestamp;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.lastModificationTimestamp = lastModificationTimestamp;
+      return this;
     }
   }
 
@@ -94,14 +92,14 @@ public class Metadata
 
   public Metadata setLastModificationUser(String lastModificationUser)
   {
-    if (lastModificationUser != null)
+    if (Objects.isNull(lastModificationUser))
     {
-      this.lastModificationUser = lastModificationUser;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.lastModificationUser = lastModificationUser;
+      return this;
     }
   }
 

@@ -13,8 +13,6 @@ public class Tax
   private String indicator;
   private HashMap<String, Object> attributes;
 
-  private static final String runtimeExeption = "Cannot set a field with a null object.";
-
   public Tax()
   {
     this.taxAmount = new CurrencyAmount();
@@ -32,14 +30,14 @@ public class Tax
 
   public Tax setTaxAmount(CurrencyAmount taxAmount)
   {
-    if (taxAmount != null)
+    if (Objects.isNull(taxAmount))
     {
-      this.taxAmount = taxAmount;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.taxAmount = taxAmount;
+      return this;
     }
   }
 
@@ -50,14 +48,14 @@ public class Tax
 
   public Tax setTaxRate(BigDecimal taxRate)
   {
-    if (taxRate != null)
+    if (Objects.isNull(taxRate))
     {
-      this.taxRate = taxRate;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.taxRate = taxRate;
+      return this;
     }
   }
 
@@ -68,14 +66,14 @@ public class Tax
 
   public Tax setRateType(String rateType)
   {
-    if (rateType != null)
+    if (Objects.isNull(rateType))
     {
-      this.rateType = rateType;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.rateType = rateType;
+      return this;
     }
   }
 
@@ -86,14 +84,14 @@ public class Tax
 
   public Tax setTaxGroup(String taxGroup)
   {
-    if (taxGroup != null)
+    if (Objects.isNull(taxGroup))
     {
-      this.taxGroup = taxGroup;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.taxGroup = taxGroup;
+      return this;
     }
   }
 
@@ -104,14 +102,14 @@ public class Tax
 
   public Tax setIndicator(String indicator)
   {
-    if (indicator != null)
+    if (Objects.isNull(indicator))
     {
-      this.indicator = indicator;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.indicator = indicator;
+      return this;
     }
   }
 
@@ -122,14 +120,14 @@ public class Tax
 
   public Tax setAttributes(HashMap<String, Object> attributes)
   {
-    if (attributes != null)
+    if (Objects.isNull(attributes))
     {
-      this.attributes = attributes;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.attributes = attributes;
+      return this;
     }
   }
 

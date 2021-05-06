@@ -12,8 +12,6 @@ public class OrderTotal
   private int itemCount;
   private List<Tax> taxes;
 
-  private static final String runtimeExeption = "Cannot set a field with a null object.";
-
   public OrderTotal()
   {
     this.discountAmount = new CurrencyAmount();
@@ -30,14 +28,14 @@ public class OrderTotal
 
   public OrderTotal setDiscountAmount(CurrencyAmount discountAmount)
   {
-    if (discountAmount != null)
+    if (Objects.isNull(discountAmount))
     {
-      this.discountAmount = discountAmount;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.discountAmount = discountAmount;
+      return this;
     }
   }
 
@@ -48,14 +46,14 @@ public class OrderTotal
 
   public OrderTotal setGrossAmount(CurrencyAmount grossAmount)
   {
-    if (grossAmount != null)
+    if (Objects.isNull(grossAmount))
     {
-      this.grossAmount = grossAmount;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.grossAmount = grossAmount;
+      return this;
     }
   }
 
@@ -66,14 +64,14 @@ public class OrderTotal
 
   public OrderTotal setNetAmount(CurrencyAmount netAmount)
   {
-    if (netAmount != null)
+    if (Objects.isNull(netAmount))
     {
-      this.netAmount = netAmount;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.netAmount = netAmount;
+      return this;
     }
   }
 
@@ -95,14 +93,14 @@ public class OrderTotal
 
   public OrderTotal setTaxes(List<Tax> taxes)
   {
-    if (taxes != null)
+    if (Objects.isNull(taxes))
     {
-      this.taxes = taxes;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.taxes = taxes;
+      return this;
     }
   }
 

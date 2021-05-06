@@ -8,8 +8,6 @@ public class NLSText
 {
   private List<TranslatedText> translations;
 
-  private static final String runtimeException = "Cannot set a field with a null object.";
-
   public NLSText()
   {
     this.translations = new ArrayList<>();
@@ -22,14 +20,14 @@ public class NLSText
 
   public NLSText setTranslations(List<TranslatedText> translations)
   {
-    if (translations != null)
+    if (Objects.isNull(translations))
     {
-      this.translations = translations;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeException);
+      this.translations = translations;
+      return this;
     }
   }
 
@@ -47,7 +45,7 @@ public class NLSText
     }
     else
     {
-      throw new RuntimeException(runtimeException);
+      throw new IllegalArgumentException();
     }
   }
 
@@ -56,7 +54,7 @@ public class NLSText
    *
    * @param locale The language for which we want to find the translated text
    * @return The translated text for the provided language code.
-   * @exception RuntimeException If no translation exists.
+   * @exception IllegalArgumentException If no translation exists.
    */
   public String getText(String locale)
   {
@@ -75,7 +73,7 @@ public class NLSText
               .findFirst().map(TranslatedText::getText)
               .orElseGet(() -> "");
       // TODO should we throw an error or return empty string?
-      // .orElseThrow(() -> new RuntimeException("translation not present."));
+      // .orElseThrow(() -> new IllegalArgumentException("translation not present."));
     }
   }
 

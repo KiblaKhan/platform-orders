@@ -29,8 +29,6 @@ public class CatalogItem
   private boolean depositItem;
   private HashMap<String, Object> attributes;
 
-  private static final String runtimeExeption = "Cannot set a field with a null object.";
-
   public CatalogItem()
   {
     this.catalogId = "";
@@ -62,14 +60,14 @@ public class CatalogItem
 
   public CatalogItem setCatalogId(String catalogId)
   {
-    if (catalogId != null)
+    if (Objects.isNull(catalogId))
     {
-      this.catalogId = catalogId;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.catalogId = catalogId;
+      return this;
     }
   }
 
@@ -80,14 +78,14 @@ public class CatalogItem
 
   public CatalogItem setItemId(String itemId)
   {
-    if (itemId != null)
+    if (Objects.isNull(itemId))
     {
-      this.itemId = itemId;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.itemId = itemId;
+      return this;
     }
   }
 
@@ -98,14 +96,14 @@ public class CatalogItem
 
   public CatalogItem setDescription(NLSText description)
   {
-    if (description != null)
+    if (Objects.isNull(description))
     {
-      this.description = description;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.description = description;
+      return this;
     }
   }
 
@@ -116,14 +114,14 @@ public class CatalogItem
 
   public CatalogItem setAliases(List<String> aliases)
   {
-    if (aliases != null)
+    if (Objects.isNull(aliases))
     {
-      this.aliases = aliases;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.aliases = aliases;
+      return this;
     }
   }
 
@@ -156,14 +154,14 @@ public class CatalogItem
 
   public CatalogItem setMinimumQuantity(BigDecimal minimumQuantity)
   {
-    if (minimumQuantity != null)
+    if (Objects.isNull(minimumQuantity))
     {
-      this.minimumQuantity = minimumQuantity;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.minimumQuantity = minimumQuantity;
+      return this;
     }
   }
 
@@ -174,14 +172,14 @@ public class CatalogItem
 
   public CatalogItem setMaximumQuantity(BigDecimal maximumQuantity)
   {
-    if (maximumQuantity != null)
+    if (Objects.isNull(maximumQuantity))
     {
-      this.maximumQuantity = maximumQuantity;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.maximumQuantity = maximumQuantity;
+      return this;
     }
   }
 
@@ -203,14 +201,14 @@ public class CatalogItem
 
   public CatalogItem setSalesUnitOfMeasure(UnitOfMeasure salesUnitOfMeasure)
   {
-    if (salesUnitOfMeasure != null)
+    if (Objects.isNull(salesUnitOfMeasure))
     {
-      this.salesUnitOfMeasure = salesUnitOfMeasure;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.salesUnitOfMeasure = salesUnitOfMeasure;
+      return this;
     }
   }
 
@@ -243,14 +241,14 @@ public class CatalogItem
 
   public CatalogItem setPriceChangeMinimumAmount(CurrencyAmount priceChangeMinimumAmount)
   {
-    if (priceChangeMinimumAmount != null)
+    if (Objects.isNull(priceChangeMinimumAmount))
     {
-      this.priceChangeMinimumAmount = priceChangeMinimumAmount;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.priceChangeMinimumAmount = priceChangeMinimumAmount;
+      return this;
     }
   }
 
@@ -261,14 +259,14 @@ public class CatalogItem
 
   public CatalogItem setPriceChangeMaximumAmount(CurrencyAmount priceChangeMaximumAmount)
   {
-    if (priceChangeMaximumAmount != null)
+    if (Objects.isNull(priceChangeMaximumAmount))
     {
-      this.priceChangeMaximumAmount = priceChangeMaximumAmount;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.priceChangeMaximumAmount = priceChangeMaximumAmount;
+      return this;
     }
   }
 
@@ -290,14 +288,14 @@ public class CatalogItem
 
   public CatalogItem setCustomerMinimumAge(BigDecimal customerMinimumAge)
   {
-    if (customerMinimumAge != null)
+    if (Objects.isNull(customerMinimumAge))
     {
-      this.customerMinimumAge = customerMinimumAge;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.customerMinimumAge = customerMinimumAge;
+      return this;
     }
   }
 
@@ -308,14 +306,14 @@ public class CatalogItem
 
   public CatalogItem setOperatorMinimumAge(BigDecimal operatorMinimumAge)
   {
-    if (operatorMinimumAge != null)
+    if (Objects.isNull(operatorMinimumAge))
     {
-      this.operatorMinimumAge = operatorMinimumAge;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.operatorMinimumAge = operatorMinimumAge;
+      return this;
     }
   }
 
@@ -326,14 +324,14 @@ public class CatalogItem
 
   public CatalogItem setLinkedItems(List<String> linkedItems)
   {
-    if (linkedItems != null)
+    if (Objects.isNull(linkedItems))
     {
-      this.linkedItems = linkedItems;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.linkedItems = linkedItems;
+      return this;
     }
   }
 
@@ -355,14 +353,14 @@ public class CatalogItem
 
   public CatalogItem setAttributes(HashMap<String, Object> attributes)
   {
-    if (attributes != null)
+    if (Objects.isNull(attributes))
     {
-      this.attributes = attributes;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.attributes = attributes;
+      return this;
     }
   }
 

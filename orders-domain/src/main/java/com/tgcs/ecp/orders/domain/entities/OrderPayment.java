@@ -6,6 +6,7 @@ import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 
 import java.util.HashMap;
+import java.util.Objects;
 
 public class OrderPayment extends AbstractEntity<OrderPaymentId>
 {
@@ -13,8 +14,6 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
   private Tender tender;
   private boolean voided;
   private HashMap<String, Object> attributes;
-
-  private static final String runtimeExeption = "Cannot set a field with a null object.";
 
   public OrderPayment(OrderPaymentId id)
   {
@@ -32,14 +31,14 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
 
   public OrderPayment setAuthorizedAmount(CurrencyAmount authorizedAmount)
   {
-    if (authorizedAmount != null)
+    if (Objects.isNull(authorizedAmount))
     {
-      this.authorizedAmount = authorizedAmount;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.authorizedAmount = authorizedAmount;
+      return this;
     }
   }
 
@@ -50,14 +49,14 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
 
   public OrderPayment setTender(Tender tender)
   {
-    if (tender != null)
+    if (Objects.isNull(tender))
     {
-      this.tender = tender;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.tender = tender;
+      return this;
     }
   }
 
@@ -79,14 +78,14 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
 
   public OrderPayment setAttributes(HashMap<String, Object> attributes)
   {
-    if (attributes != null)
+    if (Objects.isNull(attributes))
     {
-      this.attributes = attributes;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.attributes = attributes;
+      return this;
     }
   }
 }

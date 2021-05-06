@@ -9,10 +9,33 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class OrdersDomainServiceImplTest
 {
+
+  @Test
+  public void createOrderOkay()
+  {
+    var service = new OrdersDomainServiceImpl();
+
+    var order = new Order(new OrderId("123"));
+    order = service.createOrder(order);
+
+    assertNotNull(order);
+    assertEquals("123", order.getId().toString());
+  }
+
+  @Test
+  public void createOrderNullException()
+  {
+    var service = new OrdersDomainServiceImpl();
+
+    Order order = null;
+
+    assertThrows(RuntimeException.class, () -> service.createOrder(order));
+  }
 
   @Test
   public void addItemToOrderOkay()

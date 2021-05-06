@@ -21,7 +21,7 @@ public class OrdersDomainServiceImpl implements OrdersDomainService
   @Override
   public Order cancelOrder(String orderId)
   {
-    return null;
+    throw new UnsupportedOperationException();
   }
 
   @Override
@@ -37,31 +37,31 @@ public class OrdersDomainServiceImpl implements OrdersDomainService
   @Override
   public Order voidItemOnOrder(String orderId, int entityVersion, String orderItemId)
   {
-    return null;
+    throw new UnsupportedOperationException();
   }
 
   @Override
   public Order changeItemQuantity(String orderId, int entityVersion, String orderItemId, BigDecimal quantity)
   {
-    return null;
+    throw new UnsupportedOperationException();
   }
 
   @Override
   public Order changeItemUnitPrice(String orderId, int entityVersion, String orderItemId, BigDecimal price)
   {
-    return null;
+    throw new UnsupportedOperationException();
   }
 
   @Override
   public Order addPaymentToOrder(String orderId, int entityVersion, Tender tender, CurrencyAmount authorizedAmount)
   {
-    return null;
+    throw new UnsupportedOperationException();
   }
 
   @Override
   public Order voidPaymentOnOrder(String orderId, int entityVersion, String orderPaymentId)
   {
-    return null;
+    throw new UnsupportedOperationException();
   }
 
   protected void validateOrder(Order order, int entityVersion)

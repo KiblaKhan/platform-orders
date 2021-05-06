@@ -79,11 +79,11 @@ public class TaxTest
   {
     var tax = new Tax();
 
-    assertThrows(RuntimeException.class, () -> tax.setTaxAmount(null));
-    assertThrows(RuntimeException.class, () -> tax.setTaxRate(null));
-    assertThrows(RuntimeException.class, () -> tax.setRateType(null));
-    assertThrows(RuntimeException.class, () -> tax.setTaxGroup(null));
-    assertThrows(RuntimeException.class, () -> tax.setIndicator(null));
-    assertThrows(RuntimeException.class, () -> tax.setAttributes(null));
+    assertThrows(IllegalArgumentException.class, () -> tax.setTaxAmount(null));
+    assertThrows(IllegalArgumentException.class, () -> tax.setTaxRate(null));
+    assertThrows(IllegalArgumentException.class, () -> tax.setRateType(null));
+    assertThrows(IllegalArgumentException.class, () -> tax.setTaxGroup(null));
+    assertThrows(IllegalArgumentException.class, () -> tax.setIndicator(null));
+    assertThrows(IllegalArgumentException.class, () -> tax.setAttributes(null));
   }
 }

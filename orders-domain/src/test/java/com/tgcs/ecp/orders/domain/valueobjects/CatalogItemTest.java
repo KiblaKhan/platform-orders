@@ -151,19 +151,19 @@ public class CatalogItemTest
   {
     var catalogItem = new CatalogItem();
 
-    assertThrows(RuntimeException.class, () -> catalogItem.setCatalogId(null));
-    assertThrows(RuntimeException.class, () -> catalogItem.setItemId(null));
-    assertThrows(RuntimeException.class, () -> catalogItem.setDescription(null));
-    assertThrows(RuntimeException.class, () -> catalogItem.setAliases(null));
-    assertThrows(RuntimeException.class, () -> catalogItem.setMinimumQuantity(null));
-    assertThrows(RuntimeException.class, () -> catalogItem.setMaximumQuantity(null));
-    assertThrows(RuntimeException.class, () -> catalogItem.setSalesUnitOfMeasure(null));
-    assertThrows(RuntimeException.class, () -> catalogItem.setPriceChangeMinimumAmount(null));
-    assertThrows(RuntimeException.class, () -> catalogItem.setPriceChangeMaximumAmount(null));
-    assertThrows(RuntimeException.class, () -> catalogItem.setCustomerMinimumAge(null));
-    assertThrows(RuntimeException.class, () -> catalogItem.setOperatorMinimumAge(null));
-    assertThrows(RuntimeException.class, () -> catalogItem.setLinkedItems(null));
-    assertThrows(RuntimeException.class, () -> catalogItem.setAttributes(null));
+    assertThrows(IllegalArgumentException.class, () -> catalogItem.setCatalogId(null));
+    assertThrows(IllegalArgumentException.class, () -> catalogItem.setItemId(null));
+    assertThrows(IllegalArgumentException.class, () -> catalogItem.setDescription(null));
+    assertThrows(IllegalArgumentException.class, () -> catalogItem.setAliases(null));
+    assertThrows(IllegalArgumentException.class, () -> catalogItem.setMinimumQuantity(null));
+    assertThrows(IllegalArgumentException.class, () -> catalogItem.setMaximumQuantity(null));
+    assertThrows(IllegalArgumentException.class, () -> catalogItem.setSalesUnitOfMeasure(null));
+    assertThrows(IllegalArgumentException.class, () -> catalogItem.setPriceChangeMinimumAmount(null));
+    assertThrows(IllegalArgumentException.class, () -> catalogItem.setPriceChangeMaximumAmount(null));
+    assertThrows(IllegalArgumentException.class, () -> catalogItem.setCustomerMinimumAge(null));
+    assertThrows(IllegalArgumentException.class, () -> catalogItem.setOperatorMinimumAge(null));
+    assertThrows(IllegalArgumentException.class, () -> catalogItem.setLinkedItems(null));
+    assertThrows(IllegalArgumentException.class, () -> catalogItem.setAttributes(null));
   }
 
 }

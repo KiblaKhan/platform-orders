@@ -62,7 +62,7 @@ public class CurrencyAmountTest
   {
     var currency = new CurrencyAmount();
 
-    assertThrows(RuntimeException.class, () -> currency.setAmount(null));
-    assertThrows(RuntimeException.class, () -> currency.setCurrency(null));
+    assertThrows(IllegalArgumentException.class, () -> currency.setAmount(null));
+    assertThrows(IllegalArgumentException.class, () -> currency.setCurrency(null));
   }
 }
