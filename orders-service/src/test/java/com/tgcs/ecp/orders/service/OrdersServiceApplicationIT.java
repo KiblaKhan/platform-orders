@@ -4,10 +4,10 @@ import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommand;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommandResponse;
+import com.tgcs.ecp.orders.api.query.GetOrderQuery;
+import com.tgcs.ecp.orders.api.query.GetOrderQueryResponse;
 import com.tgcs.ecp.orders.client.OrdersClient;
-import com.tgcs.ecp.orders.domain.api.ItemService;
-import com.tgcs.ecp.orders.domain.api.PriceService;
-import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
+import com.tgcs.ecp.orders.model.OrderDto;
 import org.junit.Rule;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,7 +26,6 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
-import java.util.concurrent.ExecutionException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -42,20 +41,17 @@ public class OrdersServiceApplicationIT
   @Rule
   public static Network network = newNetwork();
   @Container()
-  public static final MongoDBContainer mongo = new MongoDBContainer("mongo:4.4-bionic").withNetwork(network).withNetworkAliases(mongoContainer);
+  public static final MongoDBContainer mongo = new MongoDBContainer("mongo:4.4-bionic")
+      .withNetwork(network)
+      .withNetworkAliases(mongoContainer);
 
   @Rule
-  public static final GenericContainer appContainer = new GenericContainer("orders:latest").withNetwork(network);
+  public static final GenericContainer appContainer = new GenericContainer("orders:latest")
+      .withNetwork(network);
 
   @Autowired
   @Qualifier("ecpOrdersClient")
-  OrdersClient client;
-
-  @Autowired
-  OrderItemFactory factory;
-  //region test data
-  String itemId = "123";
-  String skuId = "456";
+  private OrdersClient client;
 
   @DynamicPropertySource
   static void setProperties(DynamicPropertyRegistry registry)
@@ -68,39 +64,72 @@ public class OrdersServiceApplicationIT
     appContainer.waitingFor(Wait.forListeningPort());
     registry.add("ecp.orders.client.port", appContainer.getMappedPort(8080)::intValue);
   }
-  //endregion
 
   @Test
-  public void createOrderIT() throws ExecutionException, InterruptedException
+  public void basicOrderInteractionIT() throws Exception
   {
-    CreateOrderCommand createCommand = new CreateOrderCommand.CreateOrderCommandBuilder().build();
+    var newOrder = createNewOrder();
+
+    var itemId = "111";
+    var quantity = new BigDecimal(2);
+
+    var orderWithItem = addItem(newOrder, itemId, quantity);
+
+    var retrievedOrder = getOrder(orderWithItem.getOrderId());
+
+    assertNotNull(retrievedOrder);
+  }
+
+  private OrderDto createNewOrder() throws Exception
+  {
+    var createCommand = CreateOrderCommand.builder().build();
 
     var createResponse = (CreateOrderCommandResponse) client.dispatch(createCommand).get();
 
     assertNotNull(createResponse);
     var orderDto = createResponse.getOrderDto();
     assertNotNull(orderDto);
-
     assertNotNull(orderDto.getMetadata());
 
-    AddItemToOrderCommand addItemCommand = new AddItemToOrderCommand.AddItemToOrderCommandBuilder()
+    return orderDto;
+  }
+
+  private OrderDto addItem(OrderDto orderDto, String itemId, BigDecimal quantity) throws Exception
+  {
+    var addItemCommand = AddItemToOrderCommand.builder()
         .orderId(orderDto.getOrderId())
         .itemId(itemId)
-        .skuId(skuId)
         .entityVersion(orderDto.getMetadata().getEntityVersion())
-        .quantity(BigDecimal.ONE)
+        .quantity(quantity)
         .build();
 
     var addResponse = (AddItemToOrderCommandResponse) client.dispatch(addItemCommand).get();
 
     assertNotNull(addResponse);
-    assertNotNull(addResponse.getOrderDto().getItems().get(0));
+    var responseDto = addResponse.getOrderDto();
+    assertNotNull(responseDto);
 
-    var test = addResponse.getOrderDto().getItems().get(0);
+    assertEquals(orderDto.getItems().size() + 1, responseDto.getItems().size());
 
-    assertEquals("123", test.getItem().getItemId());
-    assertEquals(BigDecimal.ONE, test.getQuantity());
+    var lastOrderItem = responseDto.getItems().get(responseDto.getItems().size() - 1);
 
+    assertNotNull(lastOrderItem);
+    assertEquals(itemId, lastOrderItem.getItem().getItemId());
+    assertEquals(quantity, lastOrderItem.getQuantity());
+
+    return responseDto;
+  }
+
+  private OrderDto getOrder(String orderId) throws Exception
+  {
+    var getOrderQuery = GetOrderQuery.builder()
+        .orderId(orderId)
+        .build();
+
+    var getOrderResponse = (GetOrderQueryResponse) client.dispatch(getOrderQuery).get();
+    assertNotNull(getOrderResponse);
+
+    return getOrderResponse.getOrderDto();
   }
 
 }
