@@ -15,6 +15,9 @@ jobs:
         with:
           java-version: 11
 
+      # clone the repo to build
+      - uses: actions/checkout@v2
+
       # cache the local maven repository, excluding tgcs dependencies
       - name: Cache Maven packages
         uses: actions/cache@v2
@@ -27,8 +30,6 @@ jobs:
           # restore keys are relevant when a cache cannot be found using the exact key: on cache miss, a partial match with the restore keys is attempted
           restore-keys: ${{ runner.os }}-m2
 
-      # clone the repo to build
-      - uses: actions/checkout@v2
       # build the Maven project using 1 thread per CPU core
       - name: Build Maven project
         run: mvn verify -T 1C
