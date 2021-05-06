@@ -3,7 +3,7 @@ package com.tgcs.ecp.orders.domain.valueobjects;
 import java.util.HashMap;
 import java.util.Objects;
 
-public class Tender
+public final class Tender
 {
   private String tenderId;
   private NLSText description;

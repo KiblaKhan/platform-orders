@@ -4,18 +4,22 @@ import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.Objects;
 
-public class CurrencyAmount
+public final class CurrencyAmount
 {
   private Currency currency;
   private BigDecimal amount;
 
-  public CurrencyAmount()
+  public CurrencyAmount(Currency currency, BigDecimal amount)
   {
-    this.amount = BigDecimal.ZERO;
-    // todo how to handle Currency properly? For the time being I'll set a country code that returns EURO
-    this.currency = Currency.getInstance("EUR");
+    this.currency = currency;
+    this.amount = amount;
   }
 
+  public CurrencyAmount()
+  {
+    // todo how to handle Currency properly? For the time being I'll set a country code that returns EURO
+    this(Currency.getInstance("EUR"), BigDecimal.ZERO);
+  }
 
   public BigDecimal getAmount()
   {

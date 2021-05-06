@@ -87,8 +87,8 @@ public class OrderMapperTest
     catalogItem.setQuantityAllowed(true);
     catalogItem.setMinimumQuantity(BigDecimal.ONE);
     catalogItem.setMaximumQuantity(BigDecimal.TEN);
-    catalogItem.setCustomerMinimumAge(BigDecimal.valueOf(18));
-    catalogItem.setOperatorMinimumAge(BigDecimal.ONE);
+    catalogItem.setCustomerMinimumAge(18);
+    catalogItem.setOperatorMinimumAge(1);
     catalogItem.setAliases(alias);
     catalogItem.setAttributes(additional);
 
@@ -182,8 +182,8 @@ public class OrderMapperTest
     assertTrue(itemDto.getQuantityAllowed());
     assertEquals(BigDecimal.ONE, itemDto.getMinimumQuantity());
     assertEquals(BigDecimal.TEN, itemDto.getMaximumQuantity());
-    assertEquals(BigDecimal.valueOf(18), itemDto.getCustomerMinimumAge());
-    assertEquals(BigDecimal.ONE, itemDto.getOperatorMinimumAge());
+    assertEquals(18, itemDto.getCustomerMinimumAge());
+    assertEquals(1, itemDto.getOperatorMinimumAge());
     assertEquals(additional, itemDto.getAttributes());
     assertEquals(alias, itemDto.getAliases());
 
@@ -229,8 +229,8 @@ public class OrderMapperTest
         .quantityAllowed(true)
         .minimumQuantity(BigDecimal.ONE)
         .maximumQuantity(BigDecimal.TEN)
-        .customerMinimumAge(BigDecimal.valueOf(18))
-        .operatorMinimumAge(BigDecimal.ONE)
+        .customerMinimumAge(18)
+        .operatorMinimumAge(1)
         .attributes(additional)
         .salesUnitOfMeasure("PIECE")
         .aliases(alias)
@@ -349,8 +349,8 @@ public class OrderMapperTest
     assertTrue(catalogItem.isQuantityAllowed());
     assertEquals(BigDecimal.ONE, catalogItem.getMinimumQuantity());
     assertEquals(BigDecimal.TEN, catalogItem.getMaximumQuantity());
-    assertEquals(BigDecimal.valueOf(18), catalogItem.getCustomerMinimumAge());
-    assertEquals(BigDecimal.ONE, catalogItem.getOperatorMinimumAge());
+    assertEquals(18, catalogItem.getCustomerMinimumAge());
+    assertEquals(1, catalogItem.getOperatorMinimumAge());
     assertEquals(additional, catalogItem.getAttributes());
     assertEquals(alias, catalogItem.getAliases());
 

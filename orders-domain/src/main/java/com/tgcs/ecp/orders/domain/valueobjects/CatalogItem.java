@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 
-public class CatalogItem
+public final class CatalogItem
 {
   private String catalogId;
   private String itemId;
@@ -23,8 +23,8 @@ public class CatalogItem
   private CurrencyAmount priceChangeMinimumAmount;
   private CurrencyAmount priceChangeMaximumAmount;
   private boolean blockedForSale;
-  private BigDecimal customerMinimumAge;
-  private BigDecimal operatorMinimumAge;
+  private int customerMinimumAge;
+  private int operatorMinimumAge;
   private List<String> linkedItems;
   private boolean depositItem;
   private HashMap<String, Object> attributes;
@@ -46,8 +46,8 @@ public class CatalogItem
     this.priceChangeMinimumAmount = new CurrencyAmount();
     this.priceChangeMaximumAmount = new CurrencyAmount();
     this.blockedForSale = false;
-    this.customerMinimumAge = BigDecimal.ZERO;
-    this.operatorMinimumAge = BigDecimal.ZERO;
+    this.customerMinimumAge = 0;
+    this.operatorMinimumAge = 0;
     this.linkedItems = new ArrayList<>();
     this.depositItem = false;
     this.attributes = new HashMap<>();
@@ -281,12 +281,12 @@ public class CatalogItem
     return this;
   }
 
-  public BigDecimal getCustomerMinimumAge()
+  public int getCustomerMinimumAge()
   {
     return customerMinimumAge;
   }
 
-  public CatalogItem setCustomerMinimumAge(BigDecimal customerMinimumAge)
+  public CatalogItem setCustomerMinimumAge(int customerMinimumAge)
   {
     if (Objects.isNull(customerMinimumAge))
     {
@@ -299,12 +299,12 @@ public class CatalogItem
     }
   }
 
-  public BigDecimal getOperatorMinimumAge()
+  public int getOperatorMinimumAge()
   {
     return operatorMinimumAge;
   }
 
-  public CatalogItem setOperatorMinimumAge(BigDecimal operatorMinimumAge)
+  public CatalogItem setOperatorMinimumAge(int operatorMinimumAge)
   {
     if (Objects.isNull(operatorMinimumAge))
     {

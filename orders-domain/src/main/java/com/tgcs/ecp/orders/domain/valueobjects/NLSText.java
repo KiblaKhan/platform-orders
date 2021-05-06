@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class NLSText
+public final class NLSText
 {
   private List<TranslatedText> translations;
 
