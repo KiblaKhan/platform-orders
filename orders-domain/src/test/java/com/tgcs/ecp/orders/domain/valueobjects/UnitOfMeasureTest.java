@@ -61,8 +61,8 @@ public class UnitOfMeasureTest
   {
     var uom = new UnitOfMeasure();
 
-    assertThrows(RuntimeException.class, () -> uom.setUom(null));
-    assertThrows(RuntimeException.class, () -> uom.setDescription(null));
+    assertThrows(IllegalArgumentException.class, () -> uom.setUom(null));
+    assertThrows(IllegalArgumentException.class, () -> uom.setDescription(null));
   }
 
 }

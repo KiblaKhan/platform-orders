@@ -84,9 +84,9 @@ public class MetadataTest
   {
     var metadata = new Metadata();
 
-    assertThrows(RuntimeException.class, () -> metadata.setModelVersion(null));
-    assertThrows(RuntimeException.class, () -> metadata.setCreationTimestamp(null));
-    assertThrows(RuntimeException.class, () -> metadata.setLastModificationTimestamp(null));
-    assertThrows(RuntimeException.class, () -> metadata.setLastModificationUser(null));
+    assertThrows(IllegalArgumentException.class, () -> metadata.setModelVersion(null));
+    assertThrows(IllegalArgumentException.class, () -> metadata.setCreationTimestamp(null));
+    assertThrows(IllegalArgumentException.class, () -> metadata.setLastModificationTimestamp(null));
+    assertThrows(IllegalArgumentException.class, () -> metadata.setLastModificationUser(null));
   }
 }

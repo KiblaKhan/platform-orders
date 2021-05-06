@@ -36,7 +36,7 @@ public class TranslatedTextTest
   {
     var ttext = new TranslatedText();
 
-    assertThrows(RuntimeException.class, () -> ttext.setLanguageCode(null));
-    assertThrows(RuntimeException.class, () -> ttext.setText(null));
+    assertThrows(IllegalArgumentException.class, () -> ttext.setLanguageCode(null));
+    assertThrows(IllegalArgumentException.class, () -> ttext.setText(null));
   }
 }

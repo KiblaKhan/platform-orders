@@ -79,9 +79,9 @@ public class TenderTest
   {
     var tender = new Tender();
 
-    assertThrows(RuntimeException.class, () -> tender.setTenderId(null));
-    assertThrows(RuntimeException.class, () -> tender.setDescription(null));
-    assertThrows(RuntimeException.class, () -> tender.setCurrencyCode(null));
-    assertThrows(RuntimeException.class, () -> tender.setAttributes(null));
+    assertThrows(IllegalArgumentException.class, () -> tender.setTenderId(null));
+    assertThrows(IllegalArgumentException.class, () -> tender.setDescription(null));
+    assertThrows(IllegalArgumentException.class, () -> tender.setCurrencyCode(null));
+    assertThrows(IllegalArgumentException.class, () -> tender.setAttributes(null));
   }
 }

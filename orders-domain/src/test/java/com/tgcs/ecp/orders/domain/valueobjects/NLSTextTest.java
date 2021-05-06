@@ -29,15 +29,20 @@ public class NLSTextTest
     String englishText = "my mother";
     String frenchLanguageCode = "fr";
     String frenchText = "ma mère";
+    String defaultLanguageCode = "default";
+    String defaultText = "default text";
+    String unsupportedLanguageCode = "klingon";
 
     var italianLocalizedTest = new TranslatedText().setLanguageCode(italianLanguageCode).setText(italianText);
-    var englishLocalizedTest = new TranslatedText().setLanguageCode(englishLanguageCode).setText(englishText);
+    var englishLocalizedTest = new TranslatedText(englishLanguageCode, englishText);
+    var defaultLocalizedText = new TranslatedText(defaultLanguageCode, defaultText);
 
     var nlsText = new NLSText();
 
     var list = new ArrayList<TranslatedText>();
     list.add(italianLocalizedTest);
     list.add(englishLocalizedTest);
+    list.add(defaultLocalizedText);
 
     assertNotNull(nlsText);
     nlsText.setTranslations(list);
@@ -52,6 +57,7 @@ public class NLSTextTest
     nlsText.addTranslation(italianLanguageCode, italianTextAlternative);
     assertNotNull(nlsText);
     assertEquals(italianTextAlternative, nlsText.getText(italianLanguageCode));
+    assertEquals(defaultText, nlsText.getText(unsupportedLanguageCode));
   }
 
   @Test
@@ -60,6 +66,7 @@ public class NLSTextTest
     var nls1 = new NLSText();
     var nls2 = new NLSText();
 
+    assertTrue(nls1.equals(nls1));
     assertTrue(nls1.equals(nls2));
     nls2.addTranslation("it", "ciao");
 
@@ -73,9 +80,9 @@ public class NLSTextTest
   {
     var nls = new NLSText();
 
-    assertThrows(RuntimeException.class, () -> nls.setTranslations(null));
-    assertThrows(RuntimeException.class, () -> nls.addTranslation(null, ""));
-    assertThrows(RuntimeException.class, () -> nls.addTranslation("", null));
-    assertThrows(RuntimeException.class, () -> nls.addTranslation(null, null));
+    assertThrows(IllegalArgumentException.class, () -> nls.setTranslations(null));
+    assertThrows(IllegalArgumentException.class, () -> nls.addTranslation(null, ""));
+    assertThrows(IllegalArgumentException.class, () -> nls.addTranslation("", null));
+    assertThrows(IllegalArgumentException.class, () -> nls.addTranslation(null, null));
   }
 }

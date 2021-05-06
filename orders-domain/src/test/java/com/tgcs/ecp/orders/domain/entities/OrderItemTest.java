@@ -85,12 +85,12 @@ public class OrderItemTest
     String itemId = "123";
     var orderItem = new OrderItem(new OrderItemId(itemId));
 
-    assertThrows(RuntimeException.class, () -> orderItem.setItem(null));
-    assertThrows(RuntimeException.class, () -> orderItem.setUnitPrice(null));
-    assertThrows(RuntimeException.class, () -> orderItem.setQuantity(null));
-    assertThrows(RuntimeException.class, () -> orderItem.setGrossAmount(null));
-    assertThrows(RuntimeException.class, () -> orderItem.setNetAmount(null));
-    assertThrows(RuntimeException.class, () -> orderItem.setAttributes(null));
-    assertThrows(RuntimeException.class, () -> orderItem.setTaxes(null));
+    assertThrows(IllegalArgumentException.class, () -> orderItem.setItem(null));
+    assertThrows(IllegalArgumentException.class, () -> orderItem.setUnitPrice(null));
+    assertThrows(IllegalArgumentException.class, () -> orderItem.setQuantity(null));
+    assertThrows(IllegalArgumentException.class, () -> orderItem.setGrossAmount(null));
+    assertThrows(IllegalArgumentException.class, () -> orderItem.setNetAmount(null));
+    assertThrows(IllegalArgumentException.class, () -> orderItem.setAttributes(null));
+    assertThrows(IllegalArgumentException.class, () -> orderItem.setTaxes(null));
   }
 }

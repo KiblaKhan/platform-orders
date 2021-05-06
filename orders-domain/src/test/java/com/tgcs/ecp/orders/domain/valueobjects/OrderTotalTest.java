@@ -97,9 +97,9 @@ public class OrderTotalTest
   {
     var orderTotal = new OrderTotal();
 
-    assertThrows(RuntimeException.class, () -> orderTotal.setDiscountAmount(null));
-    assertThrows(RuntimeException.class, () -> orderTotal.setGrossAmount(null));
-    assertThrows(RuntimeException.class, () -> orderTotal.setNetAmount(null));
-    assertThrows(RuntimeException.class, () -> orderTotal.setTaxes(null));
+    assertThrows(IllegalArgumentException.class, () -> orderTotal.setDiscountAmount(null));
+    assertThrows(IllegalArgumentException.class, () -> orderTotal.setGrossAmount(null));
+    assertThrows(IllegalArgumentException.class, () -> orderTotal.setNetAmount(null));
+    assertThrows(IllegalArgumentException.class, () -> orderTotal.setTaxes(null));
   }
 }

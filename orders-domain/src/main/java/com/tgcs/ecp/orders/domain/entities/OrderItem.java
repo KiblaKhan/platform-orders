@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Objects;
 
 public class OrderItem extends AbstractEntity<OrderItemId>
 {
@@ -21,8 +22,6 @@ public class OrderItem extends AbstractEntity<OrderItemId>
   private List<Tax> taxes;
   private boolean voided;
   private HashMap<String, Object> attributes;
-
-  private static final String runtimeExeption = "Cannot set a field with a null object.";
 
   public OrderItem(OrderItemId id)
   {
@@ -44,14 +43,14 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setItem(CatalogItem catalogItem)
   {
-    if (catalogItem != null)
+    if (Objects.isNull(catalogItem))
     {
-      this.catalogItem = catalogItem;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.catalogItem = catalogItem;
+      return this;
     }
   }
 
@@ -62,14 +61,14 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setUnitPrice(CurrencyAmount unitPrice)
   {
-    if (unitPrice != null)
+    if (Objects.isNull(unitPrice))
     {
-      this.unitPrice = unitPrice;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.unitPrice = unitPrice;
+      return this;
     }
   }
 
@@ -80,14 +79,14 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setQuantity(BigDecimal quantity)
   {
-    if (quantity != null)
+    if (Objects.isNull(quantity))
     {
-      this.quantity = quantity;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.quantity = quantity;
+      return this;
     }
   }
 
@@ -98,14 +97,14 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setGrossAmount(CurrencyAmount grossAmount)
   {
-    if (grossAmount != null)
+    if (Objects.isNull(grossAmount))
     {
-      this.grossAmount = grossAmount;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.grossAmount = grossAmount;
+      return this;
     }
   }
 
@@ -116,14 +115,14 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setNetAmount(CurrencyAmount netAmount)
   {
-    if (netAmount != null)
+    if (Objects.isNull(netAmount))
     {
-      this.netAmount = netAmount;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.netAmount = netAmount;
+      return this;
     }
   }
 
@@ -134,14 +133,14 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setTaxes(List<Tax> taxes)
   {
-    if (taxes != null)
+    if (Objects.isNull(taxes))
     {
-      this.taxes = taxes;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.taxes = taxes;
+      return this;
     }
   }
 
@@ -163,14 +162,14 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setAttributes(HashMap<String, Object> attributes)
   {
-    if (attributes != null)
+    if (Objects.isNull(attributes))
     {
-      this.attributes = attributes;
-      return this;
+      throw new IllegalArgumentException();
     }
     else
     {
-      throw new RuntimeException(runtimeExeption);
+      this.attributes = attributes;
+      return this;
     }
   }
 }
