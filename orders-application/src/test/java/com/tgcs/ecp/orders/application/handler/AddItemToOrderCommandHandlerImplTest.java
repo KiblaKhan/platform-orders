@@ -46,7 +46,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerQueryTest
   private AddItemToOrderCommandHandlerImpl handler;
 
   @Test
-  public void executeFailedOrderNotFound()
+  public void addItemToOrderFailedOrderNotFoundTest()
   {
     when(repository.findById(any())).thenReturn(Optional.empty());
 
@@ -58,7 +58,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerQueryTest
   }
 
   @Test
-  public void executeTest()
+  public void addItemToOrderOkayTest()
   {
     String orderId = "123";
     String itemId = "1";

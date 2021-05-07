@@ -36,7 +36,7 @@ public class GetOrderQueryHandlerImplTest extends BaseHandlerQueryTest
   private GetOrderQueryHandlerImpl handler;
 
   @Test
-  public void executeOrderFoundTest()
+  public void orderFoundTest()
   {
     when(repository.findById(any())).thenReturn(
         Optional.of(new Order(new OrderId("123")))
@@ -57,7 +57,7 @@ public class GetOrderQueryHandlerImplTest extends BaseHandlerQueryTest
   }
 
   @Test
-  public void executeOrderNotFoundTest()
+  public void orderNotFoundTest()
   {
     when(repository.findById(any())).thenReturn(
         Optional.empty()
