@@ -1,11 +1,14 @@
 package com.tgcs.ecp.orders.mapper;
 
 import com.tgcs.ecp.orders.domain.aggregate.Order;
+import com.tgcs.ecp.orders.domain.api.ItemService;
+import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
+import com.tgcs.ecp.orders.domain.ids.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
@@ -22,10 +25,13 @@ import com.tgcs.ecp.orders.model.OrderItemDto;
 import com.tgcs.ecp.orders.model.OrderPaymentDto;
 import com.tgcs.ecp.orders.model.TaxDto;
 import com.tgcs.ecp.orders.model.TenderDto;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.mock.mockito.MockBeans;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
@@ -37,13 +43,19 @@ import java.util.ArrayList;
 import java.util.Currency;
 import java.util.HashMap;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 
 @EnableAutoConfiguration
+@MockBeans({
+    @MockBean(ItemService.class),
+    @MockBean(PriceService.class)
+})
 @ExtendWith(SpringExtension.class)
 public class OrderMapperTest
 {
@@ -72,34 +84,45 @@ public class OrderMapperTest
   {{
     add("123456");
   }};
+
+
+  @MockBean
+  StringIdGenerator stringIdGenerator;
+
   @Autowired
   OrderMapperMapstructImpl mapper;
+
+  @BeforeEach
+  public void setup()
+  {
+    when(stringIdGenerator.generateId()).thenReturn(UUID.randomUUID().toString());
+  }
 
   @Test
   public void convertToDtoTest()
   {
     CatalogItem catalogItem = CatalogItem.newBuilder()
-            .catalogId(catalogId)
-            .itemId(itemId)
-            .description((NLSText.newBuilder().build().addTranslation(languageCode, itemDescription)))
-            .depositItem(false)
-            .blockedForSale(false)
-            .quantityAllowed(true)
-            .minimumQuantity(BigDecimal.ONE)
-            .maximumQuantity(BigDecimal.TEN)
-            .customerMinimumAge(18)
-            .operatorMinimumAge(1)
-            .aliases(alias)
-            .attributes(additional)
-            .build();
+        .catalogId(catalogId)
+        .itemId(itemId)
+        .description((NLSText.newBuilder().build().addTranslation(languageCode, itemDescription)))
+        .depositItem(false)
+        .blockedForSale(false)
+        .quantityAllowed(true)
+        .minimumQuantity(BigDecimal.ONE)
+        .maximumQuantity(BigDecimal.TEN)
+        .customerMinimumAge(18)
+        .operatorMinimumAge(1)
+        .aliases(alias)
+        .attributes(additional)
+        .build();
 
     Tax tax = Tax.newBuilder()
-            .indicator(taxIndicator)
-            .taxAmount(CurrencyAmount.newBuilder().amount(BigDecimal.valueOf(0.2)).build())
-            .taxGroup(taxGroup)
-            .rateType(taxRateType)
-            .attributes(additional)
-            .build();
+        .indicator(taxIndicator)
+        .taxAmount(CurrencyAmount.newBuilder().amount(BigDecimal.valueOf(0.2)).build())
+        .taxGroup(taxGroup)
+        .rateType(taxRateType)
+        .attributes(additional)
+        .build();
 
     OrderItem orderItem = new OrderItem(new OrderItemId(orderItemId));
     orderItem.setItem(catalogItem);
@@ -111,11 +134,11 @@ public class OrderMapperTest
     orderItem.setAttributes(additional);
 
     Tender tender = Tender.newBuilder()
-            .description((NLSText.newBuilder().build().addTranslation(languageCode, tenderDescription)))
-            .tenderId(tenderId)
-            .currencyCode(currencyCode)
-            .attributes(additional)
-            .build();
+        .description((NLSText.newBuilder().build().addTranslation(languageCode, tenderDescription)))
+        .tenderId(tenderId)
+        .currencyCode(currencyCode)
+        .attributes(additional)
+        .build();
 
     OrderPayment orderPayment = new OrderPayment(new OrderPaymentId(paymentId));
     orderPayment.setTender(tender);
@@ -124,18 +147,18 @@ public class OrderMapperTest
     orderPayment.setAttributes(additional);
 
     Metadata metadata = Metadata.newBuilder()
-            .creationTimestamp(dateTime)
-            .lastModificationTimestamp(dateTime)
-            .lastModificationUser(user)
-            .modelVersion(modelVersion)
-            .build();
+        .creationTimestamp(dateTime)
+        .lastModificationTimestamp(dateTime)
+        .lastModificationUser(user)
+        .modelVersion(modelVersion)
+        .build();
 
     OrderTotal total = OrderTotal.newBuilder()
-            .grossAmount(CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build())
-            .netAmount(CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build())
-            .discountAmount(CurrencyAmount.newBuilder().amount(BigDecimal.ZERO).build())
-            .itemCount(2)
-            .build();
+        .grossAmount(CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build())
+        .netAmount(CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build())
+        .discountAmount(CurrencyAmount.newBuilder().amount(BigDecimal.ZERO).build())
+        .itemCount(2)
+        .build();
 
     Order order = new Order(new OrderId(orderId));
     order.setOrderState(OrderStateEnum.BASKET);

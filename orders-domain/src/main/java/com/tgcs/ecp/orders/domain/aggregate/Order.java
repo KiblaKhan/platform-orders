@@ -45,7 +45,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       throw new IllegalArgumentException("OrderItem can not be null");
     }
 
-    // TODO: replace these RuntimeExceptions with actual domain exceptions later on.
+    // TODO: replace these RuntimeExceptions with actual domain exceptions later on. See B-58976.
 
     if (containsOrderItemId(orderItem.getId()))
     {

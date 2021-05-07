@@ -26,8 +26,7 @@ public class OrdersRepositoryImpl implements OrdersRepository
   @Override
   public OrderId generateId()
   {
-    // TODO: what id strategy do we want to use? This just makes a string from a mongo object id.
-    return new OrderId(new ObjectId().toString());
+    throw new UnsupportedOperationException();
   }
 
   @Override
