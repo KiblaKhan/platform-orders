@@ -1,5 +1,6 @@
 package com.tgcs.ecp.orders.service;
 
+import com.github.dockerjava.api.DockerClient;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommand;
@@ -21,7 +22,11 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.containers.Network;
+import org.testcontainers.containers.wait.strategy.DockerHealthcheckWaitStrategy;
+import org.testcontainers.containers.wait.strategy.HostPortWaitStrategy;
 import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.containers.wait.strategy.WaitAllStrategy;
+import org.testcontainers.containers.wait.strategy.WaitStrategyTarget;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -56,12 +61,12 @@ public class OrdersServiceApplicationIT
   @DynamicPropertySource
   static void setProperties(DynamicPropertyRegistry registry)
   {
-    mongo.start();
     mongo.waitingFor(Wait.forListeningPort());
+    mongo.start();
 
     appContainer.addEnv("spring.data.mongodb.host", mongoContainer);
+    appContainer.waitingFor(Wait.forHealthcheck());
     appContainer.start();
-    appContainer.waitingFor(Wait.forListeningPort());
     registry.add("ecp.orders.client.port", appContainer.getMappedPort(8080)::intValue);
   }
 
