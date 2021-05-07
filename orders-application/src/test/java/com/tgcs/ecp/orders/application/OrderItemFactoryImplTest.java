@@ -40,13 +40,12 @@ public class OrderItemFactoryImplTest
     String catalogId = "1";
     String itemId = "1";
 
-    CatalogItem catalogItem = new CatalogItem();
-    catalogItem.setCatalogId(catalogId);
-    catalogItem.setItemId(itemId);
+    CatalogItem catalogItem = CatalogItem.newBuilder()
+            .catalogId(catalogId)
+            .itemId(itemId)
+            .build();
 
-    CurrencyAmount amount = new CurrencyAmount();
-    amount.setCurrency(Currency.getInstance("EUR"));
-    amount.setAmount(new BigDecimal(1));
+    CurrencyAmount amount = CurrencyAmount.newBuilder().currency(Currency.getInstance("EUR")).amount(BigDecimal.ONE).build();
 
     when(itemService.getItem(anyString(), anyString())).thenReturn(catalogItem);
     when(priceService.getUnitPrice(anyString(), anyString())).thenReturn(amount);

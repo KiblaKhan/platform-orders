@@ -13,9 +13,7 @@ public class DummyPriceServiceImpl implements PriceService
   {
     Currency eur = Currency.getInstance("EUR");
 
-    CurrencyAmount amount = new CurrencyAmount();
-    amount.setAmount(new BigDecimal(1));
-    amount.setCurrency(eur);
+    CurrencyAmount amount = CurrencyAmount.newBuilder().amount(BigDecimal.ONE).currency(eur).build();
 
     return amount;
   }

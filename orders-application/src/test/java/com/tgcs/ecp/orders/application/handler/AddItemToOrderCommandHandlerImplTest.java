@@ -63,8 +63,8 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerQueryTest
     String orderId = "123";
     String itemId = "1";
 
-    CatalogItem catalogItem = new CatalogItem();
-    catalogItem.setItemId(itemId);
+    CatalogItem catalogItem = CatalogItem.newBuilder()
+            .itemId(itemId).build();
 
     OrderItem orderItem = new OrderItem(new OrderItemId("1"));
     orderItem.setItem(catalogItem);

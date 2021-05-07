@@ -27,15 +27,13 @@ public class CurrencyAmountTest
     Currency eurCurrency = Currency.getInstance("EUR");
     BigDecimal valueSixtySix = BigDecimal.valueOf(66);
 
-    var currencyAmount = new CurrencyAmount();
+    var currencyAmount = CurrencyAmount.newBuilder().build();
 
     assertNotNull(currencyAmount);
     assertEquals(eurCurrency, currencyAmount.getCurrency());
     assertEquals(BigDecimal.ZERO, currencyAmount.getAmount());
 
-    currencyAmount
-            .setCurrency(usdCurrency)
-            .setAmount(valueSixtySix);
+    currencyAmount = CurrencyAmount.newBuilder().amount(valueSixtySix).currency(usdCurrency).build();
 
     assertEquals(usdCurrency, currencyAmount.getCurrency());
     assertEquals(valueSixtySix, currencyAmount.getAmount());
@@ -44,13 +42,13 @@ public class CurrencyAmountTest
   @Test
   public void currencyEqualsTest()
   {
-    var currency1 = new CurrencyAmount();
-    var currency2 = new CurrencyAmount();
+    var currency1 = CurrencyAmount.newBuilder().build();
+    var currency2 = CurrencyAmount.newBuilder().build();
 
     assertTrue(currency1.equals(currency2));
     assertEquals(currency1.hashCode(), currency2.hashCode());
 
-    currency2.setAmount(BigDecimal.TEN);
+    currency2 = CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build();
 
     assertFalse(currency1.equals(currency2));
     assertFalse(currency1.equals(null));
@@ -60,9 +58,9 @@ public class CurrencyAmountTest
   @Test
   public void currencyExceptionTest()
   {
-    var currency = new CurrencyAmount();
+    var currency = CurrencyAmount.newBuilder().build();
 
-    assertThrows(IllegalArgumentException.class, () -> currency.setAmount(null));
-    assertThrows(IllegalArgumentException.class, () -> currency.setCurrency(null));
+    assertThrows(IllegalArgumentException.class, () -> CurrencyAmount.newBuilder().amount(null).build());
+    assertThrows(IllegalArgumentException.class, () -> CurrencyAmount.newBuilder().currency(null).build());
   }
 }

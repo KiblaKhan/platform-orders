@@ -1,22 +1,21 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
-import java.util.Locale;
 import java.util.Objects;
 
 public final class TranslatedText
 {
-  private String languageCode;
-  private String text;
+  private final String languageCode;
+  private final String text;
 
-  public TranslatedText(String languageCode, String text)
+  private TranslatedText(Builder builder)
   {
-    this.languageCode = languageCode;
-    this.text = text;
+    languageCode = builder.languageCode;
+    text = builder.text;
   }
 
-  public TranslatedText()
+  public static Builder newBuilder()
   {
-    this("", "");
+    return new Builder();
   }
 
   public String getLanguageCode()
@@ -24,34 +23,52 @@ public final class TranslatedText
     return languageCode;
   }
 
-  public TranslatedText setLanguageCode(String languageCode)
-  {
-    if (Objects.isNull(languageCode))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.languageCode = languageCode.toLowerCase(Locale.ROOT);
-      return this;
-    }
-  }
-
   public String getText()
   {
     return text;
   }
 
-  public TranslatedText setText(String text)
+
+  public static final class Builder
   {
-    if (Objects.isNull(text))
+    private String languageCode;
+    private String text;
+
+    private Builder()
     {
-      throw new IllegalArgumentException();
+      this.languageCode = "";
+      this.text = "";
     }
-    else
+
+    public Builder languageCode(String languageCode)
     {
-      this.text = text;
-      return this;
+      if (Objects.isNull(languageCode))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.languageCode = languageCode;
+        return this;
+      }
+    }
+
+    public Builder text(String text)
+    {
+      if (Objects.isNull(text))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.text = text;
+        return this;
+      }
+    }
+
+    public TranslatedText build()
+    {
+      return new TranslatedText(this);
     }
   }
 
@@ -77,5 +94,6 @@ public final class TranslatedText
   {
     return Objects.hash(languageCode, text);
   }
+
 
 }

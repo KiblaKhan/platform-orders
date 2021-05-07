@@ -4,32 +4,23 @@ import java.util.Objects;
 
 public final class UnitOfMeasure
 {
-  private String uom;
-  private NLSText description;
+  private final String uom;
+  private final NLSText description;
 
-  public UnitOfMeasure()
+  private UnitOfMeasure(Builder builder)
   {
-    uom = "";
-    description = new NLSText();
+    uom = builder.uom;
+    description = builder.description;
   }
 
+  public static Builder newBuilder()
+  {
+    return new Builder();
+  }
 
   public String getUom()
   {
     return uom;
-  }
-
-  public UnitOfMeasure setUom(String uom)
-  {
-    if (Objects.isNull(uom))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.uom = uom;
-      return this;
-    }
   }
 
   public NLSText getDescription()
@@ -37,18 +28,49 @@ public final class UnitOfMeasure
     return description;
   }
 
-  public UnitOfMeasure setDescription(NLSText description)
+  public static final class Builder
   {
-    if (Objects.isNull(description))
+    private String uom;
+    private NLSText description;
+
+    private Builder()
     {
-      throw new IllegalArgumentException();
+      this.uom = "";
+      this.description = NLSText.newBuilder().build();
     }
-    else
+
+    public Builder uom(String uom)
     {
-      this.description = description;
-      return this;
+      if (Objects.isNull(uom))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.uom = uom;
+        return this;
+      }
+    }
+
+    public Builder description(NLSText description)
+    {
+      if (Objects.isNull(description))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.description = description;
+        return this;
+      }
+    }
+
+    public UnitOfMeasure build()
+    {
+      return new UnitOfMeasure(this);
     }
   }
+
 
   @Override
   public boolean equals(Object o)
@@ -72,5 +94,6 @@ public final class UnitOfMeasure
   {
     return Objects.hash(uom, description);
   }
+
 
 }

@@ -19,7 +19,6 @@ import com.tgcs.ecp.orders.model.OrderPaymentDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.NullValueMappingStrategy;
-import org.mapstruct.NullValuePropertyMappingStrategy;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -99,9 +98,8 @@ public interface OrderMapperMapstruct extends OrderMapper
 
   default CurrencyAmount map(CurrencyAmountDto amount)
   {
-    return (amount == null) ? new CurrencyAmount() : new CurrencyAmount()
-            .setCurrency(Currency.getInstance(amount.getCurrencyCode()))
-            .setAmount(amount.getAmount());
+    return (amount == null) ? CurrencyAmount.newBuilder().build() :
+            CurrencyAmount.newBuilder().currency(Currency.getInstance(amount.getCurrencyCode())).amount(amount.getAmount()).build();
   }
 
   @Mapping(target = "scale", ignore = true)
@@ -133,7 +131,7 @@ public interface OrderMapperMapstruct extends OrderMapper
 
   default NLSText mapNlsDtoToNls(List<NLSTextDto> value)
   {
-    var response = new NLSText();
+    var response = NLSText.newBuilder().build();
 
     value.forEach(x -> response.addTranslation(x.getLanguageCode(), x.getText()));
 

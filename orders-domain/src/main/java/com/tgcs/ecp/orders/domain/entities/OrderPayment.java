@@ -18,7 +18,7 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
   public OrderPayment(OrderPaymentId id)
   {
     super(id);
-    this.authorizedAmount = new CurrencyAmount();
+    this.authorizedAmount = CurrencyAmount.newBuilder().build();
     this.tender = null;
     this.voided = false;
     this.attributes = new HashMap<>();

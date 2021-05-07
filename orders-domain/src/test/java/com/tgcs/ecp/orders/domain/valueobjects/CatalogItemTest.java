@@ -37,24 +37,16 @@ public class CatalogItemTest
     String linkedItem1 = "0988433123";
 
 
-    NLSText itemDescription = new NLSText()
-            .setTranslations(Arrays.asList(
-                    new TranslatedText()
-                            .setLanguageCode(languageCode)
-                            .setText(itemUnitDescription)
-            ));
-    NLSText uomDescription = new NLSText()
-            .setTranslations(Arrays.asList(
-                    new TranslatedText()
-                            .setLanguageCode(languageCode)
-                            .setText(uomUnitDescription)
-            ));
+    NLSText itemDescription = NLSText.newBuilder().translations(Arrays.asList(
+            TranslatedText.newBuilder().languageCode(languageCode).text(itemUnitDescription).build())).build();
+    NLSText uomDescription = NLSText.newBuilder().translations(Arrays.asList(
+            TranslatedText.newBuilder().languageCode(languageCode).text(uomUnitDescription).build())).build();
     List<String> aliases = List.of("ciao", "pizza", "test");
-    CurrencyAmount priceChangeMaxAmount = new CurrencyAmount().setAmount(BigDecimal.TEN).setCurrency(Currency.getInstance("EUR"));
-    CurrencyAmount priceChangeMinAmount = new CurrencyAmount().setAmount(BigDecimal.ZERO).setCurrency(Currency.getInstance("USD"));
-    UnitOfMeasure unitOfMeasure = new UnitOfMeasure().setUom("PIECE").setDescription(uomDescription);
+    var priceChangeMaxAmount = CurrencyAmount.newBuilder().amount(BigDecimal.TEN).currency(Currency.getInstance("EUR")).build();
+    var priceChangeMinAmount = CurrencyAmount.newBuilder().amount(BigDecimal.ZERO).currency(Currency.getInstance("USD")).build();
+    UnitOfMeasure unitOfMeasure = UnitOfMeasure.newBuilder().uom("PIECE").description(uomDescription).build();
 
-    var catalogItem = new CatalogItem();
+    var catalogItem = CatalogItem.newBuilder().build();
     assertNotNull(catalogItem);
 
     assertEquals("", catalogItem.getCatalogId());
@@ -83,27 +75,28 @@ public class CatalogItemTest
     assertFalse(catalogItem.isDepositItem());
     assertEquals(HashMap.class, catalogItem.getAttributes().getClass());
 
-
-    catalogItem.setItemId(catalogItemId)
-            .setCatalogId(catalogId)
-            .setDescription(itemDescription)
-            .setBlockedForSale(true)
-            .setCustomerMinimumAge(21)
-            .setOperatorMinimumAge(10)
-            .setDepositItem(false)
-            .setMaximumQuantity(BigDecimal.valueOf(100))
-            .setMinimumQuantity(BigDecimal.valueOf(5))
-            .setAliases(aliases)
-            .setPriceChangeAllowed(false)
-            .setPriceChangeMaximumAmount(priceChangeMaxAmount)
-            .setPriceChangeMinimumAmount(priceChangeMinAmount)
-            .setSalesUnitOfMeasure(unitOfMeasure)
-            .setPriceEntryRequired(false)
-            .setQuantityAllowed(false)
-            .setQuantityChangeAllowed(false)
-            .setQuantityRequired(false)
-            .setLinkedItems(Arrays.asList(linkedItem1))
-            .setAttributes(attributes);
+    catalogItem = CatalogItem.newBuilder()
+            .itemId(catalogItemId)
+            .catalogId(catalogId)
+            .description(itemDescription)
+            .blockedForSale(true)
+            .customerMinimumAge(21)
+            .operatorMinimumAge(10)
+            .depositItem(false)
+            .maximumQuantity(BigDecimal.valueOf(100))
+            .minimumQuantity(BigDecimal.valueOf(5))
+            .aliases(aliases)
+            .priceChangeAllowed(false)
+            .priceChangeMaximumAmount(priceChangeMaxAmount)
+            .priceChangeMinimumAmount(priceChangeMinAmount)
+            .salesUnitOfMeasure(unitOfMeasure)
+            .priceEntryRequired(false)
+            .quantityAllowed(false)
+            .quantityChangeAllowed(false)
+            .quantityRequired(false)
+            .linkedItems(Arrays.asList(linkedItem1))
+            .attributes(attributes)
+            .build();
 
     assertNotNull(catalogItem);
     assertEquals(catalogItemId, catalogItem.getItemId());
@@ -133,13 +126,13 @@ public class CatalogItemTest
   @Test
   public void catalogItemEqualsTest()
   {
-    var item1 = new CatalogItem();
-    var item2 = new CatalogItem();
+    var item1 = CatalogItem.newBuilder().build();
+    var item2 = CatalogItem.newBuilder().build();
 
     assertTrue(item1.equals(item2));
     assertEquals(item1.hashCode(), item2.hashCode());
 
-    item2.setItemId("123");
+    item2 = CatalogItem.newBuilder().itemId("123").build();
 
     assertFalse(item1.equals(item2));
     assertFalse(item1.equals(null));
@@ -149,19 +142,17 @@ public class CatalogItemTest
   @Test
   public void catalogItemExceptionTest()
   {
-    var catalogItem = new CatalogItem();
-
-    assertThrows(IllegalArgumentException.class, () -> catalogItem.setCatalogId(null));
-    assertThrows(IllegalArgumentException.class, () -> catalogItem.setItemId(null));
-    assertThrows(IllegalArgumentException.class, () -> catalogItem.setDescription(null));
-    assertThrows(IllegalArgumentException.class, () -> catalogItem.setAliases(null));
-    assertThrows(IllegalArgumentException.class, () -> catalogItem.setMinimumQuantity(null));
-    assertThrows(IllegalArgumentException.class, () -> catalogItem.setMaximumQuantity(null));
-    assertThrows(IllegalArgumentException.class, () -> catalogItem.setSalesUnitOfMeasure(null));
-    assertThrows(IllegalArgumentException.class, () -> catalogItem.setPriceChangeMinimumAmount(null));
-    assertThrows(IllegalArgumentException.class, () -> catalogItem.setPriceChangeMaximumAmount(null));
-    assertThrows(IllegalArgumentException.class, () -> catalogItem.setLinkedItems(null));
-    assertThrows(IllegalArgumentException.class, () -> catalogItem.setAttributes(null));
+    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().catalogId(null).build());
+    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().itemId(null).build());
+    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().description(null).build());
+    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().aliases(null).build());
+    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().minimumQuantity(null).build());
+    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().maximumQuantity(null).build());
+    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().salesUnitOfMeasure(null).build());
+    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().priceChangeMinimumAmount(null).build());
+    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().priceChangeMaximumAmount(null).build());
+    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().linkedItems(null).build());
+    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().attributes(null).build());
   }
 
 }

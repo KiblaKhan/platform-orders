@@ -25,14 +25,14 @@ public class TaxTest
   public void taxTest()
   {
     Currency eurCurrency = Currency.getInstance("EUR");
-    CurrencyAmount amount = new CurrencyAmount().setAmount(BigDecimal.TEN).setCurrency(eurCurrency);
+    CurrencyAmount amount = CurrencyAmount.newBuilder().amount(BigDecimal.TEN).currency(eurCurrency).build();
     String taxGroup = "123";
     String taxRateType = "456";
     String taxIndicator = "66";
     HashMap<String, Object> attributes = new HashMap<>();
     attributes.put("ciao", "test");
 
-    var tax = new Tax();
+    var tax = Tax.newBuilder().build();
 
     assertNotNull(tax);
     assertEquals(BigDecimal.ZERO, tax.getTaxRate());
@@ -41,12 +41,14 @@ public class TaxTest
     assertEquals("", tax.getIndicator());
     assertEquals(HashMap.class, tax.getAttributes().getClass());
 
-    tax.setTaxRate(BigDecimal.TEN)
-            .setRateType(taxRateType)
-            .setTaxGroup(taxGroup)
-            .setIndicator(taxIndicator)
-            .setTaxAmount(amount)
-            .setAttributes(attributes);
+    tax = Tax.newBuilder()
+            .taxRate(BigDecimal.TEN)
+            .rateType(taxRateType)
+            .taxGroup(taxGroup)
+            .indicator(taxIndicator)
+            .taxAmount(amount)
+            .attributes(attributes)
+            .build();
 
     assertNotNull(tax);
     assertEquals(BigDecimal.TEN, tax.getTaxRate());
@@ -61,29 +63,26 @@ public class TaxTest
   @Test
   public void taxEqualsTest()
   {
-    var tax1 = new Tax();
-    var tax2 = new Tax();
+    var tax1 = Tax.newBuilder().build();
+    var tax2 = Tax.newBuilder().build();
 
     assertTrue(tax1.equals(tax2));
 
-    tax2.setTaxGroup("123");
+    tax2 = Tax.newBuilder().taxGroup("123").build();
 
     assertFalse(tax1.equals(tax2));
     assertFalse(tax1.equals(null));
     assertNotEquals(tax1.hashCode(), tax2.hashCode());
-
   }
 
   @Test
   public void taxExceptionTest()
   {
-    var tax = new Tax();
-
-    assertThrows(IllegalArgumentException.class, () -> tax.setTaxAmount(null));
-    assertThrows(IllegalArgumentException.class, () -> tax.setTaxRate(null));
-    assertThrows(IllegalArgumentException.class, () -> tax.setRateType(null));
-    assertThrows(IllegalArgumentException.class, () -> tax.setTaxGroup(null));
-    assertThrows(IllegalArgumentException.class, () -> tax.setIndicator(null));
-    assertThrows(IllegalArgumentException.class, () -> tax.setAttributes(null));
+    assertThrows(IllegalArgumentException.class, () -> Tax.newBuilder().taxAmount(null).build());
+    assertThrows(IllegalArgumentException.class, () -> Tax.newBuilder().taxRate(null).build());
+    assertThrows(IllegalArgumentException.class, () -> Tax.newBuilder().rateType(null).build());
+    assertThrows(IllegalArgumentException.class, () -> Tax.newBuilder().taxGroup(null).build());
+    assertThrows(IllegalArgumentException.class, () -> Tax.newBuilder().indicator(null).build());
+    assertThrows(IllegalArgumentException.class, () -> Tax.newBuilder().attributes(null).build());
   }
 }

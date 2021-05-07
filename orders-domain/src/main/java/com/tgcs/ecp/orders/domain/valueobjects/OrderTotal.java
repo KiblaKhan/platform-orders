@@ -6,19 +6,24 @@ import java.util.Objects;
 
 public final class OrderTotal
 {
-  private CurrencyAmount discountAmount;
-  private CurrencyAmount grossAmount;
-  private CurrencyAmount netAmount;
-  private int itemCount;
-  private List<Tax> taxes;
+  private final CurrencyAmount discountAmount;
+  private final CurrencyAmount grossAmount;
+  private final CurrencyAmount netAmount;
+  private final int itemCount;
+  private final List<Tax> taxes;
 
-  public OrderTotal()
+  private OrderTotal(Builder builder)
   {
-    this.discountAmount = new CurrencyAmount();
-    this.grossAmount = new CurrencyAmount();
-    this.netAmount = new CurrencyAmount();
-    this.itemCount = 0;
-    this.taxes = new ArrayList<>();
+    discountAmount = builder.discountAmount;
+    grossAmount = builder.grossAmount;
+    netAmount = builder.netAmount;
+    itemCount = builder.itemCount;
+    taxes = builder.taxes;
+  }
+
+  public static Builder newBuilder()
+  {
+    return new Builder();
   }
 
   public CurrencyAmount getDiscountAmount()
@@ -26,35 +31,9 @@ public final class OrderTotal
     return discountAmount;
   }
 
-  public OrderTotal setDiscountAmount(CurrencyAmount discountAmount)
-  {
-    if (Objects.isNull(discountAmount))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.discountAmount = discountAmount;
-      return this;
-    }
-  }
-
   public CurrencyAmount getGrossAmount()
   {
     return grossAmount;
-  }
-
-  public OrderTotal setGrossAmount(CurrencyAmount grossAmount)
-  {
-    if (Objects.isNull(grossAmount))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.grossAmount = grossAmount;
-      return this;
-    }
   }
 
   public CurrencyAmount getNetAmount()
@@ -62,28 +41,9 @@ public final class OrderTotal
     return netAmount;
   }
 
-  public OrderTotal setNetAmount(CurrencyAmount netAmount)
-  {
-    if (Objects.isNull(netAmount))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.netAmount = netAmount;
-      return this;
-    }
-  }
-
   public int getItemCount()
   {
     return itemCount;
-  }
-
-  public OrderTotal setItemCount(int itemCount)
-  {
-    this.itemCount = itemCount;
-    return this;
   }
 
   public List<Tax> getTaxes()
@@ -91,16 +51,84 @@ public final class OrderTotal
     return taxes;
   }
 
-  public OrderTotal setTaxes(List<Tax> taxes)
+  public static final class Builder
   {
-    if (Objects.isNull(taxes))
+    private CurrencyAmount discountAmount;
+    private CurrencyAmount grossAmount;
+    private CurrencyAmount netAmount;
+    private int itemCount;
+    private List<Tax> taxes;
+
+    private Builder()
     {
-      throw new IllegalArgumentException();
+      this.discountAmount = CurrencyAmount.newBuilder().build();
+      this.grossAmount = CurrencyAmount.newBuilder().build();
+      this.netAmount = CurrencyAmount.newBuilder().build();
+      this.itemCount = 0;
+      this.taxes = new ArrayList<>();
     }
-    else
+
+    public Builder discountAmount(CurrencyAmount discountAmount)
     {
-      this.taxes = taxes;
+      if (Objects.isNull(discountAmount))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.discountAmount = discountAmount;
+        return this;
+      }
+    }
+
+    public Builder grossAmount(CurrencyAmount grossAmount)
+    {
+      if (Objects.isNull(grossAmount))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.grossAmount = grossAmount;
+        return this;
+      }
+    }
+
+    public Builder netAmount(CurrencyAmount netAmount)
+    {
+      if (Objects.isNull(netAmount))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.netAmount = netAmount;
+        return this;
+      }
+    }
+
+    public Builder itemCount(int itemCount)
+    {
+      this.itemCount = itemCount;
       return this;
+    }
+
+    public Builder taxes(List<Tax> taxes)
+    {
+      if (Objects.isNull(taxes))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.taxes = taxes;
+        return this;
+      }
+    }
+
+    public OrderTotal build()
+    {
+      return new OrderTotal(this);
     }
   }
 
@@ -129,5 +157,6 @@ public final class OrderTotal
   {
     return Objects.hash(discountAmount, netAmount, grossAmount, itemCount, taxes);
   }
+
 
 }

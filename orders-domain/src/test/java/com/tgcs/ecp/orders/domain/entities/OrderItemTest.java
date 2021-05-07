@@ -30,10 +30,11 @@ public class OrderItemTest
     String itemId = "66";
     var orderItem = new OrderItem(new OrderItemId(itemId));
 
-    var catalogItem = new CatalogItem();
+    var catalogItem = CatalogItem.newBuilder().build();
     var quantity = BigDecimal.TEN;
-    var currency = new CurrencyAmount().setAmount(BigDecimal.ONE);
-    var tax = new Tax();
+    // var currency = new CurrencyAmount().setAmount(BigDecimal.ONE);
+    var currency = CurrencyAmount.newBuilder().amount(BigDecimal.ONE).build();
+    var tax = Tax.newBuilder().build();
     HashMap<String, Object> attributes = new HashMap<>();
     attributes.put("ciao", "test");
 

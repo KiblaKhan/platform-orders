@@ -5,19 +5,24 @@ import java.util.Objects;
 
 public final class Metadata
 {
-  private String modelVersion;
-  private int entityVersion;
-  private OffsetDateTime creationTimestamp;
-  private OffsetDateTime lastModificationTimestamp;
-  private String lastModificationUser;
+  private final String modelVersion;
+  private final int entityVersion;
+  private final OffsetDateTime creationTimestamp;
+  private final OffsetDateTime lastModificationTimestamp;
+  private final String lastModificationUser;
 
-  public Metadata()
+  private Metadata(Builder builder)
   {
-    this.modelVersion = "";
-    this.entityVersion = 1;
-    this.creationTimestamp = OffsetDateTime.now();
-    this.lastModificationTimestamp = OffsetDateTime.now();
-    this.lastModificationUser = "";
+    modelVersion = builder.modelVersion;
+    entityVersion = builder.entityVersion;
+    creationTimestamp = builder.creationTimestamp;
+    lastModificationTimestamp = builder.lastModificationTimestamp;
+    lastModificationUser = builder.lastModificationUser;
+  }
+
+  public static Builder newBuilder()
+  {
+    return new Builder();
   }
 
   public String getModelVersion()
@@ -25,28 +30,9 @@ public final class Metadata
     return modelVersion;
   }
 
-  public Metadata setModelVersion(String modelVersion)
-  {
-    if (Objects.isNull(modelVersion))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.modelVersion = modelVersion;
-      return this;
-    }
-  }
-
   public int getEntityVersion()
   {
     return entityVersion;
-  }
-
-  public Metadata setEntityVersion(int entityVersion)
-  {
-    this.entityVersion = entityVersion;
-    return this;
   }
 
   public OffsetDateTime getCreationTimestamp()
@@ -54,35 +40,9 @@ public final class Metadata
     return creationTimestamp;
   }
 
-  public Metadata setCreationTimestamp(OffsetDateTime creationTimestamp)
-  {
-    if (Objects.isNull(creationTimestamp))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.creationTimestamp = creationTimestamp;
-      return this;
-    }
-  }
-
   public OffsetDateTime getLastModificationTimestamp()
   {
     return lastModificationTimestamp;
-  }
-
-  public Metadata setLastModificationTimestamp(OffsetDateTime lastModificationTimestamp)
-  {
-    if (Objects.isNull(lastModificationTimestamp))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.lastModificationTimestamp = lastModificationTimestamp;
-      return this;
-    }
   }
 
   public String getLastModificationUser()
@@ -90,16 +50,94 @@ public final class Metadata
     return lastModificationUser;
   }
 
-  public Metadata setLastModificationUser(String lastModificationUser)
+  public static Metadata incrementVersion(Metadata metadata)
   {
-    if (Objects.isNull(lastModificationUser))
+    return Metadata.newBuilder()
+            .modelVersion(metadata.modelVersion)
+            .creationTimestamp(metadata.creationTimestamp)
+            .lastModificationTimestamp(metadata.lastModificationTimestamp)
+            .entityVersion(metadata.getEntityVersion() + 1)
+            .build();
+  }
+
+  public static final class Builder
+  {
+    private String modelVersion;
+    private int entityVersion;
+    private OffsetDateTime creationTimestamp;
+    private OffsetDateTime lastModificationTimestamp;
+    private String lastModificationUser;
+
+    private Builder()
     {
-      throw new IllegalArgumentException();
+      this.modelVersion = "";
+      this.entityVersion = 1;
+      this.creationTimestamp = OffsetDateTime.now();
+      this.lastModificationTimestamp = OffsetDateTime.now();
+      this.lastModificationUser = "";
     }
-    else
+
+    public Builder modelVersion(String modelVersion)
     {
-      this.lastModificationUser = lastModificationUser;
+      if (Objects.isNull(modelVersion))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.modelVersion = modelVersion;
+        return this;
+      }
+    }
+
+    public Builder entityVersion(int entityVersion)
+    {
+      this.entityVersion = entityVersion;
       return this;
+    }
+
+    public Builder creationTimestamp(OffsetDateTime creationTimestamp)
+    {
+      if (Objects.isNull(creationTimestamp))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.creationTimestamp = creationTimestamp;
+        return this;
+      }
+    }
+
+    public Builder lastModificationTimestamp(OffsetDateTime lastModificationTimestamp)
+    {
+      if (Objects.isNull(lastModificationTimestamp))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.lastModificationTimestamp = lastModificationTimestamp;
+        return this;
+      }
+    }
+
+    public Builder lastModificationUser(String lastModificationUser)
+    {
+      if (Objects.isNull(lastModificationUser))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.lastModificationUser = lastModificationUser;
+        return this;
+      }
+    }
+
+    public Metadata build()
+    {
+      return new Metadata(this);
     }
   }
 

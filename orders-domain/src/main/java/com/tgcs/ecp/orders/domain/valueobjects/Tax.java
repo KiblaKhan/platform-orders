@@ -6,21 +6,26 @@ import java.util.Objects;
 
 public final class Tax
 {
-  private CurrencyAmount taxAmount;
-  private BigDecimal taxRate;
-  private String rateType;
-  private String taxGroup;
-  private String indicator;
-  private HashMap<String, Object> attributes;
+  private final CurrencyAmount taxAmount;
+  private final BigDecimal taxRate;
+  private final String rateType;
+  private final String taxGroup;
+  private final String indicator;
+  private final HashMap<String, Object> attributes;
 
-  public Tax()
+  private Tax(Builder builder)
   {
-    this.taxAmount = new CurrencyAmount();
-    this.taxRate = BigDecimal.ZERO;
-    this.rateType = "";
-    this.taxGroup = "";
-    this.indicator = "";
-    this.attributes = new HashMap<>();
+    taxAmount = builder.taxAmount;
+    taxRate = builder.taxRate;
+    rateType = builder.rateType;
+    taxGroup = builder.taxGroup;
+    indicator = builder.indicator;
+    attributes = builder.attributes;
+  }
+
+  public static Builder newBuilder()
+  {
+    return new Builder();
   }
 
   public CurrencyAmount getTaxAmount()
@@ -28,35 +33,9 @@ public final class Tax
     return taxAmount;
   }
 
-  public Tax setTaxAmount(CurrencyAmount taxAmount)
-  {
-    if (Objects.isNull(taxAmount))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.taxAmount = taxAmount;
-      return this;
-    }
-  }
-
   public BigDecimal getTaxRate()
   {
     return taxRate;
-  }
-
-  public Tax setTaxRate(BigDecimal taxRate)
-  {
-    if (Objects.isNull(taxRate))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.taxRate = taxRate;
-      return this;
-    }
   }
 
   public String getRateType()
@@ -64,35 +43,9 @@ public final class Tax
     return rateType;
   }
 
-  public Tax setRateType(String rateType)
-  {
-    if (Objects.isNull(rateType))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.rateType = rateType;
-      return this;
-    }
-  }
-
   public String getTaxGroup()
   {
     return taxGroup;
-  }
-
-  public Tax setTaxGroup(String taxGroup)
-  {
-    if (Objects.isNull(taxGroup))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.taxGroup = taxGroup;
-      return this;
-    }
   }
 
   public String getIndicator()
@@ -100,34 +53,111 @@ public final class Tax
     return indicator;
   }
 
-  public Tax setIndicator(String indicator)
-  {
-    if (Objects.isNull(indicator))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.indicator = indicator;
-      return this;
-    }
-  }
-
   public HashMap<String, Object> getAttributes()
   {
     return attributes;
   }
 
-  public Tax setAttributes(HashMap<String, Object> attributes)
+  public static final class Builder
   {
-    if (Objects.isNull(attributes))
+    private CurrencyAmount taxAmount;
+    private BigDecimal taxRate;
+    private String rateType;
+    private String taxGroup;
+    private String indicator;
+    private HashMap<String, Object> attributes;
+
+    private Builder()
     {
-      throw new IllegalArgumentException();
+      this.taxAmount = CurrencyAmount.newBuilder().build();
+      this.taxRate = BigDecimal.ZERO;
+      this.rateType = "";
+      this.taxGroup = "";
+      this.indicator = "";
+      this.attributes = new HashMap<>();
     }
-    else
+
+    public Builder taxAmount(CurrencyAmount taxAmount)
     {
-      this.attributes = attributes;
-      return this;
+      if (Objects.isNull(taxAmount))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.taxAmount = taxAmount;
+        return this;
+      }
+    }
+
+    public Builder taxRate(BigDecimal taxRate)
+    {
+      if (Objects.isNull(taxRate))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.taxRate = taxRate;
+        return this;
+      }
+    }
+
+    public Builder rateType(String rateType)
+    {
+      if (Objects.isNull(rateType))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.rateType = rateType;
+        return this;
+      }
+    }
+
+    public Builder taxGroup(String taxGroup)
+    {
+      if (Objects.isNull(taxGroup))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.taxGroup = taxGroup;
+        return this;
+      }
+    }
+
+    public Builder indicator(String indicator)
+    {
+      if (Objects.isNull(indicator))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.indicator = indicator;
+        return this;
+      }
+    }
+
+    public Builder attributes(HashMap<String, Object> attributes)
+    {
+      if (Objects.isNull(attributes))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.attributes = attributes;
+        return this;
+      }
+    }
+
+    public Tax build()
+    {
+      return new Tax(this);
     }
   }
 
@@ -157,5 +187,4 @@ public final class Tax
   {
     return Objects.hash(indicator, taxAmount, taxGroup, rateType, taxRate, attributes);
   }
-
 }

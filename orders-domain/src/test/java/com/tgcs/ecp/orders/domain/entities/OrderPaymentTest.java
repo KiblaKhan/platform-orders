@@ -26,8 +26,8 @@ public class OrderPaymentTest
   {
     String paymentId = "123";
     String tenderId = "66";
-    var tender = new Tender().setTenderId(tenderId);
-    var authorizedAmount = new CurrencyAmount().setAmount(BigDecimal.TEN);
+    var tender = Tender.newBuilder().tenderId(tenderId).build();
+    var authorizedAmount = CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build();
     HashMap<String, Object> attributes = new HashMap<>();
     attributes.put("ciao", "test");
 

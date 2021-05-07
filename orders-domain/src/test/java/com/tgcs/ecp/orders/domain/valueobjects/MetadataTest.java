@@ -30,17 +30,19 @@ public class MetadataTest
             .atZone(ZoneId.of("Europe/Rome")).toOffsetDateTime();
     String user = "BillGates";
 
-    var metadata = new Metadata();
+    var metadata = Metadata.newBuilder().build();
 
     assertNotNull(metadata);
     assertEquals("", metadata.getModelVersion());
     assertEquals(1, metadata.getEntityVersion());
     assertEquals("", metadata.getLastModificationUser());
 
-    metadata.setModelVersion(modelVersion)
-            .setLastModificationTimestamp(dateTime)
-            .setCreationTimestamp(dateTime)
-            .setLastModificationUser(user);
+    metadata = Metadata.newBuilder()
+            .modelVersion(modelVersion)
+            .creationTimestamp(dateTime)
+            .lastModificationTimestamp(dateTime)
+            .lastModificationUser(user)
+            .build();
 
     assertNotNull(metadata);
     assertEquals(modelVersion, metadata.getModelVersion());
@@ -52,27 +54,36 @@ public class MetadataTest
   @Test
   public void metadataEqualsTest()
   {
-    var metadata1 = new Metadata();
-    var metadata2 = new Metadata();
+    var metadata1 = Metadata.newBuilder().build();
+    var metadata2 = Metadata.newBuilder().build();
     OffsetDateTime now = OffsetDateTime.now();
     OffsetDateTime dateTime = LocalDateTime.parse("1981-09-19T20:00:00.000", DateTimeFormatter.ISO_LOCAL_DATE_TIME)
             .atZone(ZoneId.of("Europe/Rome")).toOffsetDateTime();
 
-    metadata1.setCreationTimestamp(now);
-    metadata1.setLastModificationTimestamp(now);
-    metadata1.setModelVersion("test");
-    metadata1.setEntityVersion(66);
+    metadata1 = Metadata.newBuilder()
+            .creationTimestamp(now)
+            .lastModificationTimestamp(now)
+            .modelVersion("test")
+            .entityVersion(66)
+            .build();
 
-    metadata2.setCreationTimestamp(now);
-    metadata2.setLastModificationTimestamp(now);
-    metadata2.setModelVersion("test");
-    metadata2.setEntityVersion(66);
+    metadata2 = Metadata.newBuilder()
+            .creationTimestamp(now)
+            .lastModificationTimestamp(now)
+            .modelVersion("test")
+            .entityVersion(66)
+            .build();
 
     assertTrue(metadata1.equals(metadata1));
     assertTrue(metadata1.equals(metadata2));
     assertEquals(metadata1.hashCode(), metadata2.hashCode());
 
-    metadata2.setLastModificationTimestamp(dateTime);
+    metadata2 = Metadata.newBuilder()
+            .creationTimestamp(now)
+            .lastModificationTimestamp(dateTime)
+            .modelVersion("test")
+            .entityVersion(66)
+            .build();
 
     assertFalse(metadata1.equals(metadata2));
     assertFalse(metadata1.equals(null));
@@ -82,11 +93,10 @@ public class MetadataTest
   @Test
   public void metadataExceptionTest()
   {
-    var metadata = new Metadata();
 
-    assertThrows(IllegalArgumentException.class, () -> metadata.setModelVersion(null));
-    assertThrows(IllegalArgumentException.class, () -> metadata.setCreationTimestamp(null));
-    assertThrows(IllegalArgumentException.class, () -> metadata.setLastModificationTimestamp(null));
-    assertThrows(IllegalArgumentException.class, () -> metadata.setLastModificationUser(null));
+    assertThrows(IllegalArgumentException.class, () -> Metadata.newBuilder().modelVersion(null).build());
+    assertThrows(IllegalArgumentException.class, () -> Metadata.newBuilder().creationTimestamp(null).build());
+    assertThrows(IllegalArgumentException.class, () -> Metadata.newBuilder().lastModificationTimestamp(null).build());
+    assertThrows(IllegalArgumentException.class, () -> Metadata.newBuilder().lastModificationUser(null).build());
   }
 }

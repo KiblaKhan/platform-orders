@@ -78,59 +78,64 @@ public class OrderMapperTest
   @Test
   public void convertToDtoTest()
   {
-    CatalogItem catalogItem = new CatalogItem();
-    catalogItem.setCatalogId(catalogId);
-    catalogItem.setItemId(itemId);
-    catalogItem.setDescription((new NLSText().addTranslation(languageCode, itemDescription)));
-    catalogItem.setDepositItem(false);
-    catalogItem.setBlockedForSale(false);
-    catalogItem.setQuantityAllowed(true);
-    catalogItem.setMinimumQuantity(BigDecimal.ONE);
-    catalogItem.setMaximumQuantity(BigDecimal.TEN);
-    catalogItem.setCustomerMinimumAge(18);
-    catalogItem.setOperatorMinimumAge(1);
-    catalogItem.setAliases(alias);
-    catalogItem.setAttributes(additional);
+    CatalogItem catalogItem = CatalogItem.newBuilder()
+            .catalogId(catalogId)
+            .itemId(itemId)
+            .description((NLSText.newBuilder().build().addTranslation(languageCode, itemDescription)))
+            .depositItem(false)
+            .blockedForSale(false)
+            .quantityAllowed(true)
+            .minimumQuantity(BigDecimal.ONE)
+            .maximumQuantity(BigDecimal.TEN)
+            .customerMinimumAge(18)
+            .operatorMinimumAge(1)
+            .aliases(alias)
+            .attributes(additional)
+            .build();
 
-    Tax tax = new Tax();
-    tax.setIndicator(taxIndicator);
-    tax.setTaxAmount(new CurrencyAmount().setAmount(BigDecimal.valueOf(0.2)));
-    tax.setTaxGroup(taxGroup);
-    tax.setRateType(taxRateType);
-    tax.setAttributes(additional);
+    Tax tax = Tax.newBuilder()
+            .indicator(taxIndicator)
+            .taxAmount(CurrencyAmount.newBuilder().amount(BigDecimal.valueOf(0.2)).build())
+            .taxGroup(taxGroup)
+            .rateType(taxRateType)
+            .attributes(additional)
+            .build();
 
     OrderItem orderItem = new OrderItem(new OrderItemId(orderItemId));
     orderItem.setItem(catalogItem);
     orderItem.setTaxes(List.of(tax));
-    orderItem.setNetAmount(new CurrencyAmount().setAmount(BigDecimal.TEN));
-    orderItem.setGrossAmount(new CurrencyAmount().setAmount(BigDecimal.TEN));
+    orderItem.setNetAmount(CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build());
+    orderItem.setGrossAmount(CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build());
     orderItem.setQuantity(BigDecimal.valueOf(2));
-    orderItem.setUnitPrice(new CurrencyAmount().setAmount(BigDecimal.valueOf(5)));
+    orderItem.setUnitPrice(CurrencyAmount.newBuilder().amount(BigDecimal.valueOf(5)).build());
     orderItem.setAttributes(additional);
 
-    Tender tender = new Tender();
-    tender.setDescription((new NLSText().addTranslation(languageCode, tenderDescription)));
-    tender.setTenderId(tenderId);
-    tender.setCurrencyCode(currencyCode);
-    tender.setAttributes(additional);
+    Tender tender = Tender.newBuilder()
+            .description((NLSText.newBuilder().build().addTranslation(languageCode, tenderDescription)))
+            .tenderId(tenderId)
+            .currencyCode(currencyCode)
+            .attributes(additional)
+            .build();
 
     OrderPayment orderPayment = new OrderPayment(new OrderPaymentId(paymentId));
     orderPayment.setTender(tender);
     orderPayment.setVoided(false);
-    orderPayment.setAuthorizedAmount(new CurrencyAmount().setAmount(BigDecimal.valueOf(6)).setCurrency(Currency.getInstance(currencyCode)));
+    orderPayment.setAuthorizedAmount(CurrencyAmount.newBuilder().amount(BigDecimal.valueOf(6)).currency(Currency.getInstance(currencyCode)).build());
     orderPayment.setAttributes(additional);
 
-    Metadata metadata = new Metadata();
-    metadata.setCreationTimestamp(dateTime);
-    metadata.setLastModificationTimestamp(dateTime);
-    metadata.setLastModificationUser(user);
-    metadata.setModelVersion(modelVersion);
+    Metadata metadata = Metadata.newBuilder()
+            .creationTimestamp(dateTime)
+            .lastModificationTimestamp(dateTime)
+            .lastModificationUser(user)
+            .modelVersion(modelVersion)
+            .build();
 
-    OrderTotal total = new OrderTotal();
-    total.setGrossAmount(new CurrencyAmount().setAmount(BigDecimal.TEN));
-    total.setNetAmount(new CurrencyAmount().setAmount(BigDecimal.TEN));
-    total.setDiscountAmount(new CurrencyAmount().setAmount(BigDecimal.ZERO));
-    total.setItemCount(2);
+    OrderTotal total = OrderTotal.newBuilder()
+            .grossAmount(CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build())
+            .netAmount(CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build())
+            .discountAmount(CurrencyAmount.newBuilder().amount(BigDecimal.ZERO).build())
+            .itemCount(2)
+            .build();
 
     Order order = new Order(new OrderId(orderId));
     order.setOrderState(OrderStateEnum.BASKET);
