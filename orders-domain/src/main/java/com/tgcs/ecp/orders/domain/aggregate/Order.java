@@ -13,8 +13,10 @@ import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 {
@@ -22,7 +24,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   private List<OrderPayment> payments;
   private OrderTotal totals;
   private OrderStateEnum orderState;
-  private HashMap<String, Object> attributes;
+  private Map<String, Object> attributes;
   private Metadata metadata;
 
   public Order(OrderId id)
@@ -98,7 +100,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   public List<OrderItem> getItems()
   {
-    return items;
+    return Collections.unmodifiableList(items);
   }
 
   public Order setItems(List<OrderItem> items)
@@ -113,7 +115,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   public List<OrderPayment> getPayments()
   {
-    return payments;
+    return Collections.unmodifiableList(payments);
   }
 
   public Order setPayments(List<OrderPayment> payments)
@@ -157,9 +159,9 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     return this;
   }
 
-  public HashMap<String, Object> getAttributes()
+  public Map<String, Object> getAttributes()
   {
-    return attributes;
+    return Collections.unmodifiableMap(attributes);
   }
 
   public Order setAttributes(HashMap<String, Object> attributes)
