@@ -27,7 +27,7 @@ public class TenderTest
     String languageCode = "it";
     String singleTenderDescription = "Italian Lira";
     NLSText tenderDescription = NLSText.newBuilder().translations(Arrays.asList(
-            TranslatedText.newBuilder().languageCode(languageCode).text(singleTenderDescription).build())).build();
+        TranslatedText.newBuilder().languageCode(languageCode).text(singleTenderDescription).build())).build();
     String currencyCode = "USD";
     HashMap<String, Object> attributes = new HashMap<>();
     attributes.put("ciao", "test");
@@ -39,14 +39,14 @@ public class TenderTest
     assertEquals("", tender.getTenderId());
     assertEquals(NLSText.class, tender.getDescription().getClass());
     assertEquals("", tender.getCurrencyCode());
-    assertEquals(HashMap.class, tender.getAttributes().getClass());
+    assertNotNull(tender.getAttributes());
 
     tender = Tender.newBuilder()
-            .tenderId(tenderId)
-            .description(tenderDescription)
-            .currencyCode(currencyCode)
-            .attributes(attributes)
-            .build();
+        .tenderId(tenderId)
+        .description(tenderDescription)
+        .currencyCode(currencyCode)
+        .attributes(attributes)
+        .build();
 
     assertNotNull(tender);
     assertEquals(tenderId, tender.getTenderId());
@@ -66,8 +66,8 @@ public class TenderTest
     assertTrue(tender1.equals(tender2));
 
     tender2 = Tender.newBuilder()
-            .tenderId("123")
-            .build();
+        .tenderId("123")
+        .build();
 
     assertFalse(tender1.equals(tender2));
     assertFalse(tender1.equals(null));

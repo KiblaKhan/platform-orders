@@ -42,7 +42,7 @@ public class OrderTotalTest
     assertEquals(currencyDefault, orderTotal.getNetAmount());
     assertEquals(currencyDefault, orderTotal.getGrossAmount());
     assertEquals(0, orderTotal.getItemCount());
-    assertEquals(ArrayList.class, orderTotal.getTaxes().getClass());
+    assertNotNull(orderTotal.getTaxes());
 
     var taxAmount = CurrencyAmount.newBuilder().amount(BigDecimal.valueOf(5)).currency(Currency.getInstance(us)).build();
 

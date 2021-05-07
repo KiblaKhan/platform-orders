@@ -1,7 +1,9 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 public final class Tax
@@ -11,7 +13,7 @@ public final class Tax
   private final String rateType;
   private final String taxGroup;
   private final String indicator;
-  private final HashMap<String, Object> attributes;
+  private final Map<String, Object> attributes;
 
   private Tax(Builder builder)
   {
@@ -53,9 +55,36 @@ public final class Tax
     return indicator;
   }
 
-  public HashMap<String, Object> getAttributes()
+  public Map<String, Object> getAttributes()
   {
-    return attributes;
+    return Collections.unmodifiableMap(attributes);
+  }
+
+  @Override
+  public boolean equals(Object o)
+  {
+    if (this == o)
+    {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass())
+    {
+      return false;
+    }
+    Tax tax = (Tax) o;
+
+    return Objects.equals(this.indicator, tax.indicator) &&
+        Objects.equals(this.taxAmount, tax.taxAmount) &&
+        Objects.equals(this.taxGroup, tax.taxGroup) &&
+        Objects.equals(this.rateType, tax.rateType) &&
+        Objects.equals(this.taxRate, tax.taxRate) &&
+        Objects.equals(this.attributes, tax.attributes);
+  }
+
+  @Override
+  public int hashCode()
+  {
+    return Objects.hash(indicator, taxAmount, taxGroup, rateType, taxRate, attributes);
   }
 
   public static final class Builder
@@ -65,7 +94,7 @@ public final class Tax
     private String rateType;
     private String taxGroup;
     private String indicator;
-    private HashMap<String, Object> attributes;
+    private Map<String, Object> attributes;
 
     private Builder()
     {
@@ -142,7 +171,7 @@ public final class Tax
       }
     }
 
-    public Builder attributes(HashMap<String, Object> attributes)
+    public Builder attributes(Map<String, Object> attributes)
     {
       if (Objects.isNull(attributes))
       {
@@ -159,32 +188,5 @@ public final class Tax
     {
       return new Tax(this);
     }
-  }
-
-  @Override
-  public boolean equals(Object o)
-  {
-    if (this == o)
-    {
-      return true;
-    }
-    if (o == null || getClass() != o.getClass())
-    {
-      return false;
-    }
-    Tax tax = (Tax) o;
-
-    return Objects.equals(this.indicator, tax.indicator) &&
-           Objects.equals(this.taxAmount, tax.taxAmount) &&
-           Objects.equals(this.taxGroup, tax.taxGroup) &&
-           Objects.equals(this.rateType, tax.rateType) &&
-           Objects.equals(this.taxRate, tax.taxRate) &&
-           Objects.equals(this.attributes, tax.attributes);
-  }
-
-  @Override
-  public int hashCode()
-  {
-    return Objects.hash(indicator, taxAmount, taxGroup, rateType, taxRate, attributes);
   }
 }

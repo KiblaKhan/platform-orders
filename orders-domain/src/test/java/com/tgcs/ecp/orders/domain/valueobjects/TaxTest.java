@@ -8,6 +8,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.HashMap;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -39,7 +40,7 @@ public class TaxTest
     assertEquals("", tax.getRateType());
     assertEquals("", tax.getTaxGroup());
     assertEquals("", tax.getIndicator());
-    assertEquals(HashMap.class, tax.getAttributes().getClass());
+    assertNotNull(tax.getAttributes());
 
     tax = Tax.newBuilder()
             .taxRate(BigDecimal.TEN)

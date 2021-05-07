@@ -2,8 +2,10 @@ package com.tgcs.ecp.orders.domain.valueobjects;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 public final class CatalogItem
@@ -27,7 +29,7 @@ public final class CatalogItem
   private final int operatorMinimumAge;
   private final List<String> linkedItems;
   private final boolean depositItem;
-  private final HashMap<String, Object> attributes;
+  private final Map<String, Object> attributes;
 
   private CatalogItem(Builder builder)
   {
@@ -75,7 +77,7 @@ public final class CatalogItem
 
   public List<String> getAliases()
   {
-    return aliases;
+    return Collections.unmodifiableList(aliases);
   }
 
   public boolean isQuantityRequired()
@@ -145,7 +147,7 @@ public final class CatalogItem
 
   public List<String> getLinkedItems()
   {
-    return linkedItems;
+    return Collections.unmodifiableList(linkedItems);
   }
 
   public boolean isDepositItem()
@@ -153,9 +155,53 @@ public final class CatalogItem
     return depositItem;
   }
 
-  public HashMap<String, Object> getAttributes()
+  public Map<String, Object> getAttributes()
   {
-    return attributes;
+    return Collections.unmodifiableMap(attributes);
+  }
+
+  @Override
+  public boolean equals(Object o)
+  {
+    if (this == o)
+    {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass())
+    {
+      return false;
+    }
+    CatalogItem totals = (CatalogItem) o;
+
+    return Objects.equals(this.catalogId, totals.catalogId) &&
+        Objects.equals(this.itemId, totals.itemId) &&
+        Objects.equals(this.description, totals.description) &&
+        Objects.equals(this.aliases, totals.aliases) &&
+        Objects.equals(this.quantityRequired, totals.quantityRequired) &&
+        Objects.equals(this.quantityRequired, totals.quantityAllowed) &&
+        Objects.equals(this.minimumQuantity, totals.minimumQuantity) &&
+        Objects.equals(this.maximumQuantity, totals.maximumQuantity) &&
+        Objects.equals(this.quantityChangeAllowed, totals.quantityChangeAllowed) &&
+        Objects.equals(this.salesUnitOfMeasure, totals.salesUnitOfMeasure) &&
+        Objects.equals(this.priceEntryRequired, totals.priceEntryRequired) &&
+        Objects.equals(this.priceChangeAllowed, totals.priceChangeAllowed) &&
+        Objects.equals(this.priceChangeMinimumAmount, totals.priceChangeMinimumAmount) &&
+        Objects.equals(this.priceChangeMaximumAmount, totals.priceChangeMaximumAmount) &&
+        Objects.equals(this.blockedForSale, totals.blockedForSale) &&
+        Objects.equals(this.customerMinimumAge, totals.customerMinimumAge) &&
+        Objects.equals(this.operatorMinimumAge, totals.operatorMinimumAge) &&
+        Objects.equals(this.linkedItems, totals.linkedItems) &&
+        Objects.equals(this.depositItem, totals.depositItem) &&
+        Objects.equals(this.attributes, totals.attributes);
+  }
+
+  @Override
+  public int hashCode()
+  {
+    return Objects.hash(catalogId, itemId, description, aliases, quantityRequired, quantityRequired, minimumQuantity,
+        maximumQuantity, quantityChangeAllowed, salesUnitOfMeasure, priceEntryRequired, priceChangeAllowed,
+        priceChangeMinimumAmount, priceChangeMaximumAmount, blockedForSale, customerMinimumAge, operatorMinimumAge,
+        linkedItems, depositItem, attributes);
   }
 
   public static final class Builder
@@ -179,7 +225,7 @@ public final class CatalogItem
     private int operatorMinimumAge;
     private List<String> linkedItems;
     private boolean depositItem;
-    private HashMap<String, Object> attributes;
+    private Map<String, Object> attributes;
 
     private Builder()
     {
@@ -389,7 +435,7 @@ public final class CatalogItem
       return this;
     }
 
-    public Builder attributes(HashMap<String, Object> attributes)
+    public Builder attributes(Map<String, Object> attributes)
     {
       if (Objects.isNull(attributes))
       {
@@ -407,51 +453,6 @@ public final class CatalogItem
       return new CatalogItem(this);
     }
   }
-
-  @Override
-  public boolean equals(Object o)
-  {
-    if (this == o)
-    {
-      return true;
-    }
-    if (o == null || getClass() != o.getClass())
-    {
-      return false;
-    }
-    CatalogItem totals = (CatalogItem) o;
-
-    return Objects.equals(this.catalogId, totals.catalogId) &&
-           Objects.equals(this.itemId, totals.itemId) &&
-           Objects.equals(this.description, totals.description) &&
-           Objects.equals(this.aliases, totals.aliases) &&
-           Objects.equals(this.quantityRequired, totals.quantityRequired) &&
-           Objects.equals(this.quantityRequired, totals.quantityAllowed) &&
-           Objects.equals(this.minimumQuantity, totals.minimumQuantity) &&
-           Objects.equals(this.maximumQuantity, totals.maximumQuantity) &&
-           Objects.equals(this.quantityChangeAllowed, totals.quantityChangeAllowed) &&
-           Objects.equals(this.salesUnitOfMeasure, totals.salesUnitOfMeasure) &&
-           Objects.equals(this.priceEntryRequired, totals.priceEntryRequired) &&
-           Objects.equals(this.priceChangeAllowed, totals.priceChangeAllowed) &&
-           Objects.equals(this.priceChangeMinimumAmount, totals.priceChangeMinimumAmount) &&
-           Objects.equals(this.priceChangeMaximumAmount, totals.priceChangeMaximumAmount) &&
-           Objects.equals(this.blockedForSale, totals.blockedForSale) &&
-           Objects.equals(this.customerMinimumAge, totals.customerMinimumAge) &&
-           Objects.equals(this.operatorMinimumAge, totals.operatorMinimumAge) &&
-           Objects.equals(this.linkedItems, totals.linkedItems) &&
-           Objects.equals(this.depositItem, totals.depositItem) &&
-           Objects.equals(this.attributes, totals.attributes);
-  }
-
-  @Override
-  public int hashCode()
-  {
-    return Objects.hash(catalogId, itemId, description, aliases, quantityRequired, quantityRequired, minimumQuantity,
-            maximumQuantity, quantityChangeAllowed, salesUnitOfMeasure, priceEntryRequired, priceChangeAllowed,
-            priceChangeMinimumAmount, priceChangeMaximumAmount, blockedForSale, customerMinimumAge, operatorMinimumAge,
-            linkedItems, depositItem, attributes);
-  }
-
 
 
 }

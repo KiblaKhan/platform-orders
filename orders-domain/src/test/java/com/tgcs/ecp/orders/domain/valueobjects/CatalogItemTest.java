@@ -7,7 +7,6 @@ import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Currency;
 import java.util.HashMap;
@@ -38,9 +37,9 @@ public class CatalogItemTest
 
 
     NLSText itemDescription = NLSText.newBuilder().translations(Arrays.asList(
-            TranslatedText.newBuilder().languageCode(languageCode).text(itemUnitDescription).build())).build();
+        TranslatedText.newBuilder().languageCode(languageCode).text(itemUnitDescription).build())).build();
     NLSText uomDescription = NLSText.newBuilder().translations(Arrays.asList(
-            TranslatedText.newBuilder().languageCode(languageCode).text(uomUnitDescription).build())).build();
+        TranslatedText.newBuilder().languageCode(languageCode).text(uomUnitDescription).build())).build();
     List<String> aliases = List.of("ciao", "pizza", "test");
     var priceChangeMaxAmount = CurrencyAmount.newBuilder().amount(BigDecimal.TEN).currency(Currency.getInstance("EUR")).build();
     var priceChangeMinAmount = CurrencyAmount.newBuilder().amount(BigDecimal.ZERO).currency(Currency.getInstance("USD")).build();
@@ -52,7 +51,7 @@ public class CatalogItemTest
     assertEquals("", catalogItem.getCatalogId());
     assertEquals("", catalogItem.getItemId());
     assertEquals(NLSText.class, catalogItem.getDescription().getClass());
-    assertEquals(ArrayList.class, catalogItem.getAliases().getClass());
+    assertNotNull(catalogItem.getAliases());
     assertFalse(catalogItem.isQuantityRequired());
     assertFalse(catalogItem.isQuantityAllowed());
     assertEquals(BigDecimal.ZERO, catalogItem.getMinimumQuantity());
@@ -71,32 +70,32 @@ public class CatalogItemTest
     assertFalse(catalogItem.isBlockedForSale());
     assertEquals(0, catalogItem.getCustomerMinimumAge());
     assertEquals(0, catalogItem.getOperatorMinimumAge());
-    assertEquals(ArrayList.class, catalogItem.getLinkedItems().getClass());
+    assertNotNull(catalogItem.getLinkedItems());
     assertFalse(catalogItem.isDepositItem());
-    assertEquals(HashMap.class, catalogItem.getAttributes().getClass());
+    assertNotNull(catalogItem.getAttributes());
 
     catalogItem = CatalogItem.newBuilder()
-            .itemId(catalogItemId)
-            .catalogId(catalogId)
-            .description(itemDescription)
-            .blockedForSale(true)
-            .customerMinimumAge(21)
-            .operatorMinimumAge(10)
-            .depositItem(false)
-            .maximumQuantity(BigDecimal.valueOf(100))
-            .minimumQuantity(BigDecimal.valueOf(5))
-            .aliases(aliases)
-            .priceChangeAllowed(false)
-            .priceChangeMaximumAmount(priceChangeMaxAmount)
-            .priceChangeMinimumAmount(priceChangeMinAmount)
-            .salesUnitOfMeasure(unitOfMeasure)
-            .priceEntryRequired(false)
-            .quantityAllowed(false)
-            .quantityChangeAllowed(false)
-            .quantityRequired(false)
-            .linkedItems(Arrays.asList(linkedItem1))
-            .attributes(attributes)
-            .build();
+        .itemId(catalogItemId)
+        .catalogId(catalogId)
+        .description(itemDescription)
+        .blockedForSale(true)
+        .customerMinimumAge(21)
+        .operatorMinimumAge(10)
+        .depositItem(false)
+        .maximumQuantity(BigDecimal.valueOf(100))
+        .minimumQuantity(BigDecimal.valueOf(5))
+        .aliases(aliases)
+        .priceChangeAllowed(false)
+        .priceChangeMaximumAmount(priceChangeMaxAmount)
+        .priceChangeMinimumAmount(priceChangeMinAmount)
+        .salesUnitOfMeasure(unitOfMeasure)
+        .priceEntryRequired(false)
+        .quantityAllowed(false)
+        .quantityChangeAllowed(false)
+        .quantityRequired(false)
+        .linkedItems(Arrays.asList(linkedItem1))
+        .attributes(attributes)
+        .build();
 
     assertNotNull(catalogItem);
     assertEquals(catalogItemId, catalogItem.getItemId());
