@@ -5,7 +5,9 @@ import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 public class OrderPayment extends AbstractEntity<OrderPaymentId>
@@ -13,7 +15,7 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
   private CurrencyAmount authorizedAmount;
   private Tender tender;
   private boolean voided;
-  private HashMap<String, Object> attributes;
+  private Map<String, Object> attributes;
 
   public OrderPayment(OrderPaymentId id)
   {
@@ -71,12 +73,12 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
     return this;
   }
 
-  public HashMap<String, Object> getAttributes()
+  public Map<String, Object> getAttributes()
   {
-    return attributes;
+    return Collections.unmodifiableMap(attributes);
   }
 
-  public OrderPayment setAttributes(HashMap<String, Object> attributes)
+  public OrderPayment setAttributes(Map<String, Object> attributes)
   {
     if (Objects.isNull(attributes))
     {

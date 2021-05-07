@@ -8,8 +8,10 @@ import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 public class OrderItem extends AbstractEntity<OrderItemId>
@@ -21,7 +23,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
   private CurrencyAmount netAmount;
   private List<Tax> taxes;
   private boolean voided;
-  private HashMap<String, Object> attributes;
+  private Map<String, Object> attributes;
 
   public OrderItem(OrderItemId id)
   {
@@ -128,7 +130,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public List<Tax> getTaxes()
   {
-    return taxes;
+    return Collections.unmodifiableList(taxes);
   }
 
   public OrderItem setTaxes(List<Tax> taxes)
@@ -155,12 +157,12 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     return this;
   }
 
-  public HashMap<String, Object> getAttributes()
+  public Map<String, Object> getAttributes()
   {
-    return attributes;
+    return Collections.unmodifiableMap(attributes);
   }
 
-  public OrderItem setAttributes(HashMap<String, Object> attributes)
+  public OrderItem setAttributes(Map<String, Object> attributes)
   {
     if (Objects.isNull(attributes))
     {
