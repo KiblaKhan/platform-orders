@@ -17,13 +17,13 @@ public class TranslatedTextTest
   @Test
   public void translatedTextEqualsTest()
   {
-    var ttext1 = new TranslatedText();
-    var ttext2 = new TranslatedText();
+    var ttext1 = TranslatedText.newBuilder().build();
+    var ttext2 = TranslatedText.newBuilder().build();
 
     assertTrue(ttext1.equals(ttext2));
     assertTrue(ttext1.equals(ttext1));
 
-    ttext2.setText("ciao");
+    ttext2 = TranslatedText.newBuilder().text("ciao").build();
 
     assertFalse(ttext1.equals(ttext2));
     assertFalse(ttext1.equals(null));
@@ -34,9 +34,7 @@ public class TranslatedTextTest
   @Test
   public void translatedTextExceptionTest()
   {
-    var ttext = new TranslatedText();
-
-    assertThrows(IllegalArgumentException.class, () -> ttext.setLanguageCode(null));
-    assertThrows(IllegalArgumentException.class, () -> ttext.setText(null));
+    assertThrows(IllegalArgumentException.class, () -> TranslatedText.newBuilder().languageCode(null).build());
+    assertThrows(IllegalArgumentException.class, () -> TranslatedText.newBuilder().text(null).build());
   }
 }

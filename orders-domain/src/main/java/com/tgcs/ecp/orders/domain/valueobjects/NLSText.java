@@ -6,11 +6,16 @@ import java.util.Objects;
 
 public final class NLSText
 {
-  private List<TranslatedText> translations;
+  private final List<TranslatedText> translations;
 
-  public NLSText()
+  private NLSText(Builder builder)
   {
-    this.translations = new ArrayList<>();
+    translations = builder.translations;
+  }
+
+  public static Builder newBuilder()
+  {
+    return new Builder();
   }
 
   public List<TranslatedText> getTranslations()
@@ -18,16 +23,31 @@ public final class NLSText
     return translations;
   }
 
-  public NLSText setTranslations(List<TranslatedText> translations)
+  public static final class Builder
   {
-    if (Objects.isNull(translations))
+    private List<TranslatedText> translations;
+
+    private Builder()
     {
-      throw new IllegalArgumentException();
+      this.translations = new ArrayList<>();
     }
-    else
+
+    public Builder translations(List<TranslatedText> translations)
     {
-      this.translations = translations;
-      return this;
+      if (Objects.isNull(translations))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.translations = translations;
+        return this;
+      }
+    }
+
+    public NLSText build()
+    {
+      return new NLSText(this);
     }
   }
 
@@ -35,13 +55,15 @@ public final class NLSText
   {
     if (languageCode != null && text != null)
     {
-      this.translations.stream()
-              .filter(t -> t.getLanguageCode().equals(languageCode))
-              .findFirst()
-              .ifPresent(i -> this.translations.remove(i));
+      var list = this.translations;
 
-      this.translations.add(new TranslatedText().setLanguageCode(languageCode).setText(text));
-      return this;
+      list.stream()
+                .filter(t -> t.getLanguageCode().equals(languageCode))
+                .findFirst()
+                .ifPresent(i -> this.translations.remove(i));
+      list.add(TranslatedText.newBuilder().languageCode(languageCode).text(text).build());
+
+      return NLSText.newBuilder().translations(list).build();
     }
     else
     {
@@ -98,5 +120,6 @@ public final class NLSText
   {
     return Objects.hash(translations);
   }
+
 
 }

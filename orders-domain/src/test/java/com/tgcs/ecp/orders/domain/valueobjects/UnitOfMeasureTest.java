@@ -19,8 +19,8 @@ public class UnitOfMeasureTest
   @Test
   public void unitOfMeasureTest()
   {
-    var uom = new UnitOfMeasure();
-    var nls = new NLSText();
+    var uom = UnitOfMeasure.newBuilder().build();
+    var nls = NLSText.newBuilder().build();
 
     assertNotNull(uom);
     assertEquals("", uom.getUom());
@@ -32,8 +32,7 @@ public class UnitOfMeasureTest
 
     nls.addTranslation(italianLanguageCode, italianText);
 
-    uom.setUom(italianUom)
-            .setDescription(nls);
+    uom = UnitOfMeasure.newBuilder().uom(italianUom).description(nls).build();
 
     assertNotNull(uom);
     assertEquals(italianUom, uom.getUom());
@@ -43,12 +42,12 @@ public class UnitOfMeasureTest
   @Test
   public void uomEqualsTest()
   {
-    var uom1 = new UnitOfMeasure();
-    var uom2 = new UnitOfMeasure();
+    var uom1 = UnitOfMeasure.newBuilder().build();
+    var uom2 = UnitOfMeasure.newBuilder().build();
 
     assertTrue(uom1.equals(uom2));
 
-    uom2.setUom("PIECE");
+    uom2 = UnitOfMeasure.newBuilder().uom("PIECE").build();
 
     assertFalse(uom1.equals(uom2));
 
@@ -59,10 +58,8 @@ public class UnitOfMeasureTest
   @Test
   public void uomExceptionTest()
   {
-    var uom = new UnitOfMeasure();
-
-    assertThrows(IllegalArgumentException.class, () -> uom.setUom(null));
-    assertThrows(IllegalArgumentException.class, () -> uom.setDescription(null));
+    assertThrows(IllegalArgumentException.class, () -> UnitOfMeasure.newBuilder().uom(null).build());
+    assertThrows(IllegalArgumentException.class, () -> UnitOfMeasure.newBuilder().description(null).build());
   }
 
 }

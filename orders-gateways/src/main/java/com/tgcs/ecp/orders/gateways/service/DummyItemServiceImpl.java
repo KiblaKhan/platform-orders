@@ -14,15 +14,14 @@ public class DummyItemServiceImpl implements ItemService
       throw new RuntimeException("Item not found!");
     }
 
-    NLSText text = new NLSText();
+    NLSText text = NLSText.newBuilder().build();
     text.addTranslation("en", "Item" + itemId);
 
 
-    CatalogItem item = new CatalogItem();
-    item.setCatalogId(catalogId);
-    item.setItemId(itemId);
-    item.setDescription(text);
-
-    return item;
+    return CatalogItem.newBuilder()
+            .catalogId(catalogId)
+            .itemId(itemId)
+            .description(text)
+            .build();
   }
 }

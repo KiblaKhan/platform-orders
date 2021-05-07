@@ -25,20 +25,17 @@ public class OrderTotalTest
   @Test
   public void orderTotalTest()
   {
-    var orderTotal = new OrderTotal();
-    var currencyDefault = new CurrencyAmount();
+    var orderTotal = OrderTotal.newBuilder().build();
+    var currencyDefault = CurrencyAmount.newBuilder().build();
     String euro = "EUR";
     String us = "USD";
 
     int itemCount = 10;
 
-    var discountAmount = new CurrencyAmount()
-            .setAmount(BigDecimal.ONE)
-            .setCurrency(Currency.getInstance(euro));
 
-    var amount = new CurrencyAmount()
-            .setAmount(BigDecimal.TEN)
-            .setCurrency(Currency.getInstance(euro));
+    var discountAmount = CurrencyAmount.newBuilder().amount(BigDecimal.ONE).currency(Currency.getInstance(euro)).build();
+
+    var amount = CurrencyAmount.newBuilder().amount(BigDecimal.TEN).currency(Currency.getInstance(euro)).build();
 
     assertNotNull(orderTotal);
     assertEquals(currencyDefault, orderTotal.getDiscountAmount());
@@ -47,25 +44,26 @@ public class OrderTotalTest
     assertEquals(0, orderTotal.getItemCount());
     assertEquals(ArrayList.class, orderTotal.getTaxes().getClass());
 
-    var taxAmount = new CurrencyAmount()
-            .setAmount(BigDecimal.valueOf(5))
-            .setCurrency(Currency.getInstance(us));
+    var taxAmount = CurrencyAmount.newBuilder().amount(BigDecimal.valueOf(5)).currency(Currency.getInstance(us)).build();
 
     String taxGroup = "group1";
     String indicator = "123";
     String rateType = "4566";
 
-    var tax = new Tax()
-            .setTaxAmount(taxAmount)
-            .setTaxGroup(taxGroup)
-            .setIndicator(indicator)
-            .setRateType(rateType);
+    var tax = Tax.newBuilder()
+            .taxAmount(taxAmount)
+            .taxGroup(taxGroup)
+            .indicator(indicator)
+            .rateType(rateType)
+            .build();
 
-    orderTotal.setDiscountAmount(discountAmount)
-            .setNetAmount(amount)
-            .setGrossAmount(amount)
-            .setItemCount(itemCount)
-            .setTaxes(Arrays.asList(tax));
+    orderTotal = OrderTotal.newBuilder()
+            .discountAmount(discountAmount)
+            .grossAmount(amount)
+            .netAmount(amount)
+            .itemCount(itemCount)
+            .taxes(Arrays.asList(tax))
+            .build();
 
     assertNotNull(orderTotal);
     assertEquals(discountAmount, orderTotal.getDiscountAmount());
@@ -79,13 +77,13 @@ public class OrderTotalTest
   @Test
   public void orderTotalEqualsTest()
   {
-    var orderTotals1 = new OrderTotal();
-    var orderTotals2 = new OrderTotal();
+    var orderTotals1 = OrderTotal.newBuilder().build();
+    var orderTotals2 = OrderTotal.newBuilder().build();
 
     assertTrue(orderTotals1.equals(orderTotals1));
     assertTrue(orderTotals1.equals(orderTotals2));
 
-    orderTotals2.setGrossAmount(new CurrencyAmount().setAmount(BigDecimal.TEN));
+    orderTotals2  = OrderTotal.newBuilder().grossAmount(CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build()).build();
 
     assertFalse(orderTotals1.equals(orderTotals2));
     assertFalse(orderTotals1.equals(null));
@@ -95,11 +93,9 @@ public class OrderTotalTest
   @Test
   public void orderTotalExceptionTest()
   {
-    var orderTotal = new OrderTotal();
-
-    assertThrows(IllegalArgumentException.class, () -> orderTotal.setDiscountAmount(null));
-    assertThrows(IllegalArgumentException.class, () -> orderTotal.setGrossAmount(null));
-    assertThrows(IllegalArgumentException.class, () -> orderTotal.setNetAmount(null));
-    assertThrows(IllegalArgumentException.class, () -> orderTotal.setTaxes(null));
+    assertThrows(IllegalArgumentException.class, () -> OrderTotal.newBuilder().discountAmount(null).build());
+    assertThrows(IllegalArgumentException.class, () -> OrderTotal.newBuilder().grossAmount(null).build());
+    assertThrows(IllegalArgumentException.class, () -> OrderTotal.newBuilder().netAmount(null).build());
+    assertThrows(IllegalArgumentException.class, () -> OrderTotal.newBuilder().taxes(null).build());
   }
 }

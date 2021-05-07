@@ -30,10 +30,10 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     super(id);
     this.items = new ArrayList<>();
     this.payments = new ArrayList<>();
-    this.totals = new OrderTotal();
+    this.totals = OrderTotal.newBuilder().build();
     this.orderState = OrderStateEnum.BASKET;
     this.attributes = new HashMap<>();
-    this.metadata = new Metadata();
+    this.metadata = Metadata.newBuilder().build();
   }
 
   public void addOrderItem(OrderItem orderItem)
@@ -74,7 +74,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   protected void updateMetadata()
   {
-    this.metadata.setEntityVersion(this.metadata.getEntityVersion() + 1);
+    this.metadata = Metadata.incrementVersion(metadata);
   }
 
   protected void updateTotals()
@@ -91,9 +91,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       netAmount = netAmount.add(orderItem.getQuantity().multiply(orderItem.getUnitPrice().getAmount()));
     }
 
-    totals = new OrderTotal()
-        .setItemCount(itemCount)
-        .setNetAmount(new CurrencyAmount().setAmount(netAmount));
+    totals = OrderTotal.newBuilder().itemCount(itemCount).netAmount(CurrencyAmount.newBuilder().amount(netAmount).build()).build();
   }
 
   public List<OrderItem> getItems()

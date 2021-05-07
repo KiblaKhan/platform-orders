@@ -147,7 +147,7 @@ public class OrderTest
   {
     var order = new Order(new OrderId("123"));
 
-    var metadata = new Metadata();
+    var metadata = Metadata.newBuilder().build();
     order.setMetadata(metadata);
 
     assertEquals(metadata, order.getMetadata());
@@ -164,7 +164,7 @@ public class OrderTest
   public void setTotals()
   {
     var order = new Order(new OrderId("123"));
-    var totals = new OrderTotal();
+    var totals = OrderTotal.newBuilder().build();
 
     order.setTotals(totals);
     assertEquals(totals, order.getTotals());
@@ -207,8 +207,8 @@ public class OrderTest
   private OrderItem createDummyOrderItem(String orderItemId, BigDecimal unitPrice, BigDecimal quantity)
   {
     return new OrderItem(new OrderItemId(orderItemId))
-        .setItem(new CatalogItem().setItemId("item"))
-        .setUnitPrice(new CurrencyAmount().setAmount(unitPrice).setCurrency(Currency.getInstance("EUR")))
+        .setItem(CatalogItem.newBuilder().itemId("item").build())
+        .setUnitPrice(CurrencyAmount.newBuilder().amount(unitPrice).currency(Currency.getInstance("EUR")).build())
         .setQuantity(quantity);
   }
 

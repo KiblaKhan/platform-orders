@@ -6,37 +6,18 @@ import java.util.Objects;
 
 public final class CurrencyAmount
 {
-  private Currency currency;
-  private BigDecimal amount;
+  private final Currency currency;
+  private final BigDecimal amount;
 
-  public CurrencyAmount(Currency currency, BigDecimal amount)
+  private CurrencyAmount(Builder builder)
   {
-    this.currency = currency;
-    this.amount = amount;
+    currency = builder.currency;
+    amount = builder.amount;
   }
 
-  public CurrencyAmount()
+  public static Builder newBuilder()
   {
-    // todo how to handle Currency properly? For the time being I'll set a country code that returns EURO
-    this(Currency.getInstance("EUR"), BigDecimal.ZERO);
-  }
-
-  public BigDecimal getAmount()
-  {
-    return amount;
-  }
-
-  public CurrencyAmount setAmount(BigDecimal amount)
-  {
-    if (Objects.isNull(amount))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.amount = amount;
-      return this;
-    }
+    return new Builder();
   }
 
   public Currency getCurrency()
@@ -44,16 +25,51 @@ public final class CurrencyAmount
     return currency;
   }
 
-  public CurrencyAmount setCurrency(Currency currency)
+  public BigDecimal getAmount()
   {
-    if (Objects.isNull(currency))
+    return amount;
+  }
+
+  public static final class Builder
+  {
+    private Currency currency;
+    private BigDecimal amount;
+
+    private Builder()
     {
-      throw new IllegalArgumentException();
+      this.currency = Currency.getInstance("EUR");
+      this.amount = BigDecimal.ZERO;
     }
-    else
+
+    public Builder currency(Currency currency)
     {
-      this.currency = currency;
-      return this;
+      if (Objects.isNull(currency))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.currency = currency;
+        return this;
+      }
+    }
+
+    public Builder amount(BigDecimal amount)
+    {
+      if (Objects.isNull(amount))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.amount = amount;
+        return this;
+      }
+    }
+
+    public CurrencyAmount build()
+    {
+      return new CurrencyAmount(this);
     }
   }
 
@@ -79,5 +95,4 @@ public final class CurrencyAmount
   {
     return Objects.hash(currency, amount);
   }
-
 }

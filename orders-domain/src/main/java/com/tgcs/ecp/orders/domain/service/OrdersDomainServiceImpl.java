@@ -3,8 +3,9 @@ package com.tgcs.ecp.orders.domain.service;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
-import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
+import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 
@@ -35,19 +36,19 @@ public class OrdersDomainServiceImpl implements OrdersDomainService
   }
 
   @Override
-  public Order voidItemOnOrder(Order order, int entityVersion, OrderItem orderItem)
+  public Order voidItemOnOrder(Order order, int entityVersion, OrderItemId orderItemId)
   {
     throw new UnsupportedOperationException();
   }
 
   @Override
-  public Order changeItemQuantity(Order order, int entityVersion, OrderItem item)
+  public Order changeItemQuantity(Order order, int entityVersion, OrderItemId orderItemId)
   {
     throw new UnsupportedOperationException();
   }
 
   @Override
-  public Order changeItemUnitPrice(Order order, int entityVersion, OrderItem item)
+  public Order changeItemUnitPrice(Order order, int entityVersion, OrderItemId orderItemId)
   {
     throw new UnsupportedOperationException();
   }
@@ -59,7 +60,7 @@ public class OrdersDomainServiceImpl implements OrdersDomainService
   }
 
   @Override
-  public Order voidPaymentOnOrder(Order order, int entityVersion, OrderPayment orderPayment)
+  public Order voidPaymentOnOrder(Order order, int entityVersion, OrderPaymentId orderPaymentId)
   {
     throw new UnsupportedOperationException();
   }

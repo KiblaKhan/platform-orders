@@ -5,17 +5,22 @@ import java.util.Objects;
 
 public final class Tender
 {
-  private String tenderId;
-  private NLSText description;
-  private String currencyCode;
-  private HashMap<String, Object> attributes;
+  private final String tenderId;
+  private final NLSText description;
+  private final String currencyCode;
+  private final HashMap<String, Object> attributes;
 
-  public Tender()
+  private Tender(Builder builder)
   {
-    this.tenderId = "";
-    this.description = new NLSText();
-    this.currencyCode = "";
-    this.attributes = new HashMap<>();
+    tenderId = builder.tenderId;
+    description = builder.description;
+    currencyCode = builder.currencyCode;
+    attributes = builder.attributes;
+  }
+
+  public static Builder newBuilder()
+  {
+    return new Builder();
   }
 
   public String getTenderId()
@@ -23,35 +28,9 @@ public final class Tender
     return tenderId;
   }
 
-  public Tender setTenderId(String tenderId)
-  {
-    if (Objects.isNull(tenderId))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.tenderId = tenderId;
-      return this;
-    }
-  }
-
   public NLSText getDescription()
   {
     return description;
-  }
-
-  public Tender setDescription(NLSText description)
-  {
-    if (Objects.isNull(description))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.description = description;
-      return this;
-    }
   }
 
   public String getCurrencyCode()
@@ -59,34 +38,81 @@ public final class Tender
     return currencyCode;
   }
 
-  public Tender setCurrencyCode(String currencyCode)
-  {
-    if (Objects.isNull(currencyCode))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.currencyCode = currencyCode;
-      return this;
-    }
-  }
-
   public HashMap<String, Object> getAttributes()
   {
     return attributes;
   }
 
-  public Tender setAttributes(HashMap<String, Object> attributes)
+  public static final class Builder
   {
-    if (Objects.isNull(attributes))
+    private String tenderId;
+    private NLSText description;
+    private String currencyCode;
+    private HashMap<String, Object> attributes;
+
+    private Builder()
     {
-      throw new IllegalArgumentException();
+      this.tenderId = "";
+      this.description = NLSText.newBuilder().build();
+      this.currencyCode = "";
+      this.attributes = new HashMap<>();
     }
-    else
+
+    public Builder tenderId(String tenderId)
     {
-      this.attributes = attributes;
-      return this;
+      if (Objects.isNull(tenderId))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.tenderId = tenderId;
+        return this;
+      }
+    }
+
+    public Builder description(NLSText description)
+    {
+      if (Objects.isNull(description))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.description = description;
+        return this;
+      }
+    }
+
+    public Builder currencyCode(String currencyCode)
+    {
+      if (Objects.isNull(currencyCode))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.currencyCode = currencyCode;
+        return this;
+      }
+    }
+
+    public Builder attributes(HashMap<String, Object> attributes)
+    {
+      if (Objects.isNull(attributes))
+      {
+        throw new IllegalArgumentException();
+      }
+      else
+      {
+        this.attributes = attributes;
+        return this;
+      }
+    }
+
+    public Tender build()
+    {
+      return new Tender(this);
     }
   }
 

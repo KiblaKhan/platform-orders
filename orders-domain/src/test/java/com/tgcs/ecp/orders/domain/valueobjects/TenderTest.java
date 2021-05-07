@@ -26,18 +26,14 @@ public class TenderTest
     String tenderId = "123";
     String languageCode = "it";
     String singleTenderDescription = "Italian Lira";
-    NLSText tenderDescription = new NLSText()
-            .setTranslations(Arrays.asList(
-                    new TranslatedText()
-                            .setLanguageCode(languageCode)
-                            .setText(singleTenderDescription)
-            ));
+    NLSText tenderDescription = NLSText.newBuilder().translations(Arrays.asList(
+            TranslatedText.newBuilder().languageCode(languageCode).text(singleTenderDescription).build())).build();
     String currencyCode = "USD";
     HashMap<String, Object> attributes = new HashMap<>();
     attributes.put("ciao", "test");
 
 
-    var tender = new Tender();
+    var tender = Tender.newBuilder().build();
 
     assertNotNull(tender);
     assertEquals("", tender.getTenderId());
@@ -45,10 +41,12 @@ public class TenderTest
     assertEquals("", tender.getCurrencyCode());
     assertEquals(HashMap.class, tender.getAttributes().getClass());
 
-    tender.setTenderId(tenderId)
-            .setDescription(tenderDescription)
-            .setCurrencyCode(currencyCode)
-            .setAttributes(attributes);
+    tender = Tender.newBuilder()
+            .tenderId(tenderId)
+            .description(tenderDescription)
+            .currencyCode(currencyCode)
+            .attributes(attributes)
+            .build();
 
     assertNotNull(tender);
     assertEquals(tenderId, tender.getTenderId());
@@ -62,12 +60,14 @@ public class TenderTest
   @Test
   public void tenderEqualsTest()
   {
-    var tender1 = new Tender();
-    var tender2 = new Tender();
+    var tender1 = Tender.newBuilder().build();
+    var tender2 = Tender.newBuilder().build();
 
     assertTrue(tender1.equals(tender2));
 
-    tender2.setTenderId("123");
+    tender2 = Tender.newBuilder()
+            .tenderId("123")
+            .build();
 
     assertFalse(tender1.equals(tender2));
     assertFalse(tender1.equals(null));
@@ -77,11 +77,9 @@ public class TenderTest
   @Test
   public void tenderExceptionTest()
   {
-    var tender = new Tender();
-
-    assertThrows(IllegalArgumentException.class, () -> tender.setTenderId(null));
-    assertThrows(IllegalArgumentException.class, () -> tender.setDescription(null));
-    assertThrows(IllegalArgumentException.class, () -> tender.setCurrencyCode(null));
-    assertThrows(IllegalArgumentException.class, () -> tender.setAttributes(null));
+    assertThrows(IllegalArgumentException.class, () -> Tender.newBuilder().tenderId(null).build());
+    assertThrows(IllegalArgumentException.class, () -> Tender.newBuilder().description(null).build());
+    assertThrows(IllegalArgumentException.class, () -> Tender.newBuilder().currencyCode(null).build());
+    assertThrows(IllegalArgumentException.class, () -> Tender.newBuilder().attributes(null).build());
   }
 }

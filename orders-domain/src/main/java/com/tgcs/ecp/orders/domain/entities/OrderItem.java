@@ -26,11 +26,11 @@ public class OrderItem extends AbstractEntity<OrderItemId>
   public OrderItem(OrderItemId id)
   {
     super(id);
-    this.catalogItem = new CatalogItem();
-    this.unitPrice = new CurrencyAmount();
+    this.catalogItem = CatalogItem.newBuilder().build();
+    this.unitPrice = CurrencyAmount.newBuilder().build();
     this.quantity = BigDecimal.ZERO;
-    this.grossAmount = new CurrencyAmount();
-    this.netAmount = new CurrencyAmount();
+    this.grossAmount = CurrencyAmount.newBuilder().build();
+    this.netAmount = CurrencyAmount.newBuilder().build();
     this.taxes = new ArrayList<>();
     this.voided = false;
     this.attributes = new HashMap<>();
