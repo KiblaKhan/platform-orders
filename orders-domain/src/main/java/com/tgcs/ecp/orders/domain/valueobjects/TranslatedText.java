@@ -42,28 +42,14 @@ public final class TranslatedText
 
     public Builder languageCode(String languageCode)
     {
-      if (Objects.isNull(languageCode))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.languageCode = languageCode;
-        return this;
-      }
+      this.languageCode = Objects.requireNonNull(languageCode);
+      return this;
     }
 
     public Builder text(String text)
     {
-      if (Objects.isNull(text))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.text = text;
-        return this;
-      }
+      this.text = Objects.requireNonNull(text);
+      return this;
     }
 
     public TranslatedText build()

@@ -41,28 +41,14 @@ public final class UnitOfMeasure
 
     public Builder uom(String uom)
     {
-      if (Objects.isNull(uom))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.uom = uom;
-        return this;
-      }
+      this.uom = Objects.requireNonNull(uom);
+      return this;
     }
 
     public Builder description(NLSText description)
     {
-      if (Objects.isNull(description))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.description = description;
-        return this;
-      }
+      this.description = Objects.requireNonNull(description);
+      return this;
     }
 
     public UnitOfMeasure build()

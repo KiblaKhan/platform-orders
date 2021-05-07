@@ -253,54 +253,26 @@ public final class CatalogItem
 
     public Builder catalogId(String catalogId)
     {
-      if (Objects.isNull(catalogId))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.catalogId = catalogId;
-        return this;
-      }
+      this.catalogId = Objects.requireNonNull(catalogId);
+      return this;
     }
 
     public Builder itemId(String itemId)
     {
-      if (Objects.isNull(itemId))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.itemId = itemId;
-        return this;
-      }
+      this.itemId = Objects.requireNonNull(itemId);
+      return this;
     }
 
     public Builder description(NLSText description)
     {
-      if (Objects.isNull(description))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.description = description;
-        return this;
-      }
+      this.description = Objects.requireNonNull(description);
+      return this;
     }
 
     public Builder aliases(List<String> aliases)
     {
-      if (Objects.isNull(aliases))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.aliases = aliases;
-        return this;
-      }
+      this.aliases = Objects.requireNonNull(aliases);
+      return this;
     }
 
     public Builder quantityRequired(boolean quantityRequired)
@@ -317,28 +289,14 @@ public final class CatalogItem
 
     public Builder minimumQuantity(BigDecimal minimumQuantity)
     {
-      if (Objects.isNull(minimumQuantity))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.minimumQuantity = minimumQuantity;
-        return this;
-      }
+      this.minimumQuantity = Objects.requireNonNull(minimumQuantity);
+      return this;
     }
 
     public Builder maximumQuantity(BigDecimal maximumQuantity)
     {
-      if (Objects.isNull(maximumQuantity))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.maximumQuantity = maximumQuantity;
-        return this;
-      }
+      this.maximumQuantity = Objects.requireNonNull(maximumQuantity);
+      return this;
     }
 
     public Builder quantityChangeAllowed(boolean quantityChangeAllowed)
@@ -349,15 +307,8 @@ public final class CatalogItem
 
     public Builder salesUnitOfMeasure(UnitOfMeasure salesUnitOfMeasure)
     {
-      if (Objects.isNull(salesUnitOfMeasure))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.salesUnitOfMeasure = salesUnitOfMeasure;
-        return this;
-      }
+      this.salesUnitOfMeasure = Objects.requireNonNull(salesUnitOfMeasure);
+      return this;
     }
 
     public Builder priceEntryRequired(boolean priceEntryRequired)
@@ -374,28 +325,14 @@ public final class CatalogItem
 
     public Builder priceChangeMinimumAmount(CurrencyAmount priceChangeMinimumAmount)
     {
-      if (Objects.isNull(priceChangeMinimumAmount))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.priceChangeMinimumAmount = priceChangeMinimumAmount;
-        return this;
-      }
+      this.priceChangeMinimumAmount = Objects.requireNonNull(priceChangeMinimumAmount);
+      return this;
     }
 
     public Builder priceChangeMaximumAmount(CurrencyAmount priceChangeMaximumAmount)
     {
-      if (Objects.isNull(priceChangeMaximumAmount))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.priceChangeMaximumAmount = priceChangeMaximumAmount;
-        return this;
-      }
+      this.priceChangeMaximumAmount = Objects.requireNonNull(priceChangeMaximumAmount);
+      return this;
     }
 
     public Builder blockedForSale(boolean blockedForSale)
@@ -418,15 +355,8 @@ public final class CatalogItem
 
     public Builder linkedItems(List<String> linkedItems)
     {
-      if (Objects.isNull(linkedItems))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.linkedItems = linkedItems;
-        return this;
-      }
+      this.linkedItems = Objects.requireNonNull(linkedItems);
+      return this;
     }
 
     public Builder depositItem(boolean depositItem)
@@ -437,15 +367,8 @@ public final class CatalogItem
 
     public Builder attributes(Map<String, Object> attributes)
     {
-      if (Objects.isNull(attributes))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.attributes = attributes;
-        return this;
-      }
+      this.attributes = Objects.requireNonNull(attributes);
+      return this;
     }
 
     public CatalogItem build()

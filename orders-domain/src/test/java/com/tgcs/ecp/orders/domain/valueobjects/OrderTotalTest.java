@@ -91,9 +91,9 @@ public class OrderTotalTest
   @Test
   public void orderTotalExceptionTest()
   {
-    assertThrows(IllegalArgumentException.class, () -> OrderTotal.newBuilder().discountAmount(null).build());
-    assertThrows(IllegalArgumentException.class, () -> OrderTotal.newBuilder().grossAmount(null).build());
-    assertThrows(IllegalArgumentException.class, () -> OrderTotal.newBuilder().netAmount(null).build());
-    assertThrows(IllegalArgumentException.class, () -> OrderTotal.newBuilder().taxes(null).build());
+    assertThrows(NullPointerException.class, () -> OrderTotal.newBuilder().discountAmount(null).build());
+    assertThrows(NullPointerException.class, () -> OrderTotal.newBuilder().grossAmount(null).build());
+    assertThrows(NullPointerException.class, () -> OrderTotal.newBuilder().netAmount(null).build());
+    assertThrows(NullPointerException.class, () -> OrderTotal.newBuilder().taxes(null).build());
   }
 }

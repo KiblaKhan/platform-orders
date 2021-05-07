@@ -66,7 +66,9 @@ public class OrdersRepositoryImplTest
   public void saveTest()
   {
     var orderId = new OrderId(stringIdGenerator.generateId());
-    var order = new Order(orderId);
+    var order = Order.newBuilder()
+            .id(orderId)
+            .build();
     var result = repository.save(order);
 
     assertNotNull(result);
@@ -83,7 +85,9 @@ public class OrdersRepositoryImplTest
   public void deleteByIdTest()
   {
     var orderId = new OrderId(stringIdGenerator.generateId());
-    var order = new Order(orderId);
+    var order = Order.newBuilder()
+            .id(orderId)
+            .build();
 
     repository.save(order);
     assertTrue(repository.findById(orderId).isPresent());
@@ -102,7 +106,9 @@ public class OrdersRepositoryImplTest
   public void findByIdTest()
   {
     var orderId = new OrderId(stringIdGenerator.generateId());
-    var order = new Order(orderId);
+    var order = Order.newBuilder()
+            .id(orderId)
+            .build();
     var result = repository.save(order);
 
     assertNotNull(result);

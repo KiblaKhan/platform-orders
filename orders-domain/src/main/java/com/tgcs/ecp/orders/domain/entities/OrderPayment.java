@@ -33,15 +33,8 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
 
   public OrderPayment setAuthorizedAmount(CurrencyAmount authorizedAmount)
   {
-    if (Objects.isNull(authorizedAmount))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.authorizedAmount = authorizedAmount;
-      return this;
-    }
+    this.authorizedAmount = Objects.requireNonNull(authorizedAmount);
+    return this;
   }
 
   public Tender getTender()
@@ -51,15 +44,8 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
 
   public OrderPayment setTender(Tender tender)
   {
-    if (Objects.isNull(tender))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.tender = tender;
-      return this;
-    }
+    this.tender = Objects.requireNonNull(tender);
+    return this;
   }
 
   public boolean isVoided()
@@ -80,14 +66,7 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
 
   public OrderPayment setAttributes(Map<String, Object> attributes)
   {
-    if (Objects.isNull(attributes))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.attributes = attributes;
-      return this;
-    }
+    this.attributes = Objects.requireNonNull(attributes);
+    return this;
   }
 }

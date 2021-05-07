@@ -2,7 +2,6 @@ package com.tgcs.ecp.orders.domain.valueobjects;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -33,7 +32,7 @@ public class TranslatedTextTest
   @Test
   public void translatedTextExceptionTest()
   {
-    assertThrows(IllegalArgumentException.class, () -> TranslatedText.newBuilder().languageCode(null).build());
-    assertThrows(IllegalArgumentException.class, () -> TranslatedText.newBuilder().text(null).build());
+    assertThrows(NullPointerException.class, () -> TranslatedText.newBuilder().languageCode(null).build());
+    assertThrows(NullPointerException.class, () -> TranslatedText.newBuilder().text(null).build());
   }
 }

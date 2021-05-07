@@ -79,15 +79,8 @@ public final class Metadata
 
     public Builder modelVersion(String modelVersion)
     {
-      if (Objects.isNull(modelVersion))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.modelVersion = modelVersion;
-        return this;
-      }
+      this.modelVersion = Objects.requireNonNull(modelVersion);
+      return this;
     }
 
     public Builder entityVersion(int entityVersion)
@@ -98,41 +91,20 @@ public final class Metadata
 
     public Builder creationTimestamp(OffsetDateTime creationTimestamp)
     {
-      if (Objects.isNull(creationTimestamp))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.creationTimestamp = creationTimestamp;
-        return this;
-      }
+      this.creationTimestamp = Objects.requireNonNull(creationTimestamp);
+      return this;
     }
 
     public Builder lastModificationTimestamp(OffsetDateTime lastModificationTimestamp)
     {
-      if (Objects.isNull(lastModificationTimestamp))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.lastModificationTimestamp = lastModificationTimestamp;
-        return this;
-      }
+      this.lastModificationTimestamp = Objects.requireNonNull(lastModificationTimestamp);
+      return this;
     }
 
     public Builder lastModificationUser(String lastModificationUser)
     {
-      if (Objects.isNull(lastModificationUser))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.lastModificationUser = lastModificationUser;
-        return this;
-      }
+      this.lastModificationUser = Objects.requireNonNull(lastModificationUser);
+      return this;
     }
 
     public Metadata build()

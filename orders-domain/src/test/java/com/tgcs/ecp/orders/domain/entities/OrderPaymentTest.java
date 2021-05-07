@@ -71,8 +71,8 @@ public class OrderPaymentTest
     String paymentId = "123";
     var orderPayment = new OrderPayment(new OrderPaymentId(paymentId));
 
-    assertThrows(IllegalArgumentException.class, () -> orderPayment.setAuthorizedAmount(null));
-    assertThrows(IllegalArgumentException.class, () -> orderPayment.setTender(null));
-    assertThrows(IllegalArgumentException.class, () -> orderPayment.setAttributes(null));
+    assertThrows(NullPointerException.class, () -> orderPayment.setAuthorizedAmount(null));
+    assertThrows(NullPointerException.class, () -> orderPayment.setTender(null));
+    assertThrows(NullPointerException.class, () -> orderPayment.setAttributes(null));
   }
 }

@@ -75,9 +75,9 @@ public class TenderTest
   @Test
   public void tenderExceptionTest()
   {
-    assertThrows(IllegalArgumentException.class, () -> Tender.newBuilder().tenderId(null).build());
-    assertThrows(IllegalArgumentException.class, () -> Tender.newBuilder().description(null).build());
-    assertThrows(IllegalArgumentException.class, () -> Tender.newBuilder().currencyCode(null).build());
-    assertThrows(IllegalArgumentException.class, () -> Tender.newBuilder().attributes(null).build());
+    assertThrows(NullPointerException.class, () -> Tender.newBuilder().tenderId(null).build());
+    assertThrows(NullPointerException.class, () -> Tender.newBuilder().description(null).build());
+    assertThrows(NullPointerException.class, () -> Tender.newBuilder().currencyCode(null).build());
+    assertThrows(NullPointerException.class, () -> Tender.newBuilder().attributes(null).build());
   }
 }

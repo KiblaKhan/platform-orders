@@ -108,80 +108,38 @@ public final class Tax
 
     public Builder taxAmount(CurrencyAmount taxAmount)
     {
-      if (Objects.isNull(taxAmount))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.taxAmount = taxAmount;
-        return this;
-      }
+      this.taxAmount = Objects.requireNonNull(taxAmount);
+      return this;
     }
 
     public Builder taxRate(BigDecimal taxRate)
     {
-      if (Objects.isNull(taxRate))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.taxRate = taxRate;
-        return this;
-      }
+      this.taxRate = Objects.requireNonNull(taxRate);
+      return this;
     }
 
     public Builder rateType(String rateType)
     {
-      if (Objects.isNull(rateType))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.rateType = rateType;
-        return this;
-      }
+      this.rateType = Objects.requireNonNull(rateType);
+      return this;
     }
 
     public Builder taxGroup(String taxGroup)
     {
-      if (Objects.isNull(taxGroup))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.taxGroup = taxGroup;
-        return this;
-      }
+      this.taxGroup = Objects.requireNonNull(taxGroup);
+      return this;
     }
 
     public Builder indicator(String indicator)
     {
-      if (Objects.isNull(indicator))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.indicator = indicator;
-        return this;
-      }
+      this.indicator = Objects.requireNonNull(indicator);
+      return this;
     }
 
     public Builder attributes(Map<String, Object> attributes)
     {
-      if (Objects.isNull(attributes))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.attributes = attributes;
-        return this;
-      }
+      this.attributes = Objects.requireNonNull(attributes);
+      return this;
     }
 
     public Tax build()

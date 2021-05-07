@@ -87,54 +87,26 @@ public final class Tender
 
     public Builder tenderId(String tenderId)
     {
-      if (Objects.isNull(tenderId))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.tenderId = tenderId;
-        return this;
-      }
+      this.tenderId = Objects.requireNonNull(tenderId);
+      return this;
     }
 
     public Builder description(NLSText description)
     {
-      if (Objects.isNull(description))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.description = description;
-        return this;
-      }
+      this.description = Objects.requireNonNull(description);
+      return this;
     }
 
     public Builder currencyCode(String currencyCode)
     {
-      if (Objects.isNull(currencyCode))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.currencyCode = currencyCode;
-        return this;
-      }
+      this.currencyCode = Objects.requireNonNull(currencyCode);
+      return this;
     }
 
     public Builder attributes(Map<String, Object> attributes)
     {
-      if (Objects.isNull(attributes))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.attributes = attributes;
-        return this;
-      }
+      this.attributes = Objects.requireNonNull(attributes);
+      return this;
     }
 
     public Tender build()

@@ -58,7 +58,7 @@ public class CurrencyAmountTest
   {
     var currency = CurrencyAmount.newBuilder().build();
 
-    assertThrows(IllegalArgumentException.class, () -> CurrencyAmount.newBuilder().amount(null).build());
-    assertThrows(IllegalArgumentException.class, () -> CurrencyAmount.newBuilder().currency(null).build());
+    assertThrows(NullPointerException.class, () -> CurrencyAmount.newBuilder().amount(null).build());
+    assertThrows(NullPointerException.class, () -> CurrencyAmount.newBuilder().currency(null).build());
   }
 }

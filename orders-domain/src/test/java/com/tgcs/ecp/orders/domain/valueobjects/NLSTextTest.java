@@ -78,7 +78,7 @@ public class NLSTextTest
   {
     var nls = NLSText.newBuilder().build();
 
-    assertThrows(IllegalArgumentException.class, () -> NLSText.newBuilder().translations(null).build());
+    assertThrows(NullPointerException.class, () -> NLSText.newBuilder().translations(null).build());
     assertThrows(IllegalArgumentException.class, () -> nls.addTranslation(null, ""));
     assertThrows(IllegalArgumentException.class, () -> nls.addTranslation("", null));
     assertThrows(IllegalArgumentException.class, () -> nls.addTranslation(null, null));

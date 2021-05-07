@@ -97,41 +97,20 @@ public final class OrderTotal
 
     public Builder discountAmount(CurrencyAmount discountAmount)
     {
-      if (Objects.isNull(discountAmount))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.discountAmount = discountAmount;
-        return this;
-      }
+      this.discountAmount = Objects.requireNonNull(discountAmount);
+      return this;
     }
 
     public Builder grossAmount(CurrencyAmount grossAmount)
     {
-      if (Objects.isNull(grossAmount))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.grossAmount = grossAmount;
-        return this;
-      }
+      this.grossAmount = Objects.requireNonNull(grossAmount);
+      return this;
     }
 
     public Builder netAmount(CurrencyAmount netAmount)
     {
-      if (Objects.isNull(netAmount))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.netAmount = netAmount;
-        return this;
-      }
+      this.netAmount = Objects.requireNonNull(netAmount);
+      return this;
     }
 
     public Builder itemCount(int itemCount)
@@ -142,15 +121,8 @@ public final class OrderTotal
 
     public Builder taxes(List<Tax> taxes)
     {
-      if (Objects.isNull(taxes))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.taxes = taxes;
-        return this;
-      }
+      this.taxes = Objects.requireNonNull(taxes);
+      return this;
     }
 
     public OrderTotal build()

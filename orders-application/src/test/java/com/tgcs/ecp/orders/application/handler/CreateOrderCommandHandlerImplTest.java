@@ -5,22 +5,15 @@ import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
-import com.tgcs.ecp.orders.mapper.mapstruct.OrderMapperMapstructImpl;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 public class CreateOrderCommandHandlerImplTest extends BaseHandlerQueryTest
@@ -40,7 +33,7 @@ public class CreateOrderCommandHandlerImplTest extends BaseHandlerQueryTest
   @Test
   public void createOrderTest()
   {
-    when(service.createOrder(any())).thenReturn(new Order(new OrderId("123")));
+    when(service.createOrder(any())).thenReturn(Order.newBuilder().id(new OrderId("123")).build());
     when(repository.generateId()).thenReturn(new OrderId("123"));
     when(repository.save(any())).then(returnsFirstArg());
 

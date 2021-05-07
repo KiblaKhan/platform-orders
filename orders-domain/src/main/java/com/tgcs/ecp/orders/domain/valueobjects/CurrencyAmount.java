@@ -43,28 +43,14 @@ public final class CurrencyAmount
 
     public Builder currency(Currency currency)
     {
-      if (Objects.isNull(currency))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.currency = currency;
-        return this;
-      }
+      this.currency = Objects.requireNonNull(currency);
+      return this;
     }
 
     public Builder amount(BigDecimal amount)
     {
-      if (Objects.isNull(amount))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.amount = amount;
-        return this;
-      }
+      this.amount = Objects.requireNonNull(amount);
+      return this;
     }
 
     public CurrencyAmount build()

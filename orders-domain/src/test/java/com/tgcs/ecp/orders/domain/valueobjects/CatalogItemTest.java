@@ -139,17 +139,17 @@ public class CatalogItemTest
   @Test
   public void catalogItemExceptionTest()
   {
-    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().catalogId(null).build());
-    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().itemId(null).build());
-    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().description(null).build());
-    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().aliases(null).build());
-    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().minimumQuantity(null).build());
-    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().maximumQuantity(null).build());
-    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().salesUnitOfMeasure(null).build());
-    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().priceChangeMinimumAmount(null).build());
-    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().priceChangeMaximumAmount(null).build());
-    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().linkedItems(null).build());
-    assertThrows(IllegalArgumentException.class, () -> CatalogItem.newBuilder().attributes(null).build());
+    assertThrows(NullPointerException.class, () -> CatalogItem.newBuilder().catalogId(null).build());
+    assertThrows(NullPointerException.class, () -> CatalogItem.newBuilder().itemId(null).build());
+    assertThrows(NullPointerException.class, () -> CatalogItem.newBuilder().description(null).build());
+    assertThrows(NullPointerException.class, () -> CatalogItem.newBuilder().aliases(null).build());
+    assertThrows(NullPointerException.class, () -> CatalogItem.newBuilder().minimumQuantity(null).build());
+    assertThrows(NullPointerException.class, () -> CatalogItem.newBuilder().maximumQuantity(null).build());
+    assertThrows(NullPointerException.class, () -> CatalogItem.newBuilder().salesUnitOfMeasure(null).build());
+    assertThrows(NullPointerException.class, () -> CatalogItem.newBuilder().priceChangeMinimumAmount(null).build());
+    assertThrows(NullPointerException.class, () -> CatalogItem.newBuilder().priceChangeMaximumAmount(null).build());
+    assertThrows(NullPointerException.class, () -> CatalogItem.newBuilder().linkedItems(null).build());
+    assertThrows(NullPointerException.class, () -> CatalogItem.newBuilder().attributes(null).build());
   }
 
 }

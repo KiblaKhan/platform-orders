@@ -57,8 +57,8 @@ public class UnitOfMeasureTest
   @Test
   public void uomExceptionTest()
   {
-    assertThrows(IllegalArgumentException.class, () -> UnitOfMeasure.newBuilder().uom(null).build());
-    assertThrows(IllegalArgumentException.class, () -> UnitOfMeasure.newBuilder().description(null).build());
+    assertThrows(NullPointerException.class, () -> UnitOfMeasure.newBuilder().uom(null).build());
+    assertThrows(NullPointerException.class, () -> UnitOfMeasure.newBuilder().description(null).build());
   }
 
 }

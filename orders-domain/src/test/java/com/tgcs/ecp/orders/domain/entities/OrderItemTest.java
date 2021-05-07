@@ -6,7 +6,6 @@ import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
@@ -84,12 +83,12 @@ public class OrderItemTest
     String itemId = "123";
     var orderItem = new OrderItem(new OrderItemId(itemId));
 
-    assertThrows(IllegalArgumentException.class, () -> orderItem.setItem(null));
-    assertThrows(IllegalArgumentException.class, () -> orderItem.setUnitPrice(null));
-    assertThrows(IllegalArgumentException.class, () -> orderItem.setQuantity(null));
-    assertThrows(IllegalArgumentException.class, () -> orderItem.setGrossAmount(null));
-    assertThrows(IllegalArgumentException.class, () -> orderItem.setNetAmount(null));
-    assertThrows(IllegalArgumentException.class, () -> orderItem.setAttributes(null));
-    assertThrows(IllegalArgumentException.class, () -> orderItem.setTaxes(null));
+    assertThrows(NullPointerException.class, () -> orderItem.setItem(null));
+    assertThrows(NullPointerException.class, () -> orderItem.setUnitPrice(null));
+    assertThrows(NullPointerException.class, () -> orderItem.setQuantity(null));
+    assertThrows(NullPointerException.class, () -> orderItem.setGrossAmount(null));
+    assertThrows(NullPointerException.class, () -> orderItem.setNetAmount(null));
+    assertThrows(NullPointerException.class, () -> orderItem.setAttributes(null));
+    assertThrows(NullPointerException.class, () -> orderItem.setTaxes(null));
   }
 }

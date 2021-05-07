@@ -77,11 +77,11 @@ public class TaxTest
   @Test
   public void taxExceptionTest()
   {
-    assertThrows(IllegalArgumentException.class, () -> Tax.newBuilder().taxAmount(null).build());
-    assertThrows(IllegalArgumentException.class, () -> Tax.newBuilder().taxRate(null).build());
-    assertThrows(IllegalArgumentException.class, () -> Tax.newBuilder().rateType(null).build());
-    assertThrows(IllegalArgumentException.class, () -> Tax.newBuilder().taxGroup(null).build());
-    assertThrows(IllegalArgumentException.class, () -> Tax.newBuilder().indicator(null).build());
-    assertThrows(IllegalArgumentException.class, () -> Tax.newBuilder().attributes(null).build());
+    assertThrows(NullPointerException.class, () -> Tax.newBuilder().taxAmount(null).build());
+    assertThrows(NullPointerException.class, () -> Tax.newBuilder().taxRate(null).build());
+    assertThrows(NullPointerException.class, () -> Tax.newBuilder().rateType(null).build());
+    assertThrows(NullPointerException.class, () -> Tax.newBuilder().taxGroup(null).build());
+    assertThrows(NullPointerException.class, () -> Tax.newBuilder().indicator(null).build());
+    assertThrows(NullPointerException.class, () -> Tax.newBuilder().attributes(null).build());
   }
 }

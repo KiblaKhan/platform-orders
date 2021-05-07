@@ -105,15 +105,8 @@ public final class NLSText
 
     public Builder translations(List<TranslatedText> translations)
     {
-      if (Objects.isNull(translations))
-      {
-        throw new IllegalArgumentException();
-      }
-      else
-      {
-        this.translations = translations;
-        return this;
-      }
+      this.translations = Objects.requireNonNull(translations);
+      return this;
     }
 
     public NLSText build()

@@ -92,9 +92,9 @@ public class MetadataTest
   public void metadataExceptionTest()
   {
 
-    assertThrows(IllegalArgumentException.class, () -> Metadata.newBuilder().modelVersion(null).build());
-    assertThrows(IllegalArgumentException.class, () -> Metadata.newBuilder().creationTimestamp(null).build());
-    assertThrows(IllegalArgumentException.class, () -> Metadata.newBuilder().lastModificationTimestamp(null).build());
-    assertThrows(IllegalArgumentException.class, () -> Metadata.newBuilder().lastModificationUser(null).build());
+    assertThrows(NullPointerException.class, () -> Metadata.newBuilder().modelVersion(null).build());
+    assertThrows(NullPointerException.class, () -> Metadata.newBuilder().creationTimestamp(null).build());
+    assertThrows(NullPointerException.class, () -> Metadata.newBuilder().lastModificationTimestamp(null).build());
+    assertThrows(NullPointerException.class, () -> Metadata.newBuilder().lastModificationUser(null).build());
   }
 }

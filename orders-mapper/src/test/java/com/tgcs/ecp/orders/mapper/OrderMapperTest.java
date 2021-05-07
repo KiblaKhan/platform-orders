@@ -160,13 +160,15 @@ public class OrderMapperTest
         .itemCount(2)
         .build();
 
-    Order order = new Order(new OrderId(orderId));
-    order.setOrderState(OrderStateEnum.BASKET);
-    order.setItems(List.of(orderItem));
-    order.setPayments(List.of(orderPayment));
-    order.setMetadata(metadata);
-    order.setTotals(total);
-    order.setAttributes(additional);
+    var order = Order.newBuilder()
+            .id(new OrderId(orderId))
+            .orderState(OrderStateEnum.BASKET)
+            .items(List.of(orderItem))
+            .payments(List.of(orderPayment))
+            .metadata(metadata)
+            .totals(total)
+            .attributes(additional)
+            .build();
 
     var orderDto = mapper.convertToDto(order);
 
@@ -404,25 +406,44 @@ public class OrderMapperTest
   @Test
   public void mapperEnumToDtoTest()
   {
-    Order order = new Order(new OrderId(orderId));
-    order.setOrderState(OrderStateEnum.SUBMITTED);
+    var order = Order.newBuilder()
+            .id(new OrderId(orderId))
+            .orderState(OrderStateEnum.SUBMITTED)
+            .build();
+
     var orderDto = mapper.convertToDto(order);
     assertNotNull(orderDto);
     assertEquals(OrderDto.OrderStateEnum.SUBMITTED, orderDto.getOrderState());
 
-    order.setOrderState(OrderStateEnum.CANCELLED);
+    order = Order.newBuilder()
+            .id(new OrderId(orderId))
+            .orderState(OrderStateEnum.CANCELLED)
+            .build();
+
     orderDto = mapper.convertToDto(order);
     assertEquals(OrderDto.OrderStateEnum.CANCELLED, orderDto.getOrderState());
 
-    order.setOrderState(OrderStateEnum.CHECKOUT);
+    order = Order.newBuilder()
+            .id(new OrderId(orderId))
+            .orderState(OrderStateEnum.CHECKOUT)
+            .build();
+
     orderDto = mapper.convertToDto(order);
     assertEquals(OrderDto.OrderStateEnum.CHECKOUT, orderDto.getOrderState());
 
-    order.setOrderState(OrderStateEnum.EXPIRED);
+    order = Order.newBuilder()
+            .id(new OrderId(orderId))
+            .orderState(OrderStateEnum.EXPIRED)
+            .build();
+
     orderDto = mapper.convertToDto(order);
     assertEquals(OrderDto.OrderStateEnum.EXPIRED, orderDto.getOrderState());
 
-    order.setOrderState(OrderStateEnum.COMPLETED);
+    order = Order.newBuilder()
+            .id(new OrderId(orderId))
+            .orderState(OrderStateEnum.COMPLETED)
+            .build();
+
     orderDto = mapper.convertToDto(order);
     assertEquals(OrderDto.OrderStateEnum.COMPLETED, orderDto.getOrderState());
   }

@@ -45,15 +45,8 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setItem(CatalogItem catalogItem)
   {
-    if (Objects.isNull(catalogItem))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.catalogItem = catalogItem;
-      return this;
-    }
+    this.catalogItem = Objects.requireNonNull(catalogItem);
+    return this;
   }
 
   public CurrencyAmount getUnitPrice()
@@ -63,15 +56,8 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setUnitPrice(CurrencyAmount unitPrice)
   {
-    if (Objects.isNull(unitPrice))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.unitPrice = unitPrice;
-      return this;
-    }
+    this.unitPrice = Objects.requireNonNull(unitPrice);
+    return this;
   }
 
   public BigDecimal getQuantity()
@@ -81,15 +67,8 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setQuantity(BigDecimal quantity)
   {
-    if (Objects.isNull(quantity))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.quantity = quantity;
-      return this;
-    }
+    this.quantity = Objects.requireNonNull(quantity);
+    return this;
   }
 
   public CurrencyAmount getGrossAmount()
@@ -99,15 +78,8 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setGrossAmount(CurrencyAmount grossAmount)
   {
-    if (Objects.isNull(grossAmount))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.grossAmount = grossAmount;
-      return this;
-    }
+    this.grossAmount = Objects.requireNonNull(grossAmount);
+    return this;
   }
 
   public CurrencyAmount getNetAmount()
@@ -117,15 +89,8 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setNetAmount(CurrencyAmount netAmount)
   {
-    if (Objects.isNull(netAmount))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.netAmount = netAmount;
-      return this;
-    }
+    this.netAmount = Objects.requireNonNull(netAmount);
+    return this;
   }
 
   public List<Tax> getTaxes()
@@ -135,15 +100,8 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setTaxes(List<Tax> taxes)
   {
-    if (Objects.isNull(taxes))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.taxes = taxes;
-      return this;
-    }
+    this.taxes = Objects.requireNonNull(taxes);
+    return this;
   }
 
   public boolean isVoided()
@@ -164,14 +122,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public OrderItem setAttributes(Map<String, Object> attributes)
   {
-    if (Objects.isNull(attributes))
-    {
-      throw new IllegalArgumentException();
-    }
-    else
-    {
-      this.attributes = attributes;
-      return this;
-    }
+    this.attributes = Objects.requireNonNull(attributes);
+    return this;
   }
 }

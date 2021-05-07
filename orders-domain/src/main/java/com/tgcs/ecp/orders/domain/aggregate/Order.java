@@ -17,6 +17,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 {
@@ -27,16 +28,126 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   private Map<String, Object> attributes;
   private Metadata metadata;
 
-  public Order(OrderId id)
+  private Order(Builder builder)
   {
-    super(id);
-    this.items = new ArrayList<>();
-    this.payments = new ArrayList<>();
-    this.totals = OrderTotal.newBuilder().build();
-    this.orderState = OrderStateEnum.BASKET;
-    this.attributes = new HashMap<>();
-    this.metadata = Metadata.newBuilder().build();
+    super(builder.id);
+    this.items = builder.items;
+    this.payments = builder.payments;
+    this.totals = builder.totals;
+    this.orderState = builder.orderState;
+    this.attributes = builder.attributes;
+    this.metadata = builder.metadata;
   }
+
+  public static Builder newBuilder()
+  {
+    return new Builder();
+  }
+
+  protected boolean isOrderFinalized()
+  {
+    return orderState == OrderStateEnum.COMPLETED;
+  }
+
+  public List<OrderItem> getItems()
+  {
+    return Collections.unmodifiableList(items);
+  }
+
+  public List<OrderPayment> getPayments()
+  {
+    return Collections.unmodifiableList(payments);
+  }
+
+  public OrderTotal getTotals()
+  {
+    return totals;
+  }
+
+  public OrderStateEnum getOrderState()
+  {
+    return orderState;
+  }
+
+  public Map<String, Object> getAttributes()
+  {
+    return Collections.unmodifiableMap(attributes);
+  }
+
+  public Metadata getMetadata()
+  {
+    return metadata;
+  }
+
+  public static final class Builder
+  {
+    private OrderId id;
+    private List<OrderItem> items;
+    private List<OrderPayment> payments;
+    private OrderTotal totals;
+    private OrderStateEnum orderState;
+    private Map<String, Object> attributes;
+    private Metadata metadata;
+
+    private Builder()
+    {
+      this.id = null;
+      this.items = new ArrayList<>();
+      this.payments = new ArrayList<>();
+      this.totals = OrderTotal.newBuilder().build();
+      this.orderState = OrderStateEnum.BASKET;
+      this.attributes = new HashMap<>();
+      this.metadata = Metadata.newBuilder().build();
+    }
+
+    public Builder id(OrderId id)
+    {
+      this.id = Objects.requireNonNull(id);
+      return this;
+    }
+
+    public Builder items(List<OrderItem> items)
+    {
+      this.items = Objects.requireNonNull(items);
+      return this;
+    }
+
+    public Builder payments(List<OrderPayment> payments)
+    {
+      this.payments = Objects.requireNonNull(payments);
+      return this;
+    }
+
+    public Builder totals(OrderTotal totals)
+    {
+      this.totals = Objects.requireNonNull(totals);
+      return this;
+    }
+
+    public Builder orderState(OrderStateEnum orderState)
+    {
+      this.orderState = Objects.requireNonNull(orderState);
+      return this;
+    }
+
+    public Builder attributes(Map<String, Object> attributes)
+    {
+      this.attributes = Objects.requireNonNull(attributes);
+      return this;
+    }
+
+    public Builder metadata(Metadata metadata)
+    {
+      this.metadata = Objects.requireNonNull(metadata);
+      return this;
+    }
+
+    public Order build()
+    {
+      return new Order(this);
+    }
+  }
+
 
   public void addOrderItem(OrderItem orderItem)
   {
@@ -63,15 +174,11 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     updateTotals();
   }
 
-  protected boolean isOrderFinalized()
-  {
-    return orderState == OrderStateEnum.COMPLETED;
-  }
 
   protected boolean containsOrderItemId(OrderItemId orderItemId)
   {
     return items.stream()
-        .anyMatch(orderItem -> orderItem.getId().equals(orderItemId));
+            .anyMatch(orderItem -> orderItem.getId().equals(orderItemId));
   }
 
   protected void updateMetadata()
@@ -96,94 +203,4 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     totals = OrderTotal.newBuilder().itemCount(itemCount).netAmount(CurrencyAmount.newBuilder().amount(netAmount).build()).build();
   }
 
-  public List<OrderItem> getItems()
-  {
-    return Collections.unmodifiableList(items);
-  }
-
-  public Order setItems(List<OrderItem> items)
-  {
-    if (items == null)
-    {
-      throw new RuntimeException("items can not be null");
-    }
-    this.items = items;
-    return this;
-  }
-
-  public List<OrderPayment> getPayments()
-  {
-    return Collections.unmodifiableList(payments);
-  }
-
-  public Order setPayments(List<OrderPayment> payments)
-  {
-    if (payments == null)
-    {
-      throw new RuntimeException("payments can not be null");
-    }
-    this.payments = payments;
-    return this;
-  }
-
-  public OrderTotal getTotals()
-  {
-    return totals;
-  }
-
-  public Order setTotals(OrderTotal totals)
-  {
-    if (totals == null)
-    {
-      throw new RuntimeException("totals can not be null");
-    }
-    this.totals = totals;
-    return this;
-  }
-
-  public OrderStateEnum getOrderState()
-  {
-    return orderState;
-  }
-
-  public Order setOrderState(OrderStateEnum orderState)
-  {
-    if (orderState == null)
-    {
-      throw new RuntimeException("orderState can not be null");
-    }
-
-    this.orderState = orderState;
-    return this;
-  }
-
-  public Map<String, Object> getAttributes()
-  {
-    return Collections.unmodifiableMap(attributes);
-  }
-
-  public Order setAttributes(HashMap<String, Object> attributes)
-  {
-    if (attributes == null)
-    {
-      throw new RuntimeException("attributes can not be null");
-    }
-    this.attributes = attributes;
-    return this;
-  }
-
-  public Metadata getMetadata()
-  {
-    return metadata;
-  }
-
-  public Order setMetadata(Metadata metadata)
-  {
-    if (metadata == null)
-    {
-      throw new RuntimeException("metadata can not be null");
-    }
-    this.metadata = metadata;
-    return this;
-  }
 }

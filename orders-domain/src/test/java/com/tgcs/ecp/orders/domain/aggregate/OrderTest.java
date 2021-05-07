@@ -25,7 +25,7 @@ public class OrderTest
   @Test
   public void orderConstructorTest()
   {
-    var order = new Order(new OrderId("123"));
+    var order = Order.newBuilder().id(new OrderId("123")).build();
     assertEquals(new OrderId("123"), order.getId());
     assertNotNull(order.getItems());
     assertNotNull(order.getPayments());
@@ -40,15 +40,18 @@ public class OrderTest
   @Test
   public void addNullOrderItemThrows()
   {
-    var order = new Order(new OrderId("123"));
+    var order = Order.newBuilder().id(new OrderId("123")).build();
     assertThrows(IllegalArgumentException.class, () -> order.addOrderItem(null));
   }
 
   @Test
   public void addOrderItemToFinalizedOrder()
   {
-    var order = new Order(new OrderId("123"))
-        .setOrderState(OrderStateEnum.COMPLETED);
+    var order = Order.newBuilder()
+            .id(new OrderId("123"))
+            .orderState(OrderStateEnum.COMPLETED)
+            .build();
+
     var od = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
 
     assertThrows(RuntimeException.class, () -> order.addOrderItem(od));
@@ -57,7 +60,7 @@ public class OrderTest
   @Test
   public void addSingleOrderItemOkay()
   {
-    var order = new Order(new OrderId("123"));
+    var order = Order.newBuilder().id(new OrderId("123")).build();
     var od = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
 
     order.addOrderItem(od);
@@ -74,7 +77,7 @@ public class OrderTest
   @Test
   public void addMultipleOrderItemsOkay()
   {
-    var order = new Order(new OrderId("123"));
+    var order = Order.newBuilder().id(new OrderId("123")).build();
     var od1 = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
     var od2 = createDummyOrderItem("n2", BigDecimal.valueOf(0.5), BigDecimal.valueOf(5));
 
@@ -93,7 +96,7 @@ public class OrderTest
   @Test
   public void addSameOrderItemTwiceFails()
   {
-    var order = new Order(new OrderId("123"));
+    var order = Order.newBuilder().id(new OrderId("123")).build();
     var od1 = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
     var od2 = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
 
@@ -104,51 +107,58 @@ public class OrderTest
   @Test
   public void setItemsNull()
   {
-    var order = new Order(new OrderId("123"));
-    assertThrows(RuntimeException.class, () -> order.setItems(null));
+    assertThrows(RuntimeException.class, () -> Order.newBuilder()
+            .id(new OrderId("123"))
+            .items(null)
+            .build());
   }
 
   @Test
   public void setItems()
   {
-    var order = new Order(new OrderId("123"));
     var items = new ArrayList<OrderItem>();
 
-    order.setItems(items);
+    var order = Order.newBuilder()
+            .id(new OrderId("123"))
+            .items(items)
+            .build();
+
     assertEquals(items, order.getItems());
   }
 
   @Test
   public void setPaymentsNull()
   {
-    var order = new Order(new OrderId("123"));
-    assertThrows(RuntimeException.class, () -> order.setPayments(null));
+    assertThrows(RuntimeException.class, () -> Order.newBuilder()
+            .id(new OrderId("123"))
+            .payments(null).build());
   }
 
   @Test
   public void setPayments()
   {
-    var order = new Order(new OrderId("123"));
     var payments = new ArrayList<OrderPayment>();
+    var order = Order.newBuilder().id(new OrderId("123")).payments(payments).build();
 
-    order.setPayments(payments);
     assertEquals(payments, order.getPayments());
   }
 
   @Test
   public void setMetadataNull()
   {
-    var order = new Order(new OrderId("123"));
-    assertThrows(RuntimeException.class, () -> order.setMetadata(null));
+    assertThrows(RuntimeException.class, () -> Order.newBuilder()
+            .id(new OrderId("123"))
+            .metadata(null).build());
   }
 
   @Test
   public void setMetadata()
   {
-    var order = new Order(new OrderId("123"));
-
     var metadata = Metadata.newBuilder().build();
-    order.setMetadata(metadata);
+    var order = Order.newBuilder()
+            .id(new OrderId("123"))
+            .metadata(metadata)
+            .build();
 
     assertEquals(metadata, order.getMetadata());
   }
@@ -156,34 +166,40 @@ public class OrderTest
   @Test
   public void setTotalsNull()
   {
-    var order = new Order(new OrderId("123"));
-    assertThrows(RuntimeException.class, () -> order.setTotals(null));
+    assertThrows(RuntimeException.class, () -> Order.newBuilder()
+            .id(new OrderId("123"))
+            .totals(null)
+            .build());
   }
 
   @Test
   public void setTotals()
   {
-    var order = new Order(new OrderId("123"));
     var totals = OrderTotal.newBuilder().build();
+    var order = Order.newBuilder()
+            .id(new OrderId("123"))
+            .totals(totals)
+            .build();
 
-    order.setTotals(totals);
     assertEquals(totals, order.getTotals());
   }
 
   @Test
   public void setAttributesNull()
   {
-    var order = new Order(new OrderId("123"));
-    assertThrows(RuntimeException.class, () -> order.setAttributes(null));
+    assertThrows(RuntimeException.class, () -> Order.newBuilder()
+            .id(new OrderId("123"))
+            .attributes(null)
+            .build());
   }
 
   @Test
   public void testSetAttributes()
   {
-    var order = new Order(new OrderId("123"));
     var map = new HashMap<String, Object>();
-
-    order.setAttributes(map);
+    var order = Order.newBuilder()
+            .id(new OrderId("123"))
+            .attributes(map).build();
 
     assertEquals(map, order.getAttributes());
   }
@@ -191,15 +207,19 @@ public class OrderTest
   @Test
   public void setOrderStateNull()
   {
-    var order = new Order(new OrderId("123"));
-    assertThrows(RuntimeException.class, () -> order.setOrderState(null));
+    assertThrows(RuntimeException.class, () -> Order.newBuilder()
+            .id(new OrderId("123"))
+            .orderState(null)
+            .build());
   }
 
   @Test
   public void setOrderState()
   {
-    var order = new Order(new OrderId("123"));
-    order.setOrderState(OrderStateEnum.SUBMITTED);
+    var order = Order.newBuilder()
+            .id(new OrderId("123"))
+            .orderState(OrderStateEnum.SUBMITTED)
+            .build();
 
     assertEquals(OrderStateEnum.SUBMITTED, order.getOrderState());
   }
