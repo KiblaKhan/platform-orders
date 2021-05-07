@@ -7,14 +7,10 @@ import com.tgcs.ecp.orders.api.handler.OrdersCommandDispatcher;
 import com.tgcs.ecp.orders.api.handler.OrdersCommandHandler;
 import com.tgcs.ecp.orders.api.handler.OrdersQueryDispatcher;
 import com.tgcs.ecp.orders.api.handler.OrdersQueryHandler;
-import com.tgcs.ecp.orders.application.OrderItemFactoryImpl;
-import com.tgcs.ecp.orders.application.OrderFactoryImpl;
 import com.tgcs.ecp.orders.application.handler.AddItemToOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.CreateOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.GetOrderQueryHandlerImpl;
-import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
-import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.factory.OrderFactory;
 import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
@@ -72,19 +68,5 @@ public class OrdersApplicationServiceAutoConfig
     var handler = new GetOrderQueryHandlerImpl(repository, mapper);
     dispatcher.registerHandler((OrdersQueryHandler) handler);
     return handler;
-  }
-
-  @Bean
-  OrderItemFactory orderItemFactory(ItemService itemService, PriceService priceService)
-  {
-    logger.debug("Create OrderItemFactory");
-    return new OrderItemFactoryImpl(itemService, priceService);
-  }
-
-  @Bean
-  OrderFactory ordersFactory(OrdersRepository repository)
-  {
-    logger.debug("Create OrdersFactory");
-    return new OrderFactoryImpl(repository);
   }
 }

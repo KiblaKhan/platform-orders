@@ -1,8 +1,11 @@
-package com.tgcs.ecp.orders.application;
+package com.tgcs.ecp.orders.domain.factory;
 
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
+import com.tgcs.ecp.orders.domain.factory.OrderItemFactoryImpl;
+import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.domain.ids.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import org.junit.jupiter.api.Assertions;
@@ -31,12 +34,16 @@ public class OrderItemFactoryImplTest
   @MockBean
   private PriceService priceService;
 
+  @MockBean
+  private StringIdGenerator stringIdGenerator;
+
   @Autowired
   private OrderItemFactoryImpl orderItemFactory;
 
   @Test
   public void createOrderItemTest()
   {
+    OrderItemId orderItemId = new OrderItemId("123");
     String catalogId = "1";
     String itemId = "1";
 
@@ -49,9 +56,11 @@ public class OrderItemFactoryImplTest
 
     when(itemService.getItem(anyString(), anyString())).thenReturn(catalogItem);
     when(priceService.getUnitPrice(anyString(), anyString())).thenReturn(amount);
+    when(stringIdGenerator.generateId()).thenReturn("123");
 
     OrderItem orderItem = orderItemFactory.create(catalogId, itemId);
     assertNotNull(orderItem);
+    assertEquals(orderItemId, orderItem.getId());
     assertEquals(catalogId, orderItem.getItem().getCatalogId());
     assertEquals(itemId, orderItem.getItem().getItemId());
     assertEquals("EUR", orderItem.getUnitPrice().getCurrency().getCurrencyCode());
@@ -62,10 +71,11 @@ public class OrderItemFactoryImplTest
   public void createOrderItemExceptionTest()
   {
     when(itemService.getItem(anyString(), anyString())).thenThrow(new RuntimeException("Item not found!"));
+    when(stringIdGenerator.generateId()).thenReturn("123");
 
     try
     {
-      OrderItem orderItem = orderItemFactory.create("1", "999");
+      orderItemFactory.create("1", "999");
       Assertions.fail("Exception was not thrown");
     }
     catch (Exception ex)

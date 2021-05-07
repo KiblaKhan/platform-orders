@@ -1,6 +1,5 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -19,7 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@EnableAutoConfiguration
 @ExtendWith(SpringExtension.class)
 public class CatalogItemTest
 {

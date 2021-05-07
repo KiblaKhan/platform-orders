@@ -1,6 +1,8 @@
 package com.tgcs.ecp.orders.repository.mongodb;
 
 import com.tgcs.ecp.orders.domain.aggregate.Order;
+import com.tgcs.ecp.orders.domain.api.ItemService;
+import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.junit.jupiter.api.Test;
@@ -8,6 +10,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.mock.mockito.MockBeans;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -18,15 +22,19 @@ import org.testcontainers.junit.jupiter.Container;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 @ExtendWith(SpringExtension.class)
 @EnableAutoConfiguration
 @SpringBootTest(classes = {OrdersRepositoryImplTest.class})
+@MockBeans({
+    @MockBean(ItemService.class),
+    @MockBean(PriceService.class)
+})
 public class OrdersRepositoryImplTest
 {
   @Container
@@ -34,6 +42,9 @@ public class OrdersRepositoryImplTest
 
   @Autowired
   OrdersRepository repository;
+
+  @Autowired
+  MongoStringIdGeneratorImpl stringIdGenerator;
 
   @DynamicPropertySource
   public static void setProperties(DynamicPropertyRegistry registry)
@@ -48,19 +59,13 @@ public class OrdersRepositoryImplTest
   @Test
   public void generateIdTest()
   {
-    var newId1 = repository.generateId();
-    var newId2 = repository.generateId();
-
-    assertNotNull(newId1);
-    assertTrue(newId1.hasValue());
-    assertNotNull(newId1.getValue());
-    assertNotEquals(newId1, newId2);
+    assertThrows(UnsupportedOperationException.class, () -> repository.generateId());
   }
 
   @Test
   public void saveTest()
   {
-    var orderId = repository.generateId();
+    var orderId = new OrderId(stringIdGenerator.generateId());
     var order = new Order(orderId);
     var result = repository.save(order);
 
@@ -77,7 +82,7 @@ public class OrdersRepositoryImplTest
   @Test
   public void deleteByIdTest()
   {
-    var orderId = repository.generateId();
+    var orderId = new OrderId(stringIdGenerator.generateId());
     var order = new Order(orderId);
 
     repository.save(order);
@@ -96,7 +101,7 @@ public class OrdersRepositoryImplTest
   @Test
   public void findByIdTest()
   {
-    var orderId = repository.generateId();
+    var orderId = new OrderId(stringIdGenerator.generateId());
     var order = new Order(orderId);
     var result = repository.save(order);
 

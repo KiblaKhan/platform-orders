@@ -1,7 +1,9 @@
 package com.tgcs.ecp.orders.repository.mongodb.config;
 
+import com.tgcs.ecp.orders.domain.ids.StringIdGenerator;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
+import com.tgcs.ecp.orders.repository.mongodb.MongoStringIdGeneratorImpl;
 import com.tgcs.ecp.orders.repository.mongodb.OrdersRepositoryImpl;
 import com.tgcs.ecp.orders.repository.mongodb.SpringDataOrdersRepository;
 import org.slf4j.Logger;
@@ -26,13 +28,19 @@ public class OrdersMongodbRepositoryAutoConfig
   private static final Logger logger = LoggerFactory.getLogger(OrdersMongodbRepositoryAutoConfig.class);
 
   @Bean
+  StringIdGenerator stringIdGenerator()
+  {
+    return new MongoStringIdGeneratorImpl();
+  }
+
+  @Bean
   OrdersRepository ordersRepository(SpringDataOrdersRepository repository, OrderMapper mapper)
   {
     logger.debug("Creating Mongodb OrdersRepository");
     return new OrdersRepositoryImpl(repository, mapper);
   }
 
-  // TODO: these kind of custom conversions that apply to all services should be moved to a common framework layer.
+  // TODO: these kind of custom conversions that apply to all services should be moved to a common framework layer. See B-61621
   @Bean
   public MongoCustomConversions mongoCustomConversions()
   {

@@ -3,8 +3,6 @@ package com.tgcs.ecp.orders.domain.service;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 
 public class NotImplementedMethodTest
 {
@@ -14,11 +12,11 @@ public class NotImplementedMethodTest
   {
     var service = new OrdersDomainServiceImpl();
 
-    assertThrows(UnsupportedOperationException.class, () -> service.cancelOrder(any()));
-    assertThrows(UnsupportedOperationException.class, () -> service.voidItemOnOrder(any(), anyInt(), any()));
-    assertThrows(UnsupportedOperationException.class, () -> service.changeItemQuantity(any(), anyInt(), any()));
-    assertThrows(UnsupportedOperationException.class, () -> service.changeItemUnitPrice(any(), anyInt(), any()));
-    assertThrows(UnsupportedOperationException.class, () -> service.addPaymentToOrder(any(), anyInt(), any(), any()));
-    assertThrows(UnsupportedOperationException.class, () -> service.voidPaymentOnOrder(any(), anyInt(), any()));
+    assertThrows(UnsupportedOperationException.class, () -> service.cancelOrder(null));
+    assertThrows(UnsupportedOperationException.class, () -> service.voidItemOnOrder(null, 0, null));
+    assertThrows(UnsupportedOperationException.class, () -> service.changeItemQuantity(null, 0, null));
+    assertThrows(UnsupportedOperationException.class, () -> service.changeItemUnitPrice(null, 0, null));
+    assertThrows(UnsupportedOperationException.class, () -> service.addPaymentToOrder(null, 0, null, null));
+    assertThrows(UnsupportedOperationException.class, () -> service.voidPaymentOnOrder(null, 0, null));
   }
 }
