@@ -3,7 +3,7 @@ package com.tgcs.ecp.orders.domain.valueobjects;
 import java.time.OffsetDateTime;
 import java.util.Objects;
 
-public class Metadata
+public final class Metadata
 {
   private String modelVersion;
   private int entityVersion;

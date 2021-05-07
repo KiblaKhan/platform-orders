@@ -2,7 +2,7 @@ package com.tgcs.ecp.orders.domain.valueobjects;
 
 import java.util.Objects;
 
-public class UnitOfMeasure
+public final class UnitOfMeasure
 {
   private String uom;
   private NLSText description;

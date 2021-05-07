@@ -77,8 +77,8 @@ public class CatalogItemTest
     assertEquals(Currency.getInstance("EUR"), catalogItem.getPriceChangeMaximumAmount().getCurrency());
     assertEquals(Currency.getInstance("EUR"), catalogItem.getPriceChangeMinimumAmount().getCurrency());
     assertFalse(catalogItem.isBlockedForSale());
-    assertEquals(BigDecimal.ZERO, catalogItem.getCustomerMinimumAge());
-    assertEquals(BigDecimal.ZERO, catalogItem.getOperatorMinimumAge());
+    assertEquals(0, catalogItem.getCustomerMinimumAge());
+    assertEquals(0, catalogItem.getOperatorMinimumAge());
     assertEquals(ArrayList.class, catalogItem.getLinkedItems().getClass());
     assertFalse(catalogItem.isDepositItem());
     assertEquals(HashMap.class, catalogItem.getAttributes().getClass());
@@ -88,8 +88,8 @@ public class CatalogItemTest
             .setCatalogId(catalogId)
             .setDescription(itemDescription)
             .setBlockedForSale(true)
-            .setCustomerMinimumAge(BigDecimal.valueOf(21))
-            .setOperatorMinimumAge(BigDecimal.TEN)
+            .setCustomerMinimumAge(21)
+            .setOperatorMinimumAge(10)
             .setDepositItem(false)
             .setMaximumQuantity(BigDecimal.valueOf(100))
             .setMinimumQuantity(BigDecimal.valueOf(5))
@@ -111,8 +111,8 @@ public class CatalogItemTest
     assertEquals(itemDescription, catalogItem.getDescription());
     assertEquals(itemUnitDescription, catalogItem.getDescription().getText(languageCode));
     assertTrue(catalogItem.isBlockedForSale());
-    assertEquals(BigDecimal.valueOf(21), catalogItem.getCustomerMinimumAge());
-    assertEquals(BigDecimal.TEN, catalogItem.getOperatorMinimumAge());
+    assertEquals(21, catalogItem.getCustomerMinimumAge());
+    assertEquals(10, catalogItem.getOperatorMinimumAge());
     assertFalse(catalogItem.isDepositItem());
     assertEquals(BigDecimal.valueOf(100), catalogItem.getMaximumQuantity());
     assertEquals(BigDecimal.valueOf(5), catalogItem.getMinimumQuantity());
@@ -160,8 +160,6 @@ public class CatalogItemTest
     assertThrows(IllegalArgumentException.class, () -> catalogItem.setSalesUnitOfMeasure(null));
     assertThrows(IllegalArgumentException.class, () -> catalogItem.setPriceChangeMinimumAmount(null));
     assertThrows(IllegalArgumentException.class, () -> catalogItem.setPriceChangeMaximumAmount(null));
-    assertThrows(IllegalArgumentException.class, () -> catalogItem.setCustomerMinimumAge(null));
-    assertThrows(IllegalArgumentException.class, () -> catalogItem.setOperatorMinimumAge(null));
     assertThrows(IllegalArgumentException.class, () -> catalogItem.setLinkedItems(null));
     assertThrows(IllegalArgumentException.class, () -> catalogItem.setAttributes(null));
   }

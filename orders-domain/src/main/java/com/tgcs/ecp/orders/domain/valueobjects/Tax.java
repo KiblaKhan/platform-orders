@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Objects;
 
-public class Tax
+public final class Tax
 {
   private CurrencyAmount taxAmount;
   private BigDecimal taxRate;

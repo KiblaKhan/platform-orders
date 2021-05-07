@@ -593,10 +593,10 @@ components:
           type: boolean
           description: Item blocked for sale
         customerMinimumAge:
-          type: number
+          type: integer
           description: Customer minimum age for item sale
         operatorMinimumAge:
-          type: number
+          type: integer
           description: Operator minimum age for item sale
         linkedItems:
           type: array

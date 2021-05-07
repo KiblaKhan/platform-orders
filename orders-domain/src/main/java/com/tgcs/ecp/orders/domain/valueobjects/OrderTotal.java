@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class OrderTotal
+public final class OrderTotal
 {
   private CurrencyAmount discountAmount;
   private CurrencyAmount grossAmount;

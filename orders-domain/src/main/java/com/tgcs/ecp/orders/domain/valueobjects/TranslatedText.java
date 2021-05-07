@@ -3,21 +3,20 @@ package com.tgcs.ecp.orders.domain.valueobjects;
 import java.util.Locale;
 import java.util.Objects;
 
-public class TranslatedText
+public final class TranslatedText
 {
   private String languageCode;
   private String text;
-
-  public TranslatedText()
-  {
-    this.languageCode = "";
-    this.text = "";
-  }
 
   public TranslatedText(String languageCode, String text)
   {
     this.languageCode = languageCode;
     this.text = text;
+  }
+
+  public TranslatedText()
+  {
+    this("", "");
   }
 
   public String getLanguageCode()
