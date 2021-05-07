@@ -5,10 +5,13 @@ import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
+import com.tgcs.ecp.orders.domain.ids.CatalogId;
+import com.tgcs.ecp.orders.domain.ids.ItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.domain.ids.StringIdGenerator;
+import com.tgcs.ecp.orders.domain.ids.TenderId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
@@ -102,8 +105,8 @@ public class OrderMapperTest
   public void convertToDtoTest()
   {
     CatalogItem catalogItem = CatalogItem.newBuilder()
-        .catalogId(catalogId)
-        .itemId(itemId)
+        .catalogId(new CatalogId(catalogId))
+        .itemId(new ItemId(itemId))
         .description((NLSText.newBuilder().build().addTranslation(languageCode, itemDescription)))
         .depositItem(false)
         .blockedForSale(false)
@@ -135,7 +138,7 @@ public class OrderMapperTest
 
     Tender tender = Tender.newBuilder()
         .description((NLSText.newBuilder().build().addTranslation(languageCode, tenderDescription)))
-        .tenderId(tenderId)
+        .tenderId(new TenderId(tenderId))
         .currencyCode(currencyCode)
         .attributes(additional)
         .build();
@@ -368,8 +371,8 @@ public class OrderMapperTest
     assertEquals(additional, orderItemTax.getAttributes());
 
     var catalogItem = orderItem.getItem();
-    assertEquals(catalogId, catalogItem.getCatalogId());
-    assertEquals(itemId, catalogItem.getItemId());
+    assertEquals(catalogId, catalogItem.getCatalogId().getValue());
+    assertEquals(itemId, catalogItem.getItemId().getValue());
     assertNotNull(catalogItem.getDescription().getText(languageCode));
     assertEquals(languageCode, catalogItem.getDescription().getTranslations().get(0).getLanguageCode());
     assertEquals(itemDescription, catalogItem.getDescription().getText(languageCode));
@@ -394,7 +397,7 @@ public class OrderMapperTest
     assertEquals(additional, orderPayment.getAttributes());
 
     var tender = orderPayment.getTender();
-    assertEquals(tenderId, tender.getTenderId());
+    assertEquals(tenderId, tender.getTenderId().getValue());
     assertEquals(currencyCode, tender.getCurrencyCode());
     assertNotNull(tender.getDescription().getText(languageCode));
     assertEquals(languageCode, catalogItem.getDescription().getTranslations().get(0).getLanguageCode());

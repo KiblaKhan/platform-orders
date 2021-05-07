@@ -3,7 +3,8 @@ package com.tgcs.ecp.orders.domain.factory;
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
-import com.tgcs.ecp.orders.domain.factory.OrderItemFactoryImpl;
+import com.tgcs.ecp.orders.domain.ids.CatalogId;
+import com.tgcs.ecp.orders.domain.ids.ItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.ids.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
@@ -48,8 +49,8 @@ public class OrderItemFactoryImplTest
     String itemId = "1";
 
     CatalogItem catalogItem = CatalogItem.newBuilder()
-            .catalogId(catalogId)
-            .itemId(itemId)
+            .catalogId(new CatalogId(catalogId))
+            .itemId(new ItemId(itemId))
             .build();
 
     CurrencyAmount amount = CurrencyAmount.newBuilder().currency(Currency.getInstance("EUR")).amount(BigDecimal.ONE).build();
@@ -61,8 +62,8 @@ public class OrderItemFactoryImplTest
     OrderItem orderItem = orderItemFactory.create(catalogId, itemId);
     assertNotNull(orderItem);
     assertEquals(orderItemId, orderItem.getId());
-    assertEquals(catalogId, orderItem.getItem().getCatalogId());
-    assertEquals(itemId, orderItem.getItem().getItemId());
+    assertEquals(catalogId, orderItem.getItem().getCatalogId().getValue());
+    assertEquals(itemId, orderItem.getItem().getItemId().getValue());
     assertEquals("EUR", orderItem.getUnitPrice().getCurrency().getCurrencyCode());
     assertEquals(new BigDecimal(1), orderItem.getUnitPrice().getAmount());
   }

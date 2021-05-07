@@ -1,5 +1,8 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
+import com.tgcs.ecp.orders.domain.ids.CatalogId;
+import com.tgcs.ecp.orders.domain.ids.ItemId;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -10,8 +13,8 @@ import java.util.Objects;
 
 public final class CatalogItem
 {
-  private final String catalogId;
-  private final String itemId;
+  private final CatalogId catalogId;
+  private final ItemId itemId;
   private final NLSText description;
   private final List<String> aliases;
   private final boolean quantityRequired;
@@ -60,12 +63,12 @@ public final class CatalogItem
     return new Builder();
   }
 
-  public String getCatalogId()
+  public CatalogId getCatalogId()
   {
     return catalogId;
   }
 
-  public String getItemId()
+  public ItemId getItemId()
   {
     return itemId;
   }
@@ -206,8 +209,8 @@ public final class CatalogItem
 
   public static final class Builder
   {
-    private String catalogId;
-    private String itemId;
+    private CatalogId catalogId;
+    private ItemId itemId;
     private NLSText description;
     private List<String> aliases;
     private boolean quantityRequired;
@@ -229,8 +232,8 @@ public final class CatalogItem
 
     private Builder()
     {
-      this.catalogId = "";
-      this.itemId = "";
+      this.catalogId = null;
+      this.itemId = null;
       this.description = NLSText.newBuilder().build();
       this.aliases = new ArrayList<>();
       this.quantityRequired = false;
@@ -251,13 +254,13 @@ public final class CatalogItem
       this.attributes = new HashMap<>();
     }
 
-    public Builder catalogId(String catalogId)
+    public Builder catalogId(CatalogId catalogId)
     {
       this.catalogId = Objects.requireNonNull(catalogId);
       return this;
     }
 
-    public Builder itemId(String itemId)
+    public Builder itemId(ItemId itemId)
     {
       this.itemId = Objects.requireNonNull(itemId);
       return this;

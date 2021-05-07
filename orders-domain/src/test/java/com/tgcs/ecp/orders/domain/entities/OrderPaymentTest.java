@@ -1,11 +1,11 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
+import com.tgcs.ecp.orders.domain.ids.TenderId;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
@@ -23,15 +23,15 @@ public class OrderPaymentTest
   @Test
   public void orderPaymentTest()
   {
-    String paymentId = "123";
-    String tenderId = "66";
+    OrderPaymentId paymentId = new OrderPaymentId("123");
+    TenderId tenderId = new TenderId("66");
     var tender = Tender.newBuilder().tenderId(tenderId).build();
     var authorizedAmount = CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build();
     HashMap<String, Object> attributes = new HashMap<>();
     attributes.put("ciao", "test");
 
 
-    var orderPayment = new OrderPayment(new OrderPaymentId(paymentId));
+    var orderPayment = new OrderPayment(paymentId);
 
     assertNotNull(orderPayment);
 

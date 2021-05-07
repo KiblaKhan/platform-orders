@@ -1,5 +1,7 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
+import com.tgcs.ecp.orders.domain.ids.TenderId;
+
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -7,7 +9,7 @@ import java.util.Objects;
 
 public final class Tender
 {
-  private final String tenderId;
+  private final TenderId tenderId;
   private final NLSText description;
   private final String currencyCode;
   private final Map<String, Object> attributes;
@@ -25,7 +27,7 @@ public final class Tender
     return new Builder();
   }
 
-  public String getTenderId()
+  public TenderId getTenderId()
   {
     return tenderId;
   }
@@ -72,20 +74,20 @@ public final class Tender
 
   public static final class Builder
   {
-    private String tenderId;
+    private TenderId tenderId;
     private NLSText description;
     private String currencyCode;
     private Map<String, Object> attributes;
 
     private Builder()
     {
-      this.tenderId = "";
+      this.tenderId = null;
       this.description = NLSText.newBuilder().build();
       this.currencyCode = "";
       this.attributes = new HashMap<>();
     }
 
-    public Builder tenderId(String tenderId)
+    public Builder tenderId(TenderId tenderId)
     {
       this.tenderId = Objects.requireNonNull(tenderId);
       return this;

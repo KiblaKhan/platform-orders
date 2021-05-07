@@ -3,9 +3,12 @@ package com.tgcs.ecp.orders.mapper.mapstruct;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
+import com.tgcs.ecp.orders.domain.ids.CatalogId;
+import com.tgcs.ecp.orders.domain.ids.ItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
+import com.tgcs.ecp.orders.domain.ids.TenderId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.NLSText;
@@ -92,6 +95,45 @@ public interface OrderMapperMapstruct extends OrderMapper
   {
     return value.getValue();
   }
+
+  @Mapping(target = "value", source = ".")
+  default TenderId convertStringToTenderId(String value)
+  {
+    return new TenderId(value);
+  }
+
+  @Mapping(target = ".", source = "value")
+  default String convertTenderIdToString(TenderId value)
+  {
+    return value.getValue();
+  }
+
+  @Mapping(target = "value", source = ".")
+  default ItemId convertStringToItemId(String value)
+  {
+    return new ItemId(value);
+  }
+
+  @Mapping(target = ".", source = "value")
+  default String convertItemIdToString(ItemId value)
+  {
+    return value.getValue();
+  }
+
+  @Mapping(target = "value", source = ".")
+  default CatalogId convertStringToCatalogId(String value)
+  {
+    return new CatalogId(value);
+  }
+
+  @Mapping(target = ".", source = "value")
+  default String convertCatalogIdToString(CatalogId value)
+  {
+    return value.getValue();
+  }
+
+
+
   //endregion
 
   //region utility methods for CurrencyAmount

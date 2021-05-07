@@ -2,6 +2,7 @@ package com.tgcs.ecp.orders.domain.aggregate;
 
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
+import com.tgcs.ecp.orders.domain.ids.ItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
@@ -227,7 +228,7 @@ public class OrderTest
   private OrderItem createDummyOrderItem(String orderItemId, BigDecimal unitPrice, BigDecimal quantity)
   {
     return new OrderItem(new OrderItemId(orderItemId))
-        .setItem(CatalogItem.newBuilder().itemId("item").build())
+        .setItem(CatalogItem.newBuilder().itemId(new ItemId("item")).build())
         .setUnitPrice(CurrencyAmount.newBuilder().amount(unitPrice).currency(Currency.getInstance("EUR")).build())
         .setQuantity(quantity);
   }

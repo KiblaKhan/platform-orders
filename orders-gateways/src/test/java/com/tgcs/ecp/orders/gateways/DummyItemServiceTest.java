@@ -3,9 +3,7 @@ package com.tgcs.ecp.orders.gateways;
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.ids.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
-import com.tgcs.ecp.orders.gateways.service.DummyItemServiceImpl;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,8 +28,8 @@ public class DummyItemServiceTest
   {
     CatalogItem item = itemService.getItem("1", "1");
     assertNotNull(item);
-    assertEquals("1", item.getCatalogId());
-    assertEquals("1", item.getItemId());
+    assertEquals("1", item.getCatalogId().getValue());
+    assertEquals("1", item.getItemId().getValue());
     assertNotEquals("", item.getDescription().getText("en"));
   }
 

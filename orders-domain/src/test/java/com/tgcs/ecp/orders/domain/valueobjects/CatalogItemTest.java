@@ -1,8 +1,9 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
+import com.tgcs.ecp.orders.domain.ids.CatalogId;
+import com.tgcs.ecp.orders.domain.ids.ItemId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
@@ -15,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -24,8 +26,8 @@ public class CatalogItemTest
   @Test
   public void catalogItemTest()
   {
-    String catalogItemId = "123";
-    String catalogId = "66";
+    ItemId catalogItemId = new ItemId("123");
+    CatalogId catalogId = new CatalogId("66");
     String languageCode = "en";
     String itemUnitDescription = "item description test";
     String uomUnitDescription = "one piece of item";
@@ -46,8 +48,8 @@ public class CatalogItemTest
     var catalogItem = CatalogItem.newBuilder().build();
     assertNotNull(catalogItem);
 
-    assertEquals("", catalogItem.getCatalogId());
-    assertEquals("", catalogItem.getItemId());
+    assertNull(catalogItem.getCatalogId());
+    assertNull(catalogItem.getItemId());
     assertEquals(NLSText.class, catalogItem.getDescription().getClass());
     assertNotNull(catalogItem.getAliases());
     assertFalse(catalogItem.isQuantityRequired());
@@ -123,13 +125,14 @@ public class CatalogItemTest
   @Test
   public void catalogItemEqualsTest()
   {
+    var itemId = new ItemId("123");
     var item1 = CatalogItem.newBuilder().build();
     var item2 = CatalogItem.newBuilder().build();
 
     assertTrue(item1.equals(item2));
     assertEquals(item1.hashCode(), item2.hashCode());
 
-    item2 = CatalogItem.newBuilder().itemId("123").build();
+    item2 = CatalogItem.newBuilder().itemId(itemId).build();
 
     assertFalse(item1.equals(item2));
     assertFalse(item1.equals(null));

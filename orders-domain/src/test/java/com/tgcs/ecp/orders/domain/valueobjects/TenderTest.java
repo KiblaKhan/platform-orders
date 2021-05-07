@@ -1,8 +1,8 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
+import com.tgcs.ecp.orders.domain.ids.TenderId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.Arrays;
@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -21,7 +22,7 @@ public class TenderTest
   @Test
   public void tenderTest()
   {
-    String tenderId = "123";
+    TenderId tenderId = new TenderId("123");
     String languageCode = "it";
     String singleTenderDescription = "Italian Lira";
     NLSText tenderDescription = NLSText.newBuilder().translations(Arrays.asList(
@@ -34,7 +35,7 @@ public class TenderTest
     var tender = Tender.newBuilder().build();
 
     assertNotNull(tender);
-    assertEquals("", tender.getTenderId());
+    assertNull(tender.getTenderId());
     assertEquals(NLSText.class, tender.getDescription().getClass());
     assertEquals("", tender.getCurrencyCode());
     assertNotNull(tender.getAttributes());
@@ -58,13 +59,14 @@ public class TenderTest
   @Test
   public void tenderEqualsTest()
   {
+    var tenderId = new TenderId("123");
     var tender1 = Tender.newBuilder().build();
     var tender2 = Tender.newBuilder().build();
 
     assertTrue(tender1.equals(tender2));
 
     tender2 = Tender.newBuilder()
-        .tenderId("123")
+        .tenderId(tenderId)
         .build();
 
     assertFalse(tender1.equals(tender2));
