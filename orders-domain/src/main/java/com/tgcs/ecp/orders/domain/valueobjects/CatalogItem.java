@@ -6,6 +6,7 @@ import com.tgcs.ecp.orders.domain.ids.ItemId;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Currency;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -244,8 +245,8 @@ public final class CatalogItem
       this.salesUnitOfMeasure = UnitOfMeasure.newBuilder().build();
       this.priceEntryRequired = false;
       this.priceChangeAllowed = false;
-      this.priceChangeMinimumAmount = CurrencyAmount.newBuilder().build();
-      this.priceChangeMaximumAmount = CurrencyAmount.newBuilder().build();
+      this.priceChangeMinimumAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
+      this.priceChangeMaximumAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
       this.blockedForSale = false;
       this.customerMinimumAge = 0;
       this.operatorMinimumAge = 0;

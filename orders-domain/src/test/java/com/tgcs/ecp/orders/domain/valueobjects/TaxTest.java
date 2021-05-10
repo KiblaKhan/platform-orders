@@ -2,13 +2,11 @@ package com.tgcs.ecp.orders.domain.valueobjects;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.HashMap;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -24,7 +22,7 @@ public class TaxTest
   public void taxTest()
   {
     Currency eurCurrency = Currency.getInstance("EUR");
-    CurrencyAmount amount = CurrencyAmount.newBuilder().amount(BigDecimal.TEN).currency(eurCurrency).build();
+    CurrencyAmount amount = new CurrencyAmount(eurCurrency, BigDecimal.TEN);
     String taxGroup = "123";
     String taxRateType = "456";
     String taxIndicator = "66";

@@ -14,6 +14,7 @@ import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Currency;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +31,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   private Order(Builder builder)
   {
-    super(builder.id);
+    super(builder.orderId);
     this.items = builder.items;
     this.payments = builder.payments;
     this.totals = builder.totals;
@@ -81,7 +82,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   public static final class Builder
   {
-    private OrderId id;
+    private OrderId orderId;
     private List<OrderItem> items;
     private List<OrderPayment> payments;
     private OrderTotal totals;
@@ -91,7 +92,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
     private Builder()
     {
-      this.id = null;
+      this.orderId = null;
       this.items = new ArrayList<>();
       this.payments = new ArrayList<>();
       this.totals = OrderTotal.newBuilder().build();
@@ -100,9 +101,9 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       this.metadata = Metadata.newBuilder().build();
     }
 
-    public Builder id(OrderId id)
+    public Builder orderId(OrderId orderId)
     {
-      this.id = Objects.requireNonNull(id);
+      this.orderId = Objects.requireNonNull(orderId);
       return this;
     }
 
@@ -151,14 +152,9 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   public void addOrderItem(OrderItem orderItem)
   {
-    if (orderItem == null)
-    {
-      throw new IllegalArgumentException("OrderItem can not be null");
-    }
-
     // TODO: replace these RuntimeExceptions with actual domain exceptions later on. See B-58976.
 
-    if (containsOrderItemId(orderItem.getId()))
+    if (containsOrderItemId(Objects.requireNonNull(orderItem).getId()))
     {
       throw new RuntimeException(String.format("OrderItem with id %s already exists in order %s", orderItem.getId(), getId()));
     }
@@ -168,7 +164,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       throw new RuntimeException(String.format("Can not add OrderItem, Order is in state %s", orderState));
     }
 
-    items.add(orderItem);
+    items.add(Objects.requireNonNull(orderItem));
 
     updateMetadata();
     updateTotals();
@@ -200,7 +196,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       netAmount = netAmount.add(orderItem.getQuantity().multiply(orderItem.getUnitPrice().getAmount()));
     }
 
-    totals = OrderTotal.newBuilder().itemCount(itemCount).netAmount(CurrencyAmount.newBuilder().amount(netAmount).build()).build();
+    totals = OrderTotal.newBuilder().itemCount(itemCount).netAmount(new CurrencyAmount(Currency.getInstance("EUR"), netAmount)).build();
   }
 
 }

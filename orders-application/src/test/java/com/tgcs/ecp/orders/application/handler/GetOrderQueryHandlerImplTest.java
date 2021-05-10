@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-public class GetOrderQueryHandlerImplTest extends BaseHandlerQueryTest
+public class GetOrderQueryHandlerImplTest extends BaseQueryHandlerTest
 {
   @MockBean
   private OrdersDomainService service;
@@ -36,7 +36,7 @@ public class GetOrderQueryHandlerImplTest extends BaseHandlerQueryTest
   public void orderFoundTest()
   {
     when(repository.findById(any())).thenReturn(
-        Optional.of(Order.newBuilder().id(new OrderId("123")).build()));
+        Optional.of(Order.newBuilder().orderId(new OrderId("123")).build()));
 
     var request = new GetOrderQuery
         .GetOrderQueryBuilder()

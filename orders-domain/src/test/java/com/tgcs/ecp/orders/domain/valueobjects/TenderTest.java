@@ -23,10 +23,10 @@ public class TenderTest
   public void tenderTest()
   {
     TenderId tenderId = new TenderId("123");
-    String languageCode = "it";
+    String locale = "it";
     String singleTenderDescription = "Italian Lira";
     NLSText tenderDescription = NLSText.newBuilder().translations(Arrays.asList(
-        TranslatedText.newBuilder().languageCode(languageCode).text(singleTenderDescription).build())).build();
+        TranslationText.newBuilder().locale(locale).text(singleTenderDescription).build())).build();
     String currencyCode = "USD";
     HashMap<String, Object> attributes = new HashMap<>();
     attributes.put("ciao", "test");
@@ -50,7 +50,7 @@ public class TenderTest
     assertNotNull(tender);
     assertEquals(tenderId, tender.getTenderId());
     assertEquals(NLSText.class, tender.getDescription().getClass());
-    assertEquals(singleTenderDescription, tender.getDescription().getText(languageCode));
+    assertEquals(singleTenderDescription, tender.getDescription().getText(locale));
     assertEquals(currencyCode, tender.getCurrencyCode());
     assertNotNull(tender.getAttributes());
     assertEquals(attributes, tender.getAttributes());

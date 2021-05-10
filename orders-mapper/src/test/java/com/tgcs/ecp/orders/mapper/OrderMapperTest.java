@@ -43,6 +43,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Currency;
 import java.util.HashMap;
 import java.util.List;
@@ -63,7 +64,7 @@ import static org.mockito.Mockito.when;
 public class OrderMapperTest
 {
   private static final String itemId = "123";
-  private static final String languageCode = "en";
+  private static final String enLocale = "en";
   private static final String itemDescription = "This is a test item";
   private static final String catalogId = "456";
   private static final String orderId = "66";
@@ -107,7 +108,7 @@ public class OrderMapperTest
     CatalogItem catalogItem = CatalogItem.newBuilder()
         .catalogId(new CatalogId(catalogId))
         .itemId(new ItemId(itemId))
-        .description((NLSText.newBuilder().build().addTranslation(languageCode, itemDescription)))
+        .description((NLSText.newBuilder().build().addTranslation(enLocale, itemDescription)))
         .depositItem(false)
         .blockedForSale(false)
         .quantityAllowed(true)
@@ -121,33 +122,37 @@ public class OrderMapperTest
 
     Tax tax = Tax.newBuilder()
         .indicator(taxIndicator)
-        .taxAmount(CurrencyAmount.newBuilder().amount(BigDecimal.valueOf(0.2)).build())
+        .taxAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(0.2)))
         .taxGroup(taxGroup)
         .rateType(taxRateType)
         .attributes(additional)
         .build();
 
-    OrderItem orderItem = new OrderItem(new OrderItemId(orderItemId));
-    orderItem.setItem(catalogItem);
-    orderItem.setTaxes(List.of(tax));
-    orderItem.setNetAmount(CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build());
-    orderItem.setGrossAmount(CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build());
-    orderItem.setQuantity(BigDecimal.valueOf(2));
-    orderItem.setUnitPrice(CurrencyAmount.newBuilder().amount(BigDecimal.valueOf(5)).build());
-    orderItem.setAttributes(additional);
+    OrderItem orderItem = OrderItem.newBuilder()
+            .orderItemId(new OrderItemId(orderItemId))
+            .catalogItem(catalogItem)
+            .taxes(Arrays.asList(tax))
+            .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
+            .grossAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
+            .quantity(BigDecimal.valueOf(2))
+            .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(5)))
+            .attributes(additional)
+            .build();
 
     Tender tender = Tender.newBuilder()
-        .description((NLSText.newBuilder().build().addTranslation(languageCode, tenderDescription)))
+        .description((NLSText.newBuilder().build().addTranslation(enLocale, tenderDescription)))
         .tenderId(new TenderId(tenderId))
         .currencyCode(currencyCode)
         .attributes(additional)
         .build();
 
-    OrderPayment orderPayment = new OrderPayment(new OrderPaymentId(paymentId));
-    orderPayment.setTender(tender);
-    orderPayment.setVoided(false);
-    orderPayment.setAuthorizedAmount(CurrencyAmount.newBuilder().amount(BigDecimal.valueOf(6)).currency(Currency.getInstance(currencyCode)).build());
-    orderPayment.setAttributes(additional);
+    OrderPayment orderPayment = OrderPayment.newBuilder()
+            .orderPaymentId(new OrderPaymentId(paymentId))
+            .tender(tender)
+            .voided(false)
+            .authorizedAmount(new CurrencyAmount(Currency.getInstance(currencyCode), BigDecimal.valueOf(6)))
+            .attributes(additional)
+            .build();
 
     Metadata metadata = Metadata.newBuilder()
         .creationTimestamp(dateTime)
@@ -157,14 +162,14 @@ public class OrderMapperTest
         .build();
 
     OrderTotal total = OrderTotal.newBuilder()
-        .grossAmount(CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build())
-        .netAmount(CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build())
-        .discountAmount(CurrencyAmount.newBuilder().amount(BigDecimal.ZERO).build())
+        .grossAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
+        .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
+        .discountAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO))
         .itemCount(2)
         .build();
 
     var order = Order.newBuilder()
-            .id(new OrderId(orderId))
+            .orderId(new OrderId(orderId))
             .orderState(OrderStateEnum.BASKET)
             .items(List.of(orderItem))
             .payments(List.of(orderPayment))
@@ -208,7 +213,7 @@ public class OrderMapperTest
     assertEquals(catalogId, itemDto.getCatalogId());
     assertEquals(itemId, itemDto.getItemId());
     assertNotNull(itemDto.getDescription().get(0));
-    assertEquals(languageCode, itemDto.getDescription().get(0).getLanguageCode());
+    assertEquals(enLocale, itemDto.getDescription().get(0).getLanguageCode());
     assertEquals(itemDescription, itemDto.getDescription().get(0).getText());
     assertFalse(itemDto.getIsDepositItem());
     assertFalse(itemDto.getBlockedForSale());
@@ -235,7 +240,7 @@ public class OrderMapperTest
     assertEquals(paymentId, paymentDto.getOrderPaymentId());
     assertFalse(paymentDto.getVoided());
     assertEquals(BigDecimal.valueOf(6), paymentDto.getAuthorizedAmount().getAmount());
-    assertEquals("EUR", paymentDto.getAuthorizedAmount().getCurrencyCode());
+    assertEquals(currencyCode, paymentDto.getAuthorizedAmount().getCurrencyCode());
     assertNotNull(paymentDto.getTender());
     assertEquals(additional, paymentDto.getAttributes());
 
@@ -243,7 +248,7 @@ public class OrderMapperTest
     assertEquals(tenderId, tenderDto.getTenderId());
     assertEquals(currencyCode, tenderDto.getCurrencyCode());
     assertNotNull(tenderDto.getDescription().get(0));
-    assertEquals(languageCode, tenderDto.getDescription().get(0).getLanguageCode());
+    assertEquals(enLocale, tenderDto.getDescription().get(0).getLanguageCode());
     assertEquals(tenderDescription, tenderDto.getDescription().get(0).getText());
     assertEquals(additional, tenderDto.getAttributes());
 
@@ -256,7 +261,7 @@ public class OrderMapperTest
     var itemDto = ItemDto.builder()
         .catalogId(catalogId)
         .itemId(itemId)
-        .description(List.of(com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(languageCode).text(itemDescription).build()))
+        .description(List.of(com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(enLocale).text(itemDescription).build()))
         .isDepositItem(false)
         .blockedForSale(false)
         .quantityAllowed(true)
@@ -264,6 +269,8 @@ public class OrderMapperTest
         .maximumQuantity(BigDecimal.TEN)
         .customerMinimumAge(18)
         .operatorMinimumAge(1)
+        .priceChangeMinimumAmount(BigDecimal.ZERO)
+        .priceChangeMaximumAmount(BigDecimal.ZERO)
         .attributes(additional)
         .salesUnitOfMeasure("PIECE")
         .aliases(alias)
@@ -291,7 +298,7 @@ public class OrderMapperTest
 
     var tenderDto = TenderDto.builder()
         .tenderId(tenderId)
-        .description(List.of(com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(languageCode).text(tenderDescription).build()))
+        .description(List.of(com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(enLocale).text(tenderDescription).build()))
         .currencyCode(currencyCode)
         .attributes(additional)
         .build();
@@ -373,15 +380,17 @@ public class OrderMapperTest
     var catalogItem = orderItem.getItem();
     assertEquals(catalogId, catalogItem.getCatalogId().getValue());
     assertEquals(itemId, catalogItem.getItemId().getValue());
-    assertNotNull(catalogItem.getDescription().getText(languageCode));
-    assertEquals(languageCode, catalogItem.getDescription().getTranslations().get(0).getLanguageCode());
-    assertEquals(itemDescription, catalogItem.getDescription().getText(languageCode));
+    assertNotNull(catalogItem.getDescription().getText(enLocale));
+    assertEquals(enLocale, catalogItem.getDescription().getTranslations().get(0).getLocale());
+    assertEquals(itemDescription, catalogItem.getDescription().getText(enLocale));
     assertEquals(itemDescription, catalogItem.getDescription().getTranslations().get(0).getText());
     assertFalse(catalogItem.isDepositItem());
     assertFalse(catalogItem.isBlockedForSale());
     assertTrue(catalogItem.isQuantityAllowed());
     assertEquals(BigDecimal.ONE, catalogItem.getMinimumQuantity());
     assertEquals(BigDecimal.TEN, catalogItem.getMaximumQuantity());
+    assertEquals(BigDecimal.ZERO, catalogItem.getPriceChangeMinimumAmount().getAmount());
+    assertEquals(BigDecimal.ZERO, catalogItem.getPriceChangeMaximumAmount().getAmount());
     assertEquals(18, catalogItem.getCustomerMinimumAge());
     assertEquals(1, catalogItem.getOperatorMinimumAge());
     assertEquals(additional, catalogItem.getAttributes());
@@ -399,9 +408,9 @@ public class OrderMapperTest
     var tender = orderPayment.getTender();
     assertEquals(tenderId, tender.getTenderId().getValue());
     assertEquals(currencyCode, tender.getCurrencyCode());
-    assertNotNull(tender.getDescription().getText(languageCode));
-    assertEquals(languageCode, catalogItem.getDescription().getTranslations().get(0).getLanguageCode());
-    assertEquals(tenderDescription, tender.getDescription().getText(languageCode));
+    assertNotNull(tender.getDescription().getText(enLocale));
+    assertEquals(enLocale, catalogItem.getDescription().getTranslations().get(0).getLocale());
+    assertEquals(tenderDescription, tender.getDescription().getText(enLocale));
     assertEquals(tenderDescription, tender.getDescription().getTranslations().get(0).getText());
     assertEquals(additional, tender.getAttributes());
   }
@@ -410,7 +419,7 @@ public class OrderMapperTest
   public void mapperEnumToDtoTest()
   {
     var order = Order.newBuilder()
-            .id(new OrderId(orderId))
+            .orderId(new OrderId(orderId))
             .orderState(OrderStateEnum.SUBMITTED)
             .build();
 
@@ -419,7 +428,7 @@ public class OrderMapperTest
     assertEquals(OrderDto.OrderStateEnum.SUBMITTED, orderDto.getOrderState());
 
     order = Order.newBuilder()
-            .id(new OrderId(orderId))
+            .orderId(new OrderId(orderId))
             .orderState(OrderStateEnum.CANCELLED)
             .build();
 
@@ -427,7 +436,7 @@ public class OrderMapperTest
     assertEquals(OrderDto.OrderStateEnum.CANCELLED, orderDto.getOrderState());
 
     order = Order.newBuilder()
-            .id(new OrderId(orderId))
+            .orderId(new OrderId(orderId))
             .orderState(OrderStateEnum.CHECKOUT)
             .build();
 
@@ -435,7 +444,7 @@ public class OrderMapperTest
     assertEquals(OrderDto.OrderStateEnum.CHECKOUT, orderDto.getOrderState());
 
     order = Order.newBuilder()
-            .id(new OrderId(orderId))
+            .orderId(new OrderId(orderId))
             .orderState(OrderStateEnum.EXPIRED)
             .build();
 
@@ -443,7 +452,7 @@ public class OrderMapperTest
     assertEquals(OrderDto.OrderStateEnum.EXPIRED, orderDto.getOrderState());
 
     order = Order.newBuilder()
-            .id(new OrderId(orderId))
+            .orderId(new OrderId(orderId))
             .orderState(OrderStateEnum.COMPLETED)
             .build();
 

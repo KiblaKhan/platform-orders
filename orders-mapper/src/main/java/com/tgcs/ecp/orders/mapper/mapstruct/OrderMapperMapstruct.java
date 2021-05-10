@@ -27,6 +27,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Currency;
 import java.util.List;
+import java.util.Objects;
 
 @Mapper(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
 public interface OrderMapperMapstruct extends OrderMapper
@@ -38,17 +39,16 @@ public interface OrderMapperMapstruct extends OrderMapper
   OrderItemDto convertToDto(OrderItem item);
 
   @Mapping(target = "orderPaymentId", source = "id")
-  @Mapping(target = "authorizedAmount", source = "authorizedAmount.amount")
   OrderPaymentDto convertToDto(OrderPayment payment);
 
-  @Mapping(target = "id", source = "orderId")
+  @Mapping(target = "orderId", source = "orderId")
   Order convertToEntity(OrderDto order);
 
-  @Mapping(target = "id", source = "orderItemId")
+  @Mapping(target = "orderItemId", source = "orderItemId")
+  @Mapping(target = "catalogItem", source = "item")
   OrderItem convertToEntity(OrderItemDto item);
 
-  @Mapping(target = "id", source = "orderPaymentId")
-  @Mapping(target = "authorizedAmount.amount", source = "authorizedAmount")
+  @Mapping(target = "orderPaymentId", source = "orderPaymentId")
   OrderPayment convertToEntity(OrderPaymentDto payment);
 
   @Mapping(target = "isDepositItem", source = "depositItem")
@@ -137,11 +137,18 @@ public interface OrderMapperMapstruct extends OrderMapper
   //endregion
 
   //region utility methods for CurrencyAmount
-
-  default CurrencyAmount map(CurrencyAmountDto amount)
+  default CurrencyAmount mapFromDto(CurrencyAmountDto amountDto)
   {
-    return (amount == null) ? CurrencyAmount.newBuilder().build() :
-            CurrencyAmount.newBuilder().currency(Currency.getInstance(amount.getCurrencyCode())).amount(amount.getAmount()).build();
+    return new CurrencyAmount(Currency.getInstance(!Objects.isNull(amountDto.getCurrencyCode()) ? amountDto.getCurrencyCode() : "EUR"),
+            amountDto.getAmount());
+  }
+
+  default CurrencyAmountDto mapToDto(CurrencyAmount amount)
+  {
+    return CurrencyAmountDto.builder()
+            .currencyCode(amount.getCurrency().getCurrencyCode())
+            .amount(amount.getAmount())
+            .build();
   }
 
   @Mapping(target = "scale", ignore = true)
@@ -150,13 +157,16 @@ public interface OrderMapperMapstruct extends OrderMapper
     return (value != null) ? value.getAmount() : null;
   }
 
-  @Mapping(target = "currencyCode", source = "currency.currencyCode")
-  CurrencyAmountDto mapToCurrencyDto(CurrencyAmount amount);
 
-  @Mapping(source = ".", target = "amount")
-  @Mapping(target = "currency", ignore = true)
-  CurrencyAmount mapToCurrency(BigDecimal amount);
+  default CurrencyAmount map(BigDecimal value)
+  {
+    return new CurrencyAmount(Currency.getInstance("EUR"), value);
+  }
 
+
+  //endregion
+
+  // region NLSText
 
   default List<NLSTextDto> mapNlsToDto(NLSText value)
   {
@@ -165,7 +175,7 @@ public interface OrderMapperMapstruct extends OrderMapper
     if (value != null)
     {
       value.getTranslations()
-              .forEach(x -> list.add(NLSTextDto.builder().text(x.getText()).languageCode(x.getLanguageCode()).build()));
+              .forEach(x -> list.add(NLSTextDto.builder().text(x.getText()).languageCode(x.getLocale()).build()));
     }
 
     return list;

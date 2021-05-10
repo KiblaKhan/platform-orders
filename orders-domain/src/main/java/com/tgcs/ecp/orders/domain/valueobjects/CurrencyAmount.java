@@ -9,15 +9,10 @@ public final class CurrencyAmount
   private final Currency currency;
   private final BigDecimal amount;
 
-  private CurrencyAmount(Builder builder)
+  public CurrencyAmount(Currency currency, BigDecimal amount)
   {
-    currency = builder.currency;
-    amount = builder.amount;
-  }
-
-  public static Builder newBuilder()
-  {
-    return new Builder();
+    this.currency = Objects.requireNonNull(currency);
+    this.amount = Objects.requireNonNull(amount);
   }
 
   public Currency getCurrency()
@@ -28,35 +23,6 @@ public final class CurrencyAmount
   public BigDecimal getAmount()
   {
     return amount;
-  }
-
-  public static final class Builder
-  {
-    private Currency currency;
-    private BigDecimal amount;
-
-    private Builder()
-    {
-      this.currency = Currency.getInstance("EUR");
-      this.amount = BigDecimal.ZERO;
-    }
-
-    public Builder currency(Currency currency)
-    {
-      this.currency = Objects.requireNonNull(currency);
-      return this;
-    }
-
-    public Builder amount(BigDecimal amount)
-    {
-      this.amount = Objects.requireNonNull(amount);
-      return this;
-    }
-
-    public CurrencyAmount build()
-    {
-      return new CurrencyAmount(this);
-    }
   }
 
   @Override

@@ -2,7 +2,6 @@ package com.tgcs.ecp.orders.domain.valueobjects;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
@@ -25,13 +24,13 @@ public class CurrencyAmountTest
     Currency eurCurrency = Currency.getInstance("EUR");
     BigDecimal valueSixtySix = BigDecimal.valueOf(66);
 
-    var currencyAmount = CurrencyAmount.newBuilder().build();
+    var currencyAmount = new CurrencyAmount(eurCurrency, BigDecimal.ZERO);
 
     assertNotNull(currencyAmount);
     assertEquals(eurCurrency, currencyAmount.getCurrency());
     assertEquals(BigDecimal.ZERO, currencyAmount.getAmount());
 
-    currencyAmount = CurrencyAmount.newBuilder().amount(valueSixtySix).currency(usdCurrency).build();
+    currencyAmount = new CurrencyAmount(usdCurrency, valueSixtySix);
 
     assertEquals(usdCurrency, currencyAmount.getCurrency());
     assertEquals(valueSixtySix, currencyAmount.getAmount());
@@ -40,13 +39,13 @@ public class CurrencyAmountTest
   @Test
   public void currencyEqualsTest()
   {
-    var currency1 = CurrencyAmount.newBuilder().build();
-    var currency2 = CurrencyAmount.newBuilder().build();
+    var currency1 = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
+    var currency2 = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
 
     assertTrue(currency1.equals(currency2));
     assertEquals(currency1.hashCode(), currency2.hashCode());
 
-    currency2 = CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build();
+    currency2 = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN);
 
     assertFalse(currency1.equals(currency2));
     assertFalse(currency1.equals(null));
@@ -56,9 +55,8 @@ public class CurrencyAmountTest
   @Test
   public void currencyExceptionTest()
   {
-    var currency = CurrencyAmount.newBuilder().build();
-
-    assertThrows(NullPointerException.class, () -> CurrencyAmount.newBuilder().amount(null).build());
-    assertThrows(NullPointerException.class, () -> CurrencyAmount.newBuilder().currency(null).build());
+    assertThrows(NullPointerException.class, () -> new CurrencyAmount(Currency.getInstance("EUR"), null));
+    assertThrows(NullPointerException.class, () -> new CurrencyAmount(null, BigDecimal.ZERO));
+    assertThrows(NullPointerException.class, () -> new CurrencyAmount(null, null));
   }
 }

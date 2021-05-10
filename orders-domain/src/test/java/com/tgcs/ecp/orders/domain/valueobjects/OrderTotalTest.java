@@ -2,11 +2,9 @@ package com.tgcs.ecp.orders.domain.valueobjects;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Currency;
 
@@ -24,16 +22,16 @@ public class OrderTotalTest
   public void orderTotalTest()
   {
     var orderTotal = OrderTotal.newBuilder().build();
-    var currencyDefault = CurrencyAmount.newBuilder().build();
+    var currencyDefault = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
     String euro = "EUR";
     String us = "USD";
 
     int itemCount = 10;
 
 
-    var discountAmount = CurrencyAmount.newBuilder().amount(BigDecimal.ONE).currency(Currency.getInstance(euro)).build();
+    var discountAmount = new CurrencyAmount(Currency.getInstance(euro), BigDecimal.ONE);
 
-    var amount = CurrencyAmount.newBuilder().amount(BigDecimal.TEN).currency(Currency.getInstance(euro)).build();
+    var amount = new CurrencyAmount(Currency.getInstance(euro), BigDecimal.TEN);
 
     assertNotNull(orderTotal);
     assertEquals(currencyDefault, orderTotal.getDiscountAmount());
@@ -42,7 +40,7 @@ public class OrderTotalTest
     assertEquals(0, orderTotal.getItemCount());
     assertNotNull(orderTotal.getTaxes());
 
-    var taxAmount = CurrencyAmount.newBuilder().amount(BigDecimal.valueOf(5)).currency(Currency.getInstance(us)).build();
+    var taxAmount = new CurrencyAmount(Currency.getInstance(us), BigDecimal.valueOf(5));
 
     String taxGroup = "group1";
     String indicator = "123";
@@ -81,7 +79,7 @@ public class OrderTotalTest
     assertTrue(orderTotals1.equals(orderTotals1));
     assertTrue(orderTotals1.equals(orderTotals2));
 
-    orderTotals2  = OrderTotal.newBuilder().grossAmount(CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build()).build();
+    orderTotals2  = OrderTotal.newBuilder().grossAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN)).build();
 
     assertFalse(orderTotals1.equals(orderTotals2));
     assertFalse(orderTotals1.equals(null));

@@ -15,7 +15,7 @@ public class OrderFactoryImpl implements OrderFactory
 
   public Order create()
   {
-    return Order.newBuilder().id(new OrderId(this.stringIdGenerator.generateId())).build();
+    return Order.newBuilder().orderId(new OrderId(this.stringIdGenerator.generateId())).build();
   }
 
 }

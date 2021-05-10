@@ -16,7 +16,7 @@ import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-public class CreateOrderCommandHandlerImplTest extends BaseHandlerQueryTest
+public class CreateOrderCommandHandlerImplTest extends BaseQueryHandlerTest
 {
   @MockBean
   private OrdersDomainService service;
@@ -33,7 +33,7 @@ public class CreateOrderCommandHandlerImplTest extends BaseHandlerQueryTest
   @Test
   public void createOrderTest()
   {
-    when(service.createOrder(any())).thenReturn(Order.newBuilder().id(new OrderId("123")).build());
+    when(service.createOrder(any())).thenReturn(Order.newBuilder().orderId(new OrderId("123")).build());
     when(repository.generateId()).thenReturn(new OrderId("123"));
     when(repository.save(any())).then(returnsFirstArg());
 

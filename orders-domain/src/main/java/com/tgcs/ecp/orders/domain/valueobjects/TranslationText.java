@@ -2,14 +2,14 @@ package com.tgcs.ecp.orders.domain.valueobjects;
 
 import java.util.Objects;
 
-public final class TranslatedText
+public final class TranslationText
 {
-  private final String languageCode;
+  private final String locale;
   private final String text;
 
-  private TranslatedText(Builder builder)
+  private TranslationText(Builder builder)
   {
-    languageCode = builder.languageCode;
+    locale = builder.locale;
     text = builder.text;
   }
 
@@ -18,9 +18,9 @@ public final class TranslatedText
     return new Builder();
   }
 
-  public String getLanguageCode()
+  public String getLocale()
   {
-    return languageCode;
+    return locale;
   }
 
   public String getText()
@@ -31,18 +31,18 @@ public final class TranslatedText
 
   public static final class Builder
   {
-    private String languageCode;
+    private String locale;
     private String text;
 
     private Builder()
     {
-      this.languageCode = "";
+      this.locale = "";
       this.text = "";
     }
 
-    public Builder languageCode(String languageCode)
+    public Builder locale(String locale)
     {
-      this.languageCode = Objects.requireNonNull(languageCode);
+      this.locale = Objects.requireNonNull(locale);
       return this;
     }
 
@@ -52,9 +52,9 @@ public final class TranslatedText
       return this;
     }
 
-    public TranslatedText build()
+    public TranslationText build()
     {
-      return new TranslatedText(this);
+      return new TranslationText(this);
     }
   }
 
@@ -69,16 +69,16 @@ public final class TranslatedText
     {
       return false;
     }
-    TranslatedText text = (TranslatedText) o;
+    TranslationText text = (TranslationText) o;
 
-    return Objects.equals(this.languageCode, text.languageCode) &&
+    return Objects.equals(this.locale, text.locale) &&
            Objects.equals(this.text, text.text);
   }
 
   @Override
   public int hashCode()
   {
-    return Objects.hash(languageCode, text);
+    return Objects.hash(locale, text);
   }
 
 

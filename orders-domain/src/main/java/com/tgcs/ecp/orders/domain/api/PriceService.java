@@ -4,5 +4,5 @@ import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 
 public interface PriceService
 {
-  CurrencyAmount getUnitPrice(String catalogId, String itemId);
+  CurrencyAmount getUnitPrice(String itemId);
 }

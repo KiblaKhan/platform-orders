@@ -26,7 +26,7 @@ public class OrderTest
   @Test
   public void orderConstructorTest()
   {
-    var order = Order.newBuilder().id(new OrderId("123")).build();
+    var order = Order.newBuilder().orderId(new OrderId("123")).build();
     assertEquals(new OrderId("123"), order.getId());
     assertNotNull(order.getItems());
     assertNotNull(order.getPayments());
@@ -41,15 +41,15 @@ public class OrderTest
   @Test
   public void addNullOrderItemThrows()
   {
-    var order = Order.newBuilder().id(new OrderId("123")).build();
-    assertThrows(IllegalArgumentException.class, () -> order.addOrderItem(null));
+    var order = Order.newBuilder().orderId(new OrderId("123")).build();
+    assertThrows(NullPointerException.class, () -> order.addOrderItem(null));
   }
 
   @Test
   public void addOrderItemToFinalizedOrder()
   {
     var order = Order.newBuilder()
-            .id(new OrderId("123"))
+            .orderId(new OrderId("123"))
             .orderState(OrderStateEnum.COMPLETED)
             .build();
 
@@ -61,7 +61,7 @@ public class OrderTest
   @Test
   public void addSingleOrderItemOkay()
   {
-    var order = Order.newBuilder().id(new OrderId("123")).build();
+    var order = Order.newBuilder().orderId(new OrderId("123")).build();
     var od = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
 
     order.addOrderItem(od);
@@ -78,7 +78,7 @@ public class OrderTest
   @Test
   public void addMultipleOrderItemsOkay()
   {
-    var order = Order.newBuilder().id(new OrderId("123")).build();
+    var order = Order.newBuilder().orderId(new OrderId("123")).build();
     var od1 = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
     var od2 = createDummyOrderItem("n2", BigDecimal.valueOf(0.5), BigDecimal.valueOf(5));
 
@@ -97,7 +97,7 @@ public class OrderTest
   @Test
   public void addSameOrderItemTwiceFails()
   {
-    var order = Order.newBuilder().id(new OrderId("123")).build();
+    var order = Order.newBuilder().orderId(new OrderId("123")).build();
     var od1 = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
     var od2 = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
 
@@ -109,7 +109,7 @@ public class OrderTest
   public void setItemsNull()
   {
     assertThrows(RuntimeException.class, () -> Order.newBuilder()
-            .id(new OrderId("123"))
+            .orderId(new OrderId("123"))
             .items(null)
             .build());
   }
@@ -120,7 +120,7 @@ public class OrderTest
     var items = new ArrayList<OrderItem>();
 
     var order = Order.newBuilder()
-            .id(new OrderId("123"))
+            .orderId(new OrderId("123"))
             .items(items)
             .build();
 
@@ -131,7 +131,7 @@ public class OrderTest
   public void setPaymentsNull()
   {
     assertThrows(RuntimeException.class, () -> Order.newBuilder()
-            .id(new OrderId("123"))
+            .orderId(new OrderId("123"))
             .payments(null).build());
   }
 
@@ -139,7 +139,7 @@ public class OrderTest
   public void setPayments()
   {
     var payments = new ArrayList<OrderPayment>();
-    var order = Order.newBuilder().id(new OrderId("123")).payments(payments).build();
+    var order = Order.newBuilder().orderId(new OrderId("123")).payments(payments).build();
 
     assertEquals(payments, order.getPayments());
   }
@@ -148,7 +148,7 @@ public class OrderTest
   public void setMetadataNull()
   {
     assertThrows(RuntimeException.class, () -> Order.newBuilder()
-            .id(new OrderId("123"))
+            .orderId(new OrderId("123"))
             .metadata(null).build());
   }
 
@@ -157,7 +157,7 @@ public class OrderTest
   {
     var metadata = Metadata.newBuilder().build();
     var order = Order.newBuilder()
-            .id(new OrderId("123"))
+            .orderId(new OrderId("123"))
             .metadata(metadata)
             .build();
 
@@ -168,7 +168,7 @@ public class OrderTest
   public void setTotalsNull()
   {
     assertThrows(RuntimeException.class, () -> Order.newBuilder()
-            .id(new OrderId("123"))
+            .orderId(new OrderId("123"))
             .totals(null)
             .build());
   }
@@ -178,7 +178,7 @@ public class OrderTest
   {
     var totals = OrderTotal.newBuilder().build();
     var order = Order.newBuilder()
-            .id(new OrderId("123"))
+            .orderId(new OrderId("123"))
             .totals(totals)
             .build();
 
@@ -189,7 +189,7 @@ public class OrderTest
   public void setAttributesNull()
   {
     assertThrows(RuntimeException.class, () -> Order.newBuilder()
-            .id(new OrderId("123"))
+            .orderId(new OrderId("123"))
             .attributes(null)
             .build());
   }
@@ -199,7 +199,7 @@ public class OrderTest
   {
     var map = new HashMap<String, Object>();
     var order = Order.newBuilder()
-            .id(new OrderId("123"))
+            .orderId(new OrderId("123"))
             .attributes(map).build();
 
     assertEquals(map, order.getAttributes());
@@ -209,7 +209,7 @@ public class OrderTest
   public void setOrderStateNull()
   {
     assertThrows(RuntimeException.class, () -> Order.newBuilder()
-            .id(new OrderId("123"))
+            .orderId(new OrderId("123"))
             .orderState(null)
             .build());
   }
@@ -218,7 +218,7 @@ public class OrderTest
   public void setOrderState()
   {
     var order = Order.newBuilder()
-            .id(new OrderId("123"))
+            .orderId(new OrderId("123"))
             .orderState(OrderStateEnum.SUBMITTED)
             .build();
 
@@ -227,10 +227,12 @@ public class OrderTest
 
   private OrderItem createDummyOrderItem(String orderItemId, BigDecimal unitPrice, BigDecimal quantity)
   {
-    return new OrderItem(new OrderItemId(orderItemId))
-        .setItem(CatalogItem.newBuilder().itemId(new ItemId("item")).build())
-        .setUnitPrice(CurrencyAmount.newBuilder().amount(unitPrice).currency(Currency.getInstance("EUR")).build())
-        .setQuantity(quantity);
+    return OrderItem.newBuilder()
+            .orderItemId(new OrderItemId(orderItemId))
+            .catalogItem(CatalogItem.newBuilder().itemId(new ItemId("item")).build())
+            .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), unitPrice))
+            .quantity(quantity)
+            .build();
   }
 
 }

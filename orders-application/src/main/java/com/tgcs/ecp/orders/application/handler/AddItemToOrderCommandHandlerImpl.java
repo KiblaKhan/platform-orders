@@ -39,8 +39,7 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
       throw new RuntimeException("Order not found");
     }
 
-    var orderItem = orderItemFactory.create("", command.getItemId());
-    orderItem.setQuantity(command.getQuantity());
+    var orderItem = orderItemFactory.create(command.getItemId(), command.getQuantity());
 
     var returnedOrder = service.addItemToOrder(order.get(), command.getEntityVersion(), orderItem);
 

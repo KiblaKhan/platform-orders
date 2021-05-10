@@ -4,10 +4,10 @@ import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
-import org.bson.types.ObjectId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Objects;
 import java.util.Optional;
 
 public class OrdersRepositoryImpl implements OrdersRepository
@@ -24,6 +24,7 @@ public class OrdersRepositoryImpl implements OrdersRepository
   }
 
   @Override
+  // TODO: Remove this from interface in framework, as per story B-61659 (https://www6.v1host.com/ToshibaGCS/story.mvc/Summary?oidToken=Story%3A875871)
   public OrderId generateId()
   {
     throw new UnsupportedOperationException();
@@ -32,14 +33,7 @@ public class OrdersRepositoryImpl implements OrdersRepository
   @Override
   public Optional<Order> findById(OrderId id)
   {
-    if (isValidOrderId(id))
-    {
-      return repository.findById(id.getValue()).map(mapper::convertToEntity);
-    }
-    else
-    {
-      return Optional.empty();
-    }
+    return repository.findById(Objects.requireNonNull(id).getValue()).map(mapper::convertToEntity);
   }
 
   @Override

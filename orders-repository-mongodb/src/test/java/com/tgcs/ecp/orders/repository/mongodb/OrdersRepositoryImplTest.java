@@ -67,7 +67,7 @@ public class OrdersRepositoryImplTest
   {
     var orderId = new OrderId(stringIdGenerator.generateId());
     var order = Order.newBuilder()
-            .id(orderId)
+            .orderId(orderId)
             .build();
     var result = repository.save(order);
 
@@ -86,7 +86,7 @@ public class OrdersRepositoryImplTest
   {
     var orderId = new OrderId(stringIdGenerator.generateId());
     var order = Order.newBuilder()
-            .id(orderId)
+            .orderId(orderId)
             .build();
 
     repository.save(order);
@@ -107,7 +107,7 @@ public class OrdersRepositoryImplTest
   {
     var orderId = new OrderId(stringIdGenerator.generateId());
     var order = Order.newBuilder()
-            .id(orderId)
+            .orderId(orderId)
             .build();
     var result = repository.save(order);
 
@@ -128,10 +128,7 @@ public class OrdersRepositoryImplTest
   @Test
   public void findByIdNullTest()
   {
-    var result = repository.findById(null);
-
-    assertNotNull(result);
-    assertFalse(result.isPresent());
+    assertThrows(NullPointerException.class, () -> repository.findById(null));
   }
 
 }

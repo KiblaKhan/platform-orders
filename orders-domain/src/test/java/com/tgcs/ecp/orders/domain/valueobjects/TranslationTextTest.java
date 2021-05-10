@@ -10,18 +10,18 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(SpringExtension.class)
-public class TranslatedTextTest
+public class TranslationTextTest
 {
   @Test
   public void translatedTextEqualsTest()
   {
-    var ttext1 = TranslatedText.newBuilder().build();
-    var ttext2 = TranslatedText.newBuilder().build();
+    var ttext1 = TranslationText.newBuilder().build();
+    var ttext2 = TranslationText.newBuilder().build();
 
     assertTrue(ttext1.equals(ttext2));
     assertTrue(ttext1.equals(ttext1));
 
-    ttext2 = TranslatedText.newBuilder().text("ciao").build();
+    ttext2 = TranslationText.newBuilder().text("ciao").build();
 
     assertFalse(ttext1.equals(ttext2));
     assertFalse(ttext1.equals(null));
@@ -32,7 +32,7 @@ public class TranslatedTextTest
   @Test
   public void translatedTextExceptionTest()
   {
-    assertThrows(NullPointerException.class, () -> TranslatedText.newBuilder().languageCode(null).build());
-    assertThrows(NullPointerException.class, () -> TranslatedText.newBuilder().text(null).build());
+    assertThrows(NullPointerException.class, () -> TranslationText.newBuilder().locale(null).build());
+    assertThrows(NullPointerException.class, () -> TranslationText.newBuilder().text(null).build());
   }
 }

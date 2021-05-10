@@ -7,7 +7,7 @@ import java.util.Objects;
 
 public final class NLSText
 {
-  private final List<TranslatedText> translations;
+  private final List<TranslationText> translations;
 
   private NLSText(Builder builder)
   {
@@ -19,22 +19,22 @@ public final class NLSText
     return new Builder();
   }
 
-  public List<TranslatedText> getTranslations()
+  public List<TranslationText> getTranslations()
   {
     return Collections.unmodifiableList(translations);
   }
 
-  public NLSText addTranslation(String languageCode, String text)
+  public NLSText addTranslation(String locale, String text)
   {
-    if (languageCode != null && text != null)
+    if (locale != null && text != null)
     {
       var list = this.translations;
 
       list.stream()
-          .filter(t -> t.getLanguageCode().equals(languageCode))
+          .filter(t -> t.getLocale().equals(locale))
           .findFirst()
           .ifPresent(this.translations::remove);
-      list.add(TranslatedText.newBuilder().languageCode(languageCode).text(text).build());
+      list.add(TranslationText.newBuilder().locale(locale).text(text).build());
 
       return NLSText.newBuilder().translations(list).build();
     }
@@ -47,14 +47,14 @@ public final class NLSText
   /**
    * Utility method to return the translated text for a provided locale.
    *
-   * @param locale The language for which we want to find the translated text
-   * @return The translated text for the provided language code.
+   * @param locale The locale for which we want to find the translated text
+   * @return The translated text for the provided locale.
    * @throws IllegalArgumentException If no translation exists.
    */
   public String getText(String locale)
   {
     var translatedText = this.translations.stream()
-        .filter(x -> x.getLanguageCode().equals(locale))
+        .filter(x -> x.getLocale().equals(locale))
         .findFirst();
 
     if (translatedText.isPresent())
@@ -64,11 +64,9 @@ public final class NLSText
     else
     {
       return this.translations.stream()
-          .filter(x -> x.getLanguageCode().equals("default"))
-          .findFirst().map(TranslatedText::getText)
+          .filter(x -> x.getLocale().equals("default"))
+          .findFirst().map(TranslationText::getText)
           .orElseGet(() -> "");
-      // TODO should we throw an error or return empty string?
-      // .orElseThrow(() -> new IllegalArgumentException("translation not present."));
     }
   }
 
@@ -96,14 +94,14 @@ public final class NLSText
 
   public static final class Builder
   {
-    private List<TranslatedText> translations;
+    private List<TranslationText> translations;
 
     private Builder()
     {
       this.translations = new ArrayList<>();
     }
 
-    public Builder translations(List<TranslatedText> translations)
+    public Builder translations(List<TranslationText> translations)
     {
       this.translations = Objects.requireNonNull(translations);
       return this;

@@ -8,6 +8,8 @@ import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 
+
+// TODO: Handle in Story B-61656 (https://www6.v1host.com/ToshibaGCS/story.mvc/Summary?oidToken=Story%3A875858)
 public interface OrdersDomainService
 {
   Order createOrder(Order order);

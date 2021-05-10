@@ -28,7 +28,7 @@ public class CatalogItemTest
   {
     ItemId catalogItemId = new ItemId("123");
     CatalogId catalogId = new CatalogId("66");
-    String languageCode = "en";
+    String enLocale = "en";
     String itemUnitDescription = "item description test";
     String uomUnitDescription = "one piece of item";
     HashMap<String, Object> attributes = new HashMap<>();
@@ -37,12 +37,12 @@ public class CatalogItemTest
 
 
     NLSText itemDescription = NLSText.newBuilder().translations(Arrays.asList(
-        TranslatedText.newBuilder().languageCode(languageCode).text(itemUnitDescription).build())).build();
+        TranslationText.newBuilder().locale(enLocale).text(itemUnitDescription).build())).build();
     NLSText uomDescription = NLSText.newBuilder().translations(Arrays.asList(
-        TranslatedText.newBuilder().languageCode(languageCode).text(uomUnitDescription).build())).build();
+        TranslationText.newBuilder().locale(enLocale).text(uomUnitDescription).build())).build();
     List<String> aliases = List.of("ciao", "pizza", "test");
-    var priceChangeMaxAmount = CurrencyAmount.newBuilder().amount(BigDecimal.TEN).currency(Currency.getInstance("EUR")).build();
-    var priceChangeMinAmount = CurrencyAmount.newBuilder().amount(BigDecimal.ZERO).currency(Currency.getInstance("USD")).build();
+    var priceChangeMaxAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN);
+    var priceChangeMinAmount = new CurrencyAmount(Currency.getInstance("USD"), BigDecimal.ZERO);
     UnitOfMeasure unitOfMeasure = UnitOfMeasure.newBuilder().uom("PIECE").description(uomDescription).build();
 
     var catalogItem = CatalogItem.newBuilder().build();
@@ -101,7 +101,7 @@ public class CatalogItemTest
     assertEquals(catalogItemId, catalogItem.getItemId());
     assertEquals(catalogId, catalogItem.getCatalogId());
     assertEquals(itemDescription, catalogItem.getDescription());
-    assertEquals(itemUnitDescription, catalogItem.getDescription().getText(languageCode));
+    assertEquals(itemUnitDescription, catalogItem.getDescription().getText(enLocale));
     assertTrue(catalogItem.isBlockedForSale());
     assertEquals(21, catalogItem.getCustomerMinimumAge());
     assertEquals(10, catalogItem.getOperatorMinimumAge());
@@ -113,7 +113,7 @@ public class CatalogItemTest
     assertEquals(priceChangeMaxAmount, catalogItem.getPriceChangeMaximumAmount());
     assertEquals(priceChangeMinAmount, catalogItem.getPriceChangeMinimumAmount());
     assertEquals(unitOfMeasure, catalogItem.getSalesUnitOfMeasure());
-    assertEquals(uomUnitDescription, catalogItem.getSalesUnitOfMeasure().getDescription().getText(languageCode));
+    assertEquals(uomUnitDescription, catalogItem.getSalesUnitOfMeasure().getDescription().getText(enLocale));
     assertEquals(attributes, catalogItem.getAttributes());
     assertFalse(catalogItem.isPriceEntryRequired());
     assertFalse(catalogItem.isQuantityAllowed());

@@ -30,7 +30,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
-public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerQueryTest
+public class AddItemToOrderCommandHandlerImplTest extends BaseQueryHandlerTest
 {
   @MockBean
   private OrdersDomainService service;
@@ -72,16 +72,18 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerQueryTest
             .itemId(new ItemId(itemId))
             .build();
 
-    OrderItem orderItem = new OrderItem(new OrderItemId("1"));
-    orderItem.setItem(catalogItem);
+    OrderItem orderItem = OrderItem.newBuilder()
+            .orderItemId(new OrderItemId("1"))
+            .catalogItem(catalogItem)
+            .build();
 
-    when(orderItemFactory.create(anyString(), anyString())).thenReturn(orderItem);
+    when(orderItemFactory.create(anyString())).thenReturn(orderItem);
 
     List<OrderItem> orderItemList = new ArrayList<>();
     orderItemList.add(orderItem);
 
-    when(repository.findById(any())).thenReturn(Optional.of(Order.newBuilder().id(new OrderId(orderId)).build()));
-    when(service.addItemToOrder(any(), anyInt(), any())).thenReturn(Order.newBuilder().id(new OrderId(orderId)).items(orderItemList).build());
+    when(repository.findById(any())).thenReturn(Optional.of(Order.newBuilder().orderId(new OrderId(orderId)).build()));
+    when(service.addItemToOrder(any(), anyInt(), any())).thenReturn(Order.newBuilder().orderId(new OrderId(orderId)).items(orderItemList).build());
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = AddItemToOrderCommand

@@ -20,7 +20,7 @@ public class OrdersDomainServiceImplTest
   {
     var service = new OrdersDomainServiceImpl();
 
-    var order = Order.newBuilder().id(new OrderId("123")).build();
+    var order = Order.newBuilder().orderId(new OrderId("123")).build();
     order = service.createOrder(order);
 
     assertNotNull(order);
@@ -42,8 +42,11 @@ public class OrdersDomainServiceImplTest
   {
     var service = new OrdersDomainServiceImpl();
 
-    var order = Order.newBuilder().id(new OrderId("123")).build();
-    var od = new OrderItem(new OrderItemId("item")).setQuantity(BigDecimal.ONE);
+    var order = Order.newBuilder().orderId(new OrderId("123")).build();
+    var od = OrderItem.newBuilder()
+            .orderItemId(new OrderItemId("item"))
+            .quantity(BigDecimal.ONE)
+            .build();
 
     var resultOrder = service.addItemToOrder(order, 1, od);
 
@@ -56,7 +59,9 @@ public class OrdersDomainServiceImplTest
   {
     var service = new OrdersDomainServiceImpl();
 
-    var od = new OrderItem(new OrderItemId("item"));
+    var od = OrderItem.newBuilder()
+            .orderItemId(new OrderItemId("item"))
+            .build();
 
     assertThrows(RuntimeException.class, () -> service.addItemToOrder(null, 1, od));
   }
@@ -66,8 +71,10 @@ public class OrdersDomainServiceImplTest
   {
     var service = new OrdersDomainServiceImpl();
 
-    var od = new OrderItem(new OrderItemId("item"));
-    var order = Order.newBuilder().id(new OrderId("123")).build();
+    var od = OrderItem.newBuilder()
+            .orderItemId(new OrderItemId("item"))
+            .build();
+    var order = Order.newBuilder().orderId(new OrderId("123")).build();
     assertThrows(RuntimeException.class, () -> service.addItemToOrder(order, 5, od));
   }
 }

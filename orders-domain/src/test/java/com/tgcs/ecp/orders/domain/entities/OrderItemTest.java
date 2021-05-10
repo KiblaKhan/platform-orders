@@ -10,6 +10,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
+import java.util.Currency;
 import java.util.HashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,27 +26,31 @@ public class OrderItemTest
   public void orderItemTest()
   {
     String itemId = "66";
-    var orderItem = new OrderItem(new OrderItemId(itemId));
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(new OrderItemId(itemId))
+            .build();
 
     var catalogItem = CatalogItem.newBuilder().build();
     var quantity = BigDecimal.TEN;
     // var currency = new CurrencyAmount().setAmount(BigDecimal.ONE);
-    var currency = CurrencyAmount.newBuilder().amount(BigDecimal.ONE).build();
+    var currency = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ONE);
     var tax = Tax.newBuilder().build();
     HashMap<String, Object> attributes = new HashMap<>();
     attributes.put("ciao", "test");
 
-
     assertNotNull(orderItem);
 
-    orderItem.setItem(catalogItem)
-            .setQuantity(quantity)
-            .setVoided(true)
-            .setUnitPrice(currency)
-            .setGrossAmount(currency)
-            .setNetAmount(currency)
-            .setTaxes(Arrays.asList(tax))
-            .setAttributes(attributes);
+    orderItem = OrderItem.newBuilder()
+            .orderItemId(new OrderItemId(itemId))
+            .catalogItem(catalogItem)
+            .quantity(quantity)
+            .voided(true)
+            .unitPrice(currency)
+            .grossAmount(currency)
+            .netAmount(currency)
+            .taxes(Arrays.asList(tax))
+            .attributes(attributes)
+            .build();
 
     assertNotNull(orderItem);
 
@@ -67,11 +72,18 @@ public class OrderItemTest
   {
     String itemId = "123";
     String itemDiffId = "66";
-    var orderItem1 = new OrderItem(new OrderItemId(itemId));
-    var orderItem2 = new OrderItem(new OrderItemId(itemId));
-    var orderItem3 = new OrderItem(new OrderItemId(itemDiffId));
+    var orderItem1 = OrderItem.newBuilder()
+            .orderItemId(new OrderItemId(itemId))
+            .build();
 
-    orderItem2.setVoided(true);
+    var orderItem2 = OrderItem.newBuilder()
+            .orderItemId(new OrderItemId(itemId))
+            .voided(true)
+            .build();
+
+    var orderItem3 = OrderItem.newBuilder()
+            .orderItemId(new OrderItemId(itemDiffId))
+            .build();
 
     assertTrue(orderItem1.equals(orderItem2));
     assertFalse(orderItem3.equals(orderItem2));
@@ -81,14 +93,14 @@ public class OrderItemTest
   public void orderItemExceptionTest()
   {
     String itemId = "123";
-    var orderItem = new OrderItem(new OrderItemId(itemId));
+    var orderItemId = new OrderItemId(itemId);
 
-    assertThrows(NullPointerException.class, () -> orderItem.setItem(null));
-    assertThrows(NullPointerException.class, () -> orderItem.setUnitPrice(null));
-    assertThrows(NullPointerException.class, () -> orderItem.setQuantity(null));
-    assertThrows(NullPointerException.class, () -> orderItem.setGrossAmount(null));
-    assertThrows(NullPointerException.class, () -> orderItem.setNetAmount(null));
-    assertThrows(NullPointerException.class, () -> orderItem.setAttributes(null));
-    assertThrows(NullPointerException.class, () -> orderItem.setTaxes(null));
+    assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).catalogItem(null).build());
+    assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).unitPrice(null).build());
+    assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).quantity(null).build());
+    assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).grossAmount(null).build());
+    assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).netAmount(null).build());
+    assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).attributes(null).build());
+    assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).taxes(null).build());
   }
 }

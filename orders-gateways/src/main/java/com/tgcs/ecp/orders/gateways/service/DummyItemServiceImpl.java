@@ -6,10 +6,12 @@ import com.tgcs.ecp.orders.domain.ids.ItemId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.NLSText;
 
+import java.util.UUID;
+
 public class DummyItemServiceImpl implements ItemService
 {
   @Override
-  public CatalogItem getItem(String catalogId, String itemId)
+  public CatalogItem getItem(String itemId)
   {
     if (itemId.equals("999"))
     {
@@ -21,7 +23,7 @@ public class DummyItemServiceImpl implements ItemService
 
 
     return CatalogItem.newBuilder()
-            .catalogId(new CatalogId(catalogId))
+            .catalogId(new CatalogId(UUID.randomUUID().toString()))
             .itemId(new ItemId(itemId))
             .description(text)
             .build();

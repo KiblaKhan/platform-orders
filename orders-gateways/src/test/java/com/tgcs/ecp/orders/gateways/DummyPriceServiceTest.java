@@ -14,7 +14,6 @@ import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.when;
 
 @EnableAutoConfiguration
 @ExtendWith(SpringExtension.class)
@@ -27,7 +26,7 @@ public class DummyPriceServiceTest
   @Test
   public void getUnitPriceTest()
   {
-    CurrencyAmount amount = priceService.getUnitPrice("1", "1");
+    CurrencyAmount amount = priceService.getUnitPrice("1");
     assertNotNull(amount);
     assertEquals("EUR", amount.getCurrency().getCurrencyCode());
     assertEquals(new BigDecimal(1), amount.getAmount());

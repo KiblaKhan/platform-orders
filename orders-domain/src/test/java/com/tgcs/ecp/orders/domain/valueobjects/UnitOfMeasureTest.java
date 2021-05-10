@@ -2,7 +2,6 @@ package com.tgcs.ecp.orders.domain.valueobjects;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -26,16 +25,16 @@ public class UnitOfMeasureTest
     assertEquals(nls, uom.getDescription());
 
     String italianUom = "KG";
-    String italianLanguageCode = "it";
+    String italianLocale = "it";
     String italianText = "Chilogrammi";
 
-    nls.addTranslation(italianLanguageCode, italianText);
+    nls.addTranslation(italianLocale, italianText);
 
     uom = UnitOfMeasure.newBuilder().uom(italianUom).description(nls).build();
 
     assertNotNull(uom);
     assertEquals(italianUom, uom.getUom());
-    assertEquals(italianText, uom.getDescription().getText(italianLanguageCode));
+    assertEquals(italianText, uom.getDescription().getText(italianLocale));
   }
 
   @Test

@@ -2,6 +2,7 @@ package com.tgcs.ecp.orders.domain.valueobjects;
 
 import java.math.BigDecimal;
 import java.util.Collections;
+import java.util.Currency;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -98,7 +99,7 @@ public final class Tax
 
     private Builder()
     {
-      this.taxAmount = CurrencyAmount.newBuilder().build();
+      this.taxAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
       this.taxRate = BigDecimal.ZERO;
       this.rateType = "";
       this.taxGroup = "";

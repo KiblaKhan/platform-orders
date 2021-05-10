@@ -9,6 +9,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
+import java.util.Currency;
 import java.util.HashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -26,19 +27,24 @@ public class OrderPaymentTest
     OrderPaymentId paymentId = new OrderPaymentId("123");
     TenderId tenderId = new TenderId("66");
     var tender = Tender.newBuilder().tenderId(tenderId).build();
-    var authorizedAmount = CurrencyAmount.newBuilder().amount(BigDecimal.TEN).build();
+    var authorizedAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN);
     HashMap<String, Object> attributes = new HashMap<>();
     attributes.put("ciao", "test");
 
 
-    var orderPayment = new OrderPayment(paymentId);
+    var orderPayment = OrderPayment.newBuilder()
+            .orderPaymentId(paymentId)
+            .build();
 
     assertNotNull(orderPayment);
 
-    orderPayment.setVoided(true)
-            .setTender(tender)
-            .setAuthorizedAmount(authorizedAmount)
-            .setAttributes(attributes);
+    orderPayment = OrderPayment.newBuilder()
+            .orderPaymentId(paymentId)
+            .voided(true)
+            .tender(tender)
+            .authorizedAmount(authorizedAmount)
+            .attributes(attributes)
+            .build();
 
     assertNotNull(orderPayment);
     assertEquals(tender, orderPayment.getTender());
@@ -54,11 +60,9 @@ public class OrderPaymentTest
     String paymentId = "123";
     String paymentDiffId = "66";
 
-    var orderPayment1 = new OrderPayment(new OrderPaymentId(paymentId));
-    var orderPayment2 = new OrderPayment(new OrderPaymentId(paymentId));
-    var orderPayment3 = new OrderPayment(new OrderPaymentId(paymentDiffId));
-
-    orderPayment2.setVoided(true);
+    var orderPayment1 = OrderPayment.newBuilder().orderPaymentId(new OrderPaymentId(paymentId)).build();
+    var orderPayment2 = OrderPayment.newBuilder().orderPaymentId(new OrderPaymentId(paymentId)).voided(true).build();
+    var orderPayment3 = OrderPayment.newBuilder().orderPaymentId(new OrderPaymentId(paymentDiffId)).build();
 
     assertTrue(orderPayment1.equals(orderPayment2));
     assertFalse(orderPayment2.equals(orderPayment3));
@@ -69,10 +73,8 @@ public class OrderPaymentTest
   public void orderPaymentExceptionTest()
   {
     String paymentId = "123";
-    var orderPayment = new OrderPayment(new OrderPaymentId(paymentId));
-
-    assertThrows(NullPointerException.class, () -> orderPayment.setAuthorizedAmount(null));
-    assertThrows(NullPointerException.class, () -> orderPayment.setTender(null));
-    assertThrows(NullPointerException.class, () -> orderPayment.setAttributes(null));
+    assertThrows(NullPointerException.class, () -> OrderPayment.newBuilder().orderPaymentId(new OrderPaymentId(paymentId)).authorizedAmount(null).build());
+    assertThrows(NullPointerException.class, () -> OrderPayment.newBuilder().orderPaymentId(new OrderPaymentId(paymentId)).tender(null).build());
+    assertThrows(NullPointerException.class, () -> OrderPayment.newBuilder().orderPaymentId(new OrderPaymentId(paymentId)).attributes(null).build());
   }
 }

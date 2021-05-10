@@ -26,9 +26,8 @@ public class DummyItemServiceTest
   @Test
   public void itemTest()
   {
-    CatalogItem item = itemService.getItem("1", "1");
+    CatalogItem item = itemService.getItem("1");
     assertNotNull(item);
-    assertEquals("1", item.getCatalogId().getValue());
     assertEquals("1", item.getItemId().getValue());
     assertNotEquals("", item.getDescription().getText("en"));
   }
@@ -38,7 +37,7 @@ public class DummyItemServiceTest
   {
     try
     {
-      CatalogItem item = itemService.getItem("1", "999");
+      CatalogItem item = itemService.getItem("999");
       Assertions.fail("Exception was not thrown");
     } catch (Exception ex)
     {

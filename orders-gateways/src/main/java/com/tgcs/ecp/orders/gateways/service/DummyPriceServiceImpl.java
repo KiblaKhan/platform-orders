@@ -9,10 +9,10 @@ import java.util.Currency;
 public class DummyPriceServiceImpl implements PriceService
 {
   @Override
-  public CurrencyAmount getUnitPrice(String catalogId, String itemId)
+  public CurrencyAmount getUnitPrice(String itemId)
   {
     Currency eur = Currency.getInstance("EUR");
 
-    return CurrencyAmount.newBuilder().amount(BigDecimal.ONE).currency(eur).build();
+    return new CurrencyAmount(eur, BigDecimal.ONE);
   }
 }

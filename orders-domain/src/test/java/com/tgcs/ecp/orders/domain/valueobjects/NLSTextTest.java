@@ -2,7 +2,6 @@ package com.tgcs.ecp.orders.domain.valueobjects;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.util.ArrayList;
@@ -20,24 +19,24 @@ public class NLSTextTest
   @Test
   public void nlsTextTest()
   {
-    String italianLanguageCode = "it";
+    String italianLocale = "it";
     String italianText = "mamma mia";
     String italianTextAlternative = "pizza margherita";
-    String englishLanguageCode = "en";
+    String englishLocale = "en";
     String englishText = "my mother";
-    String frenchLanguageCode = "fr";
+    String frenchLocale = "fr";
     String frenchText = "ma mère";
-    String defaultLanguageCode = "default";
+    String defaultLocale = "default";
     String defaultText = "default text";
-    String unsupportedLanguageCode = "klingon";
+    String unsupportedLocale = "klingon";
 
-    var italianLocalizedTest = TranslatedText.newBuilder().languageCode(italianLanguageCode).text(italianText).build();
-    var englishLocalizedTest = TranslatedText.newBuilder().languageCode(englishLanguageCode).text(englishText).build();
-    var defaultLocalizedText =  TranslatedText.newBuilder().languageCode(defaultLanguageCode).text(defaultText).build();
+    var italianLocalizedTest = TranslationText.newBuilder().locale(italianLocale).text(italianText).build();
+    var englishLocalizedTest = TranslationText.newBuilder().locale(englishLocale).text(englishText).build();
+    var defaultLocalizedText =  TranslationText.newBuilder().locale(defaultLocale).text(defaultText).build();
 
     var nlsText = NLSText.newBuilder().build();
 
-    var list = new ArrayList<TranslatedText>();
+    var list = new ArrayList<TranslationText>();
     list.add(italianLocalizedTest);
     list.add(englishLocalizedTest);
     list.add(defaultLocalizedText);
@@ -45,17 +44,17 @@ public class NLSTextTest
     assertNotNull(nlsText);
     nlsText = NLSText.newBuilder().translations(list).build();
     assertEquals(list, nlsText.getTranslations());
-    nlsText.addTranslation(frenchLanguageCode, frenchText);
+    nlsText.addTranslation(frenchLocale, frenchText);
 
     assertNotNull(nlsText);
-    assertEquals(italianText, nlsText.getText(italianLanguageCode));
-    assertEquals(englishText, nlsText.getText(englishLanguageCode));
-    assertEquals(frenchText, nlsText.getText(frenchLanguageCode));
+    assertEquals(italianText, nlsText.getText(italianLocale));
+    assertEquals(englishText, nlsText.getText(englishLocale));
+    assertEquals(frenchText, nlsText.getText(frenchLocale));
 
-    nlsText.addTranslation(italianLanguageCode, italianTextAlternative);
+    nlsText.addTranslation(italianLocale, italianTextAlternative);
     assertNotNull(nlsText);
-    assertEquals(italianTextAlternative, nlsText.getText(italianLanguageCode));
-    assertEquals(defaultText, nlsText.getText(unsupportedLanguageCode));
+    assertEquals(italianTextAlternative, nlsText.getText(italianLocale));
+    assertEquals(defaultText, nlsText.getText(unsupportedLocale));
   }
 
   @Test

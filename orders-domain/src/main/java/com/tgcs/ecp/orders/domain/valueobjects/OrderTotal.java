@@ -1,7 +1,9 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Currency;
 import java.util.List;
 import java.util.Objects;
 
@@ -88,9 +90,9 @@ public final class OrderTotal
 
     private Builder()
     {
-      this.discountAmount = CurrencyAmount.newBuilder().build();
-      this.grossAmount = CurrencyAmount.newBuilder().build();
-      this.netAmount = CurrencyAmount.newBuilder().build();
+      this.discountAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
+      this.grossAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
+      this.netAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
       this.itemCount = 0;
       this.taxes = new ArrayList<>();
     }
