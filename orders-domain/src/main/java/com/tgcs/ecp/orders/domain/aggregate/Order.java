@@ -179,7 +179,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   protected void updateMetadata()
   {
-    this.metadata = Metadata.incrementVersion(metadata);
+    this.metadata = metadata.incrementVersion();
   }
 
   protected void updateTotals()
