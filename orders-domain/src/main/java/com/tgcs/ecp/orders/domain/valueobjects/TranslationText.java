@@ -13,6 +13,12 @@ public final class TranslationText
     text = builder.text;
   }
 
+  public TranslationText(String locale, String text)
+  {
+    this.locale = Objects.requireNonNull(locale);
+    this.text = Objects.requireNonNull(text);
+  }
+
   public static Builder newBuilder()
   {
     return new Builder();

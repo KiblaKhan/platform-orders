@@ -16,7 +16,7 @@ import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-public class CreateOrderCommandHandlerImplTest extends BaseQueryHandlerTest
+public class CreateOrderCommandHandlerImplTest extends BaseHandlerTest
 {
   @MockBean
   private OrdersDomainService service;
