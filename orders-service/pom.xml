@@ -97,9 +97,45 @@
                 <argument>JAR_FILE=/target/${project.build.finalName}.jar</argument>
                 <argument>${project.basedir}</argument>
                 <argument>-t</argument>
-                <argument>orders:${revision}</argument>
+                <argument>${container.name}:${revision}</argument>
                 <argument>-t</argument>
-                <argument>orders:latest</argument>
+                <argument>${container.name}:latest</argument>
+                <argument>-t</argument>
+                <argument>${container.image}:${revision}</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <execution>
+            <id>docker-login</id>
+            <phase>deploy</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <executable>docker</executable>
+              <workingDirectory>${project.basedir}</workingDirectory>
+              <arguments>
+                <argument>login</argument>
+                <argument>${container.registry}</argument>
+                <argument>-u</argument>
+                <argument>${env.CONTAINER_REGISTRY_USER}</argument>
+                <argument>-p</argument>
+                <argument>${env.CONTAINER_REGISTRY_PASSWORD}</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <execution>
+            <id>docker-push</id>
+            <phase>deploy</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <executable>docker</executable>
+              <workingDirectory>${project.basedir}</workingDirectory>
+              <arguments>
+                <argument>push</argument>
+                <argument>${container.image}:${revision}</argument>
               </arguments>
             </configuration>
           </execution>
