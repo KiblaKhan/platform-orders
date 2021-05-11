@@ -32,16 +32,13 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
   @Override
   public AddItemToOrderCommandResponse execute(AddItemToOrderCommand command)
   {
-    var order = repository.findById(new OrderId(command.getOrderId()));
-
-    if (order.isEmpty())
-    {
-      throw new RuntimeException("Order not found");
-    }
+    var order = repository
+            .findById(new OrderId(command.getOrderId()))
+            .orElseThrow(() -> new RuntimeException("Order not found"));
 
     var orderItem = orderItemFactory.create(command.getItemId(), command.getQuantity());
 
-    var returnedOrder = service.addItemToOrder(order.get(), command.getEntityVersion(), orderItem);
+    var returnedOrder = service.addItemToOrder(order, command.getEntityVersion(), orderItem);
 
     var persistedOrder = repository.save(returnedOrder);
 
