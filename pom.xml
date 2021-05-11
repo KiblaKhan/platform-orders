@@ -18,6 +18,7 @@
 
   <properties>
     <github.repo>platform-orders</github.repo>
+    <container.name>orders</container.name>
     <release.number>0.0.1</release.number>
     <release.build>SNAPSHOT</release.build>
     <revision>${release.number}-${release.build}</revision>
