@@ -18,15 +18,15 @@ The only prerequisite at the moment is the existence of a **MongoDB instance** a
 | Environment variable name | Default value | Comment |
 | --- | --- | --- |
 | JAVA_OPTS |  | use `-Dspring.profiles.active=mongodb` to load the profile for connecting to a `MongoDB` instance. |
-| MONGODB_ADDRESS | localhost | **address** where the `MongoDB` container runs. |
-| MONGODB_PORT | 27117 | **port** that the `MongoDB` container is exposing. |
+| MONGODB_ADDRESS | localhost | **address** where the `MongoDB` server runs. |
+| MONGODB_PORT | 27117 | **port** that the `MongoDB` server is exposing. |
 | MONGODB_DATABASE | ecp | the name of the database used to persist the data. |
 | MONGODB_USERNAME | conn_ecp | the username for the database specified above. |
 | MONGODB_PASSWORD | ecp123456 | the password for the database specified above. |
 
 | Exposed ports | Comment |
 | --- | --- |
-| 8080 | The **port** that the `Orders` service will bind to. |
+| 8080 | The port that the `Orders` service REST API is exposed on. |
 
 ### Docker Compose
 This is a sample `docker-compose` file to start the `Orders` service and `MongoDB` database.
