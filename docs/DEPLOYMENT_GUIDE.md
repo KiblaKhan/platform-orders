@@ -2,45 +2,35 @@
 
 ## Orders
 
-### Service Dependencies
+### Service dependencies
 
-The `Orders` service will depends on other services in the future, like the `Items` service for retrieving items,
-the `Price` services to retrieve prices, et cetera.
+The `Orders` service will depend on other services in the future, like the `Items` service for retrieving items,
+the `Prices` services for retrieving prices, et cetera.
 
-The current implementation is using some mock-up implementations for the aforementioned services.
+The current implementation is using mock-up implementations for the aforementioned services.
 
-We are currently __not using__ a messaging framework for intra-services communication, so no dependencies on that side, __yet__.
+We are currently **not using** a messaging framework for intra-services communication, so no dependencies are required on that side.
 
-The only prerequisite at the moment is the existence of a **MongoDB instance** accessible from the orders service.
+The only prerequisite at the moment is the existence of a **MongoDB instance** accessible by the `Orders` service.
 
-### Startup parameters and  default port
+### Startup parameters and default port
 
-The required startup parameters are the configuration options needed for specifying connectivity to the MongoDB instance.
-Default values are specified in the provided `mongodb` profile, shipped by default in all the generated services.
+| Environment variable name | Default value | Comment |
+| --- | --- | --- |
+| JAVA_OPTS |  | use `-Dspring.profiles.active=mongodb` to load the profile for connecting to a `MongoDB` instance. |
+| MONGODB_ADDRESS | localhost | **address** where the `MongoDB` container runs. |
+| MONGODB_PORT | 27117 | **port** that the `MongoDB` container is exposing. |
+| MONGODB_DATABASE | ecp | the name of the database used to persist the data. |
+| MONGODB_USERNAME | conn_ecp | the username for the database specified above. |
+| MONGODB_PASSWORD | ecp123456 | the password for the database specified above. |
 
-If starting the application via docker, additional options can be provided by using the `JAVA_OPTS` env variable.
+| Exposed ports | Comment |
+| --- | --- |
+| 8080 | The **port** that the `Orders` service will bind to. |
 
-The service is running on port `8080`.
-
-### Docker-compose
+### Docker Compose
 This is a sample `docker-compose` file to start the `Orders` service and `MongoDB` database.
-
-Some notes about the compose file:
-
-_MongoDB_
-* In the example we used a port different from default just to highlights how to set it up 
-  (27117 instead of default 27017).
-* Two volumes are specified for persisting db data, but are managed by docker,
-  not actual bind mounts to the filesystem.
-* The example is starting the mongodb container with a root username and password,
-  that are going to be used also by the orders service itself.
-
-_Orders_
-* The most important env variable is JAVA_OPTS, to provide the application the profile to use.
-* Mongodb properties can be set the same way
-* For MONGODB_ADDRESS we tried using the `hostname` specified in the compose file for mongodb,
-  but with no success. We had to use the IP address of the machine that is running the 
-  docker stack for it to work.
+Replace the `MONGODB_ADDRESS` variable with the correct one for your environment.
 
 docker-compose.yaml
 ```yaml
@@ -81,5 +71,4 @@ services:
 volumes:
   ecp_db_data:
   ecp_db_config_data:
-
 ```
