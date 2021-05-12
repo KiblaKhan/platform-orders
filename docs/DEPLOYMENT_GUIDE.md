@@ -18,11 +18,11 @@ The only prerequisite at the moment is the existence of a **MongoDB instance** a
 | Environment variable name | Default value | Comment |
 | --- | --- | --- |
 | JAVA_OPTS |  | use `-Dspring.profiles.active=mongodb` to load the profile for connecting to a `MongoDB` instance. |
-| MONGODB_ADDRESS | localhost | **address** where the `MongoDB` server runs. |
-| MONGODB_PORT | 27117 | **port** that the `MongoDB` server is exposing. |
+| MONGODB_ADDRESS | localhost | `MongoDB` address. |
+| MONGODB_PORT | 27117 | `MongoDB` port. |
 | MONGODB_DATABASE | ecp | the name of the database used to persist the data. |
-| MONGODB_USERNAME | conn_ecp | the username for the database specified above. |
-| MONGODB_PASSWORD | ecp123456 | the password for the database specified above. |
+| MONGODB_USERNAME | conn_ecp | username for the database. |
+| MONGODB_PASSWORD | ecp123456 | password for the user. |
 
 | JAVA_OPTS | Default | Comment |
 | --- | --- | --- |
