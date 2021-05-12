@@ -24,9 +24,12 @@ The only prerequisite at the moment is the existence of a **MongoDB instance** a
 | MONGODB_USERNAME | conn_ecp | the username for the database specified above. |
 | MONGODB_PASSWORD | ecp123456 | the password for the database specified above. |
 
-| Exposed ports | Comment |
-| --- | --- |
-| 8080 | The port that the `Orders` service REST API is exposed on. |
+| JAVA_OPTS | Default | Comment |
+| --- | --- | --- |
+| -Dserver.port= | 8080 |Change the port the REST API is exposed on. <br /> E.g. `-Dserver.port=8088`  |
+| -Dlogging.level.root= | info |Change the logging level of the service. Default level is *info*. <br /> Possible values are: *debug*, *warn*, *error*, etc. |
+| -Dmanagement.endpoints.web.exposure.include= | health, info | To expose additional metrics endpoints. <br /> E.g. `health,info,metrics,prometheus,loggers` | 
+|
 
 ### Docker Compose
 This is a sample `docker-compose` file to start the `Orders` service and `MongoDB` database.
