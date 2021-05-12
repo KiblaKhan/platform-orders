@@ -35,6 +35,11 @@
     </dependency>
     <dependency>
       <groupId>com.tgcs.ecp.service</groupId>
+      <artifactId>orders-gateways</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.tgcs.ecp.service</groupId>
       <artifactId>orders-api-client-http</artifactId>
       <version>${project.version}</version>
       <scope>test</scope>

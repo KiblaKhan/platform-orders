@@ -32,6 +32,6 @@
       <scope>test</scope>
     </dependency>
     <!--#endregion-->
-  </dependencies>
+   </dependencies>
 
 </project>
