@@ -4,8 +4,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -13,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class TranslationTextTest
 {
   @Test
-  public void translatedTextEqualsTest()
+  public void translationTextEqualsTest()
   {
     var ttext1 = TranslationText.newBuilder().build();
     var ttext2 = TranslationText.newBuilder().build();
@@ -30,9 +32,23 @@ public class TranslationTextTest
   }
 
   @Test
-  public void translatedTextExceptionTest()
+  public void translationTextExceptionTest()
   {
     assertThrows(NullPointerException.class, () -> TranslationText.newBuilder().locale(null).build());
     assertThrows(NullPointerException.class, () -> TranslationText.newBuilder().text(null).build());
+  }
+
+  @Test
+  public void translationTextCtorTest()
+  {
+    var ttext1 = new TranslationText("it", "ciao");
+
+    assertNotNull(ttext1);
+    assertEquals("it", ttext1.getLocale());
+    assertEquals("ciao", ttext1.getText());
+
+    assertThrows(NullPointerException.class, () -> new TranslationText(null, null));
+    assertThrows(NullPointerException.class, () -> new TranslationText("", null));
+    assertThrows(NullPointerException.class, () -> new TranslationText(null, ""));
   }
 }

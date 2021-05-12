@@ -26,22 +26,18 @@ public final class NLSText
 
   public NLSText addTranslation(String locale, String text)
   {
-    if (locale != null && text != null)
-    {
-      var list = this.translations;
+    Objects.requireNonNull(locale);
+    Objects.requireNonNull(text);
 
-      list.stream()
-          .filter(t -> t.getLocale().equals(locale))
-          .findFirst()
-          .ifPresent(this.translations::remove);
-      list.add(TranslationText.newBuilder().locale(locale).text(text).build());
+    var list = this.translations;
 
-      return NLSText.newBuilder().translations(list).build();
-    }
-    else
-    {
-      throw new IllegalArgumentException();
-    }
+    list.stream()
+        .filter(t -> t.getLocale().equals(locale))
+        .findFirst()
+        .ifPresent(this.translations::remove);
+    list.add(TranslationText.newBuilder().locale(locale).text(text).build());
+
+    return NLSText.newBuilder().translations(list).build();
   }
 
   /**

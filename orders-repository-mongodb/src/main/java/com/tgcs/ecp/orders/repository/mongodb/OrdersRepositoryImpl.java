@@ -39,10 +39,7 @@ public class OrdersRepositoryImpl implements OrdersRepository
   @Override
   public void deleteById(OrderId id)
   {
-    if (isValidOrderId(id))
-    {
-      repository.deleteById(id.getValue());
-    }
+    repository.deleteById(Objects.requireNonNull(id).getValue());
   }
 
   @Override
@@ -55,14 +52,5 @@ public class OrdersRepositoryImpl implements OrdersRepository
 
     var dto = mapper.convertToDto(order);
     return mapper.convertToEntity(repository.save(dto));
-  }
-
-  private boolean isValidOrderId(OrderId orderId)
-  {
-    if (orderId == null)
-    {
-      return false;
-    }
-    return orderId.hasValue();
   }
 }

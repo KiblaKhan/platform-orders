@@ -36,7 +36,7 @@ public class GetOrderQueryHandlerImpl implements GetOrderQueryHandler
     }
     else
     {
-      // TODO: replace this with a proper error.
+      // TODO See Story B-61832 (https://www6.v1host.com/ToshibaGCS/story.mvc/Summary?oidToken=Story%3A877328)
       throw new RuntimeException("Order not found");
     }
   }
