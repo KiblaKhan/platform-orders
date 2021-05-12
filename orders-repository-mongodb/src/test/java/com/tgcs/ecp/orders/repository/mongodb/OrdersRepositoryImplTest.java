@@ -19,7 +19,6 @@ import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -99,7 +98,7 @@ public class OrdersRepositoryImplTest
   @Test
   public void deleteByIdNullTest()
   {
-    assertDoesNotThrow(() -> repository.deleteById(null));
+    assertThrows(NullPointerException.class, () -> repository.deleteById(null));
   }
 
   @Test
