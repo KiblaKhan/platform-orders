@@ -1,0 +1,22 @@
+name: Trigger Docs site rebuild
+
+on:
+  push:
+    branches:
+      - main
+    paths: 
+      - 'docs/**'
+
+env:
+  DOCS_REPO: docs-site
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository Dispatch to ${{ env.DOCS_REPO }}
+        uses: peter-evans/repository-dispatch@v1
+        with:
+          token: ${{ secrets.CROSS_REPO_TOKEN }}
+          repository: ${{ github.repository_owner }}/${{ env.DOCS_REPO }}
+          event-type: rebuild-docs
