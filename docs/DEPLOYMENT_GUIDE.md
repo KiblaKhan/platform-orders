@@ -46,7 +46,7 @@ services:
     hostname: mongodb
     restart: unless-stopped
     ports:
-      - 27117:27017
+      - 27017:27017
     environment:
       - MONGO_INITDB_DATABASE=ecp
       - MONGO_INITDB_ROOT_USERNAME=conn_ecp
@@ -54,7 +54,10 @@ services:
     volumes:
       - ecp_db_data:/data/db
       - ecp_db_config_data:/data/configdb
-
+    networks:
+      ecp:
+        aliases:
+          - ecp-mongodb
 
   orders:
     image: orders:latest
@@ -64,12 +67,19 @@ services:
     ports:
       - 8080:8080
     environment:
-      - MONGODB_ADDRESS=x.y.z.k
-      - MONGODB_PORT=27117
+      - MONGODB_ADDRESS=ecp-mongodb
+      - MONGODB_PORT=27017
       - MONGODB_DATABASE=ecp
       - MONGODB_USERNAME=conn_ecp
       - MONGODB_PASSWORD=ecp123456
       - JAVA_OPTS=-Dspring.profiles.active=mongodb
+    networks:
+      ecp:
+        aliases:
+          - ecp-orders
+
+networks:
+  ecp:
 
 volumes:
   ecp_db_data:
