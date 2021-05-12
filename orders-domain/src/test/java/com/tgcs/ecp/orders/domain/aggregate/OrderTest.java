@@ -1,0 +1,238 @@
+package com.tgcs.ecp.orders.domain.aggregate;
+
+import com.tgcs.ecp.orders.domain.entities.OrderItem;
+import com.tgcs.ecp.orders.domain.entities.OrderPayment;
+import com.tgcs.ecp.orders.domain.ids.ItemId;
+import com.tgcs.ecp.orders.domain.ids.OrderId;
+import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
+import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
+import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
+import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Currency;
+import java.util.HashMap;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+public class OrderTest
+{
+  @Test
+  public void orderConstructorTest()
+  {
+    var order = Order.newBuilder().orderId(new OrderId("123")).build();
+    assertEquals(new OrderId("123"), order.getId());
+    assertNotNull(order.getItems());
+    assertNotNull(order.getPayments());
+    assertNotNull(order.getMetadata());
+    assertNotNull(order.getTotals());
+    assertNotNull(order.getAttributes());
+    assertEquals(OrderStateEnum.BASKET, order.getOrderState());
+    assertEquals(OrderStateEnum.BASKET.toString(), order.getOrderState().getValue());
+    assertEquals(1, order.getMetadata().getEntityVersion());
+  }
+
+  @Test
+  public void addNullOrderItemThrows()
+  {
+    var order = Order.newBuilder().orderId(new OrderId("123")).build();
+    assertThrows(NullPointerException.class, () -> order.addOrderItem(null));
+  }
+
+  @Test
+  public void addOrderItemToFinalizedOrder()
+  {
+    var order = Order.newBuilder()
+            .orderId(new OrderId("123"))
+            .orderState(OrderStateEnum.COMPLETED)
+            .build();
+
+    var od = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
+
+    assertThrows(RuntimeException.class, () -> order.addOrderItem(od));
+  }
+
+  @Test
+  public void addSingleOrderItemOkay()
+  {
+    var order = Order.newBuilder().orderId(new OrderId("123")).build();
+    var od = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
+
+    order.addOrderItem(od);
+
+    assertEquals(1, order.getItems().size());
+    assertEquals(2, order.getMetadata().getEntityVersion());
+
+    var totals = order.getTotals();
+
+    assertEquals(BigDecimal.ONE, totals.getNetAmount().getAmount());
+    assertEquals(1, totals.getItemCount());
+  }
+
+  @Test
+  public void addMultipleOrderItemsOkay()
+  {
+    var order = Order.newBuilder().orderId(new OrderId("123")).build();
+    var od1 = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
+    var od2 = createDummyOrderItem("n2", BigDecimal.valueOf(0.5), BigDecimal.valueOf(5));
+
+    order.addOrderItem(od1);
+    order.addOrderItem(od2);
+
+    assertEquals(2, order.getItems().size());
+    assertEquals(3, order.getMetadata().getEntityVersion());
+
+    var totals = order.getTotals();
+
+    assertEquals(BigDecimal.valueOf(3.5), totals.getNetAmount().getAmount());
+    assertEquals(6, totals.getItemCount());
+  }
+
+  @Test
+  public void addSameOrderItemTwiceFails()
+  {
+    var order = Order.newBuilder().orderId(new OrderId("123")).build();
+    var od1 = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
+    var od2 = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
+
+    order.addOrderItem(od1);
+    assertThrows(RuntimeException.class, () -> order.addOrderItem(od2));
+  }
+
+  @Test
+  public void setItemsNull()
+  {
+    assertThrows(RuntimeException.class, () -> Order.newBuilder()
+            .orderId(new OrderId("123"))
+            .items(null)
+            .build());
+  }
+
+  @Test
+  public void setItems()
+  {
+    var items = new ArrayList<OrderItem>();
+
+    var order = Order.newBuilder()
+            .orderId(new OrderId("123"))
+            .items(items)
+            .build();
+
+    assertEquals(items, order.getItems());
+  }
+
+  @Test
+  public void setPaymentsNull()
+  {
+    assertThrows(RuntimeException.class, () -> Order.newBuilder()
+            .orderId(new OrderId("123"))
+            .payments(null).build());
+  }
+
+  @Test
+  public void setPayments()
+  {
+    var payments = new ArrayList<OrderPayment>();
+    var order = Order.newBuilder().orderId(new OrderId("123")).payments(payments).build();
+
+    assertEquals(payments, order.getPayments());
+  }
+
+  @Test
+  public void setMetadataNull()
+  {
+    assertThrows(RuntimeException.class, () -> Order.newBuilder()
+            .orderId(new OrderId("123"))
+            .metadata(null).build());
+  }
+
+  @Test
+  public void setMetadata()
+  {
+    var metadata = Metadata.newBuilder().build();
+    var order = Order.newBuilder()
+            .orderId(new OrderId("123"))
+            .metadata(metadata)
+            .build();
+
+    assertEquals(metadata, order.getMetadata());
+  }
+
+  @Test
+  public void setTotalsNull()
+  {
+    assertThrows(RuntimeException.class, () -> Order.newBuilder()
+            .orderId(new OrderId("123"))
+            .totals(null)
+            .build());
+  }
+
+  @Test
+  public void setTotals()
+  {
+    var totals = OrderTotal.newBuilder().build();
+    var order = Order.newBuilder()
+            .orderId(new OrderId("123"))
+            .totals(totals)
+            .build();
+
+    assertEquals(totals, order.getTotals());
+  }
+
+  @Test
+  public void setAttributesNull()
+  {
+    assertThrows(RuntimeException.class, () -> Order.newBuilder()
+            .orderId(new OrderId("123"))
+            .attributes(null)
+            .build());
+  }
+
+  @Test
+  public void testSetAttributes()
+  {
+    var map = new HashMap<String, Object>();
+    var order = Order.newBuilder()
+            .orderId(new OrderId("123"))
+            .attributes(map).build();
+
+    assertEquals(map, order.getAttributes());
+  }
+
+  @Test
+  public void setOrderStateNull()
+  {
+    assertThrows(RuntimeException.class, () -> Order.newBuilder()
+            .orderId(new OrderId("123"))
+            .orderState(null)
+            .build());
+  }
+
+  @Test
+  public void setOrderState()
+  {
+    var order = Order.newBuilder()
+            .orderId(new OrderId("123"))
+            .orderState(OrderStateEnum.SUBMITTED)
+            .build();
+
+    assertEquals(OrderStateEnum.SUBMITTED, order.getOrderState());
+  }
+
+  private OrderItem createDummyOrderItem(String orderItemId, BigDecimal unitPrice, BigDecimal quantity)
+  {
+    return OrderItem.newBuilder()
+            .orderItemId(new OrderItemId(orderItemId))
+            .catalogItem(CatalogItem.newBuilder().itemId(new ItemId("item")).build())
+            .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), unitPrice))
+            .quantity(quantity)
+            .build();
+  }
+
+}
