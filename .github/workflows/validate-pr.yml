@@ -2,7 +2,7 @@ name: Validate pull request
 
 on:
   pull_request:
-    branches: 
+    branches:
       - main
 
 jobs:
@@ -18,7 +18,7 @@ jobs:
       # clone the repo to build
       - uses: actions/checkout@v2
 
-      # cache the local maven repository, excluding tgcs dependencies
+      # cache the local Maven repository, excluding tgcs dependencies
       - name: Cache Maven packages
         uses: actions/cache@v2
         with:
@@ -32,7 +32,7 @@ jobs:
 
       # build the Maven project using 1 thread per CPU core
       - name: Build Maven project
-        run: mvn verify -T 1C
+        run: mvn verify --batch-mode --no-transfer-progress -T 1C
         env:
           GITHUB_TOKEN: ${{ secrets.CROSS_REPO_TOKEN }}
 

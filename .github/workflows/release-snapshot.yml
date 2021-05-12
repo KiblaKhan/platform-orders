@@ -1,8 +1,6 @@
 name: Publish SNAPSHOT artifacts to GitHub Packages
 on:
-  # workflow_dispatch enables manual workflow start
-  workflow_dispatch:
-  # start this workflow on pushes to the maim branch, except some paths that don't affect the code and artifacts don't need to be updated
+  # start this workflow on pushes to the main branch, except some paths that don't affect the code and artifacts don't need to be updated
   push:
     branches:
       - main
@@ -21,15 +19,28 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      # clones the current project
+      # clone repository
       - uses: actions/checkout@v2
-      # sets up a Maven settings.xml file that contains the GitHub Package Registry credentials
+
+      # set-up Maven's settings.xml file that contains the GitHub Package Registry credentials
       - uses: actions/setup-java@v1
         with:
           java-version: 11
-      # publishes artifacts
+
+      # cache the local Maven repository, excluding tgcs dependencies
+      - name: Cache Maven packages
+        uses: actions/cache@v2
+        with:
+          path: |
+            ~/.m2
+            !~/.m2/repository/com/tgcs
+          # cache key should contains os, type of cache and a hash of the file that contains cached artifact dependency versions(root pom.xml)
+          key: ${{ runner.os }}-m2-${{ hashFiles('pom.xml') }}
+          # restore keys are relevant when a cache cannot be found using the exact key: on cache miss, a partial match with the restore keys is attempted
+          restore-keys: ${{ runner.os }}-m2
+
       - name: Publish packages
-        run: mvn deploy --batch-mode --no-transfer-progress -DskipTests
+        run: mvn deploy --batch-mode --no-transfer-progress -T 1C
         env:
           GITHUB_TOKEN: ${{ secrets.CROSS_REPO_TOKEN }} # needs cross-repo token so Maven can access packages of other repos
           CONTAINER_REGISTRY_USER: ${{ github.repository_owner }}

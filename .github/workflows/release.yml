@@ -1,0 +1,63 @@
+name: Publish release artifacts to GitHub Packages
+on:
+  push:
+    tags:
+      - '*'
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      # clone repository
+      - uses: actions/checkout@v2
+
+      # set-up Maven's settings.xml file that contains the GitHub Package Registry credentials
+      - uses: actions/setup-java@v1
+        with:
+          java-version: 11
+
+      # cache the local Maven repository, excluding tgcs dependencies
+      - name: Cache Maven packages
+        uses: actions/cache@v2
+        with:
+          path: |
+            ~/.m2
+            !~/.m2/repository/com/tgcs
+          # cache key should contains os, type of cache and a hash of the file that contains cached artifact dependency versions(root pom.xml)
+          key: ${{ runner.os }}-m2-${{ hashFiles('pom.xml') }}
+          # restore keys are relevant when a cache cannot be found using the exact key: on cache miss, a partial match with the restore keys is attempted
+          restore-keys: ${{ runner.os }}-m2
+
+      # build artifact id composed of current date, run number and git hash
+      - name: Build artifact id
+        id: get-artifact-id
+        run: |
+          date=$(date +%Y.%m.%d)
+          git_hash=$(git rev-parse --short HEAD)
+          echo "::set-output name=build_id::$date-$GITHUB_RUN_NUMBER-$git_hash"
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+        shell: bash
+
+      - name: Publish packages
+        run: mvn deploy --batch-mode --no-transfer-progress -Drelease.number=${GITHUB_REF##*/} -Drelease.build=$BUILD_ID -T 1C
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUBPAT }}
+          GITHUB_REF: ${{ github.ref }}
+          BUILD_ID: ${{ steps.get-artifact-id.outputs.build_id }}
+
+      # build a changelog from the merged pull request names in the latest tag to attach to the release
+      - name: Build Changelog
+        id: github_release
+        uses: mikepenz/release-changelog-builder-action@v1
+        with:
+          configuration: ".github/workflows/changelog/release-changelog-config.json"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # create the release containing the changelog
+      - name: Create release
+        uses: softprops/action-gh-release@v1
+        with:
+          body: ${{ steps.github_release.outputs.changelog }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
