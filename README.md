@@ -7,3 +7,4 @@
 
 * [Project Details](docs/DETAILS.md)
 * [Developer guide](docs/DEVELOPER_GUIDE.md)
+* [Deployment_guite](docs/DEPLOYMENT_GUIDE.md)
