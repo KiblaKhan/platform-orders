@@ -2,11 +2,15 @@ package com.tgcs.ecp.orders.domain.service;
 
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
+import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
+import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.Currency;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -77,4 +81,60 @@ public class OrdersDomainServiceImplTest
     var order = Order.newBuilder().orderId(new OrderId("123")).build();
     assertThrows(RuntimeException.class, () -> service.addItemToOrder(order, 5, od));
   }
+
+  @Test
+  public void addPaymentToOrderOkayTest()
+  {
+    var service = new OrdersDomainServiceImpl();
+
+    var order = Order.newBuilder().orderId(new OrderId("123")).build();
+
+    var od = OrderItem.newBuilder()
+            .orderItemId(new OrderItemId("item"))
+            .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(5)))
+            .quantity(BigDecimal.valueOf(2))
+            .build();
+
+    var resultOrder = service.addItemToOrder(order, 1, od);
+
+    var orderPayment = OrderPayment.newBuilder()
+            .orderPaymentId(new OrderPaymentId("payment"))
+            .authorizedAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(5)))
+            .build();
+
+    resultOrder = service.addPaymentToOrder(resultOrder, 2, orderPayment);
+
+    assertEquals(order, resultOrder);
+    assertNotNull(resultOrder.getPayments().get(0));
+    assertNotNull(resultOrder.getPayments().get(0).getAuthorizedAmount());
+
+    assertEquals(BigDecimal.valueOf(5), resultOrder.getPayments().get(0).getAuthorizedAmount().getAmount());
+    assertEquals(BigDecimal.valueOf(-5), resultOrder.getTotals().getChangeDue().getAmount());
+  }
+
+  @Test
+  public void addPaymentToNullOrder()
+  {
+    var service = new OrdersDomainServiceImpl();
+
+    var od = OrderPayment.newBuilder()
+            .orderPaymentId(new OrderPaymentId("payment"))
+            .build();
+
+    assertThrows(RuntimeException.class, () -> service.addPaymentToOrder(null, 1, od));
+  }
+
+  @Test
+  public void addPaymentToOrderWithIncorrectVersion()
+  {
+    var service = new OrdersDomainServiceImpl();
+
+    var od = OrderPayment.newBuilder()
+            .orderPaymentId(new OrderPaymentId("payment"))
+            .build();
+
+    var order = Order.newBuilder().orderId(new OrderId("123")).build();
+    assertThrows(RuntimeException.class, () -> service.addPaymentToOrder(order, 5, od));
+  }
+
 }

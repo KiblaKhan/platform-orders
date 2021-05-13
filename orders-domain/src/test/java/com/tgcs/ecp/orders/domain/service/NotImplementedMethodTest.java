@@ -16,7 +16,6 @@ public class NotImplementedMethodTest
     assertThrows(UnsupportedOperationException.class, () -> service.voidItemOnOrder(null, 0, null));
     assertThrows(UnsupportedOperationException.class, () -> service.changeItemQuantity(null, 0, null));
     assertThrows(UnsupportedOperationException.class, () -> service.changeItemUnitPrice(null, 0, null));
-    assertThrows(UnsupportedOperationException.class, () -> service.addPaymentToOrder(null, 0, null, null));
     assertThrows(UnsupportedOperationException.class, () -> service.voidPaymentOnOrder(null, 0, null));
   }
 }

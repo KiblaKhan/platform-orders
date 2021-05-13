@@ -2,11 +2,14 @@ package com.tgcs.ecp.orders.service;
 
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommandResponse;
+import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommand;
+import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommand;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommandResponse;
 import com.tgcs.ecp.orders.api.query.GetOrderQuery;
 import com.tgcs.ecp.orders.api.query.GetOrderQueryResponse;
 import com.tgcs.ecp.orders.client.OrdersClient;
+import com.tgcs.ecp.orders.model.CurrencyAmountDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import org.junit.Rule;
 import org.junit.jupiter.api.Test;
@@ -77,7 +80,12 @@ public class OrdersServiceApplicationIT
 
     var retrievedOrder = getOrder(orderWithItem.getOrderId());
 
-    assertNotNull(retrievedOrder);
+    var tenderId = "EUR";
+    var authorizedAmount = BigDecimal.TEN;
+
+    var orderWithPayment = addPayment(retrievedOrder, tenderId, authorizedAmount);
+
+    assertNotNull(orderWithPayment);
   }
 
   private OrderDto createNewOrder() throws Exception
@@ -116,6 +124,34 @@ public class OrdersServiceApplicationIT
     assertNotNull(lastOrderItem);
     assertEquals(itemId, lastOrderItem.getItem().getItemId());
     assertEquals(quantity, lastOrderItem.getQuantity());
+
+    return responseDto;
+  }
+
+  private OrderDto addPayment(OrderDto orderDto, String tenderId, BigDecimal authorizedAmount) throws Exception
+  {
+    var addPaymentCommand = AddPaymentToOrderCommand.builder()
+            .orderId(orderDto.getOrderId())
+            .tenderId(tenderId)
+            .authorizedAmount(CurrencyAmountDto.builder()
+                    .currencyCode("EUR")
+                    .amount(authorizedAmount)
+                    .build())
+            .entityVersion(orderDto.getMetadata().getEntityVersion())
+            .build();
+
+    var addResponse = (AddPaymentToOrderCommandResponse) client.dispatch(addPaymentCommand).get();
+
+    assertNotNull(addResponse);
+    var responseDto = addResponse.getOrderDto();
+
+    assertEquals(orderDto.getPayments().size() + 1, responseDto.getPayments().size());
+
+    var lastOrderPayment = responseDto.getPayments().get(responseDto.getPayments().size() - 1);
+
+    assertNotNull(lastOrderPayment);
+    assertEquals(tenderId, lastOrderPayment.getTender().getTenderId());
+    assertEquals(authorizedAmount, lastOrderPayment.getAuthorizedAmount().getAmount());
 
     return responseDto;
   }

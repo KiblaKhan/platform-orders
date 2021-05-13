@@ -20,8 +20,7 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
   private final OrderMapper mapper;
   private final OrderItemFactory orderItemFactory;
 
-  public AddItemToOrderCommandHandlerImpl(OrdersDomainService service, OrdersRepository repository, OrderMapper mapper,
-                                          OrderItemFactory orderItemFactory)
+  public AddItemToOrderCommandHandlerImpl(OrdersDomainService service, OrdersRepository repository, OrderMapper mapper, OrderItemFactory orderItemFactory)
   {
     this.service = service;
     this.repository = repository;
@@ -34,7 +33,10 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
   {
     var order = repository
             .findById(new OrderId(command.getOrderId()))
-            .orElseThrow(() -> new RuntimeException("Order not found"));
+            .orElseThrow(() -> {
+              logger.error("Order not found.");
+              throw new RuntimeException("Order not found.");
+            });
 
     var orderItem = orderItemFactory.create(command.getItemId(), command.getQuantity());
 
