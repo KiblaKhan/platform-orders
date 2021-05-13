@@ -18,15 +18,6 @@ jobs:
       # clone the repo to build
       - uses: actions/checkout@v2
 
-      - name: Run Trivy vulnerability scanner for repo
-        uses: aquasecurity/trivy-action@master
-        with:
-          scan-type: 'fs'
-          format: 'table'
-          exit-code: '1'
-          ignore-unfixed: true
-          severity: 'CRITICAL,HIGH'
-
       # cache the local Maven repository, excluding tgcs dependencies
       - name: Cache Maven packages
         uses: actions/cache@v2
@@ -57,9 +48,6 @@ jobs:
           image-ref: ${{ steps.get-image-name.outputs.image_name }}
           format: 'table'
           exit-code: '1'
-          ignore-unfixed: true
-          vuln-type: 'os,library'
-          severity: 'CRITICAL,HIGH'
 
       # running this step always helps with test report consistency
       - name: Publish Test Report
