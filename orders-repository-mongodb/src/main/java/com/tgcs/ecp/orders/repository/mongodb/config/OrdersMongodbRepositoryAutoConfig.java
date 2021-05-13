@@ -2,10 +2,14 @@ package com.tgcs.ecp.orders.repository.mongodb.config;
 
 import com.tgcs.ecp.orders.domain.ids.StringIdGenerator;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
+import com.tgcs.ecp.orders.mapper.TenderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
+import com.tgcs.ecp.orders.repository.TenderRepository;
+import com.tgcs.ecp.orders.repository.mongodb.DummyTenderRepositoryImpl;
 import com.tgcs.ecp.orders.repository.mongodb.MongoStringIdGeneratorImpl;
 import com.tgcs.ecp.orders.repository.mongodb.OrdersRepositoryImpl;
 import com.tgcs.ecp.orders.repository.mongodb.SpringDataOrdersRepository;
+import com.tgcs.ecp.orders.repository.mongodb.SpringDataTenderRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
@@ -68,5 +72,12 @@ public class OrdersMongodbRepositoryAutoConfig
     {
       return source == null ? null : source.toInstant().atOffset(ZoneOffset.UTC);
     }
+  }
+
+  @Bean
+  TenderRepository tenderRepository(SpringDataTenderRepository repository, TenderMapper tenderMapper)
+  {
+    logger.debug("Creating Mongodb OrdersRepository");
+    return new DummyTenderRepositoryImpl(repository, tenderMapper);
   }
 }

@@ -6,6 +6,7 @@ import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
@@ -43,11 +44,6 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   public static Builder newBuilder()
   {
     return new Builder();
-  }
-
-  protected boolean isOrderFinalized()
-  {
-    return orderState == OrderStateEnum.COMPLETED;
   }
 
   public List<OrderItem> getItems()
@@ -149,6 +145,15 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     }
   }
 
+  protected boolean isOrderFinalized()
+  {
+    return orderState == OrderStateEnum.COMPLETED;
+  }
+
+  private boolean isOrderPaid()
+  {
+    return totals.getChangeDue().getAmount().compareTo(BigDecimal.ZERO) > 0;
+  }
 
   public void addOrderItem(OrderItem orderItem)
   {
@@ -170,11 +175,40 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     updateTotals();
   }
 
+  public void addOrderPayment(OrderPayment orderPayment)
+  {
+    if (containsOrderPaymentId(Objects.requireNonNull(orderPayment).getId()))
+    {
+      throw new RuntimeException(String.format("OrderPayment with id %s already exists in order %s", orderPayment.getId(), getId()));
+    }
+
+    if (isOrderPaid())
+    {
+      throw new RuntimeException("Impossible to add payment, Order is already paid off.");
+    }
+
+    if (isOrderFinalized())
+    {
+      throw new RuntimeException(String.format("Impossible to add OrderPayment, Order is in state %s", orderState));
+    }
+
+    payments.add(Objects.requireNonNull(orderPayment));
+
+    updateMetadata();
+    updateTotals();
+
+  }
 
   protected boolean containsOrderItemId(OrderItemId orderItemId)
   {
     return items.stream()
             .anyMatch(orderItem -> orderItem.getId().equals(orderItemId));
+  }
+
+  protected boolean containsOrderPaymentId(OrderPaymentId orderPaymentId)
+  {
+    return payments.stream()
+            .anyMatch(orderPayment -> orderPayment.getId().equals(orderPaymentId));
   }
 
   protected void updateMetadata()
@@ -186,6 +220,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   {
     int itemCount = 0;
     BigDecimal netAmount = BigDecimal.ZERO;
+    BigDecimal changeDue = BigDecimal.ZERO;
 
     for (OrderItem orderItem : items)
     {
@@ -196,7 +231,21 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       netAmount = netAmount.add(orderItem.getQuantity().multiply(orderItem.getUnitPrice().getAmount()));
     }
 
-    totals = OrderTotal.newBuilder().itemCount(itemCount).netAmount(new CurrencyAmount(Currency.getInstance("EUR"), netAmount)).build();
+    for (OrderPayment orderPayment : payments)
+    {
+      if (!orderPayment.isVoided())
+      {
+        // TODO: take into account the currency of the authorized payment
+        changeDue = changeDue.subtract(orderPayment.getAuthorizedAmount().getAmount());
+      }
+    }
+
+    // return totals object
+    totals = OrderTotal.newBuilder()
+            .itemCount(itemCount)
+            .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), netAmount))
+            .changeDue(new CurrencyAmount(Currency.getInstance("EUR"), changeDue))
+            .build();
   }
 
 }

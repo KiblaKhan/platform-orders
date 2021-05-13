@@ -3,6 +3,7 @@ package com.tgcs.ecp.orders.mapper;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.PriceService;
+import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.ids.CatalogId;
@@ -58,7 +59,8 @@ import static org.mockito.Mockito.when;
 @EnableAutoConfiguration
 @MockBeans({
     @MockBean(ItemService.class),
-    @MockBean(PriceService.class)
+    @MockBean(PriceService.class),
+    @MockBean(TenderService.class)
 })
 @ExtendWith(SpringExtension.class)
 public class OrderMapperTest
@@ -164,6 +166,7 @@ public class OrderMapperTest
     OrderTotal total = OrderTotal.newBuilder()
         .grossAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
         .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
+        .changeDue(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO))
         .discountAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO))
         .itemCount(2)
         .build();
@@ -322,6 +325,7 @@ public class OrderMapperTest
     var totalsDto = com.tgcs.ecp.orders.model.OrderTotalDto.builder()
         .grossAmount(BigDecimal.TEN)
         .netAmount(BigDecimal.TEN)
+        .changeDue(BigDecimal.ZERO)
         .discountAmount(BigDecimal.ZERO)
         .itemCount(BigDecimal.valueOf(2))
         .build();
@@ -354,6 +358,7 @@ public class OrderMapperTest
 
     assertEquals(BigDecimal.TEN, totals.getGrossAmount().getAmount());
     assertEquals(BigDecimal.TEN, totals.getNetAmount().getAmount());
+    assertEquals(BigDecimal.ZERO, totals.getChangeDue().getAmount());
     assertEquals(BigDecimal.ZERO, totals.getDiscountAmount().getAmount());
     assertEquals(2, totals.getItemCount());
 

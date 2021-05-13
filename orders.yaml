@@ -507,6 +507,9 @@ components:
         netAmount:
           description: The total amount including taxes and discounts.
           type: number
+        changeDue:
+          description: The change due to the customer
+          type: number
         itemCount:
           type: number
           description: The item count
@@ -615,6 +618,8 @@ components:
       type: object
       properties:
         tenderId:
+          ## TODO: Temporary, because we need to persist the Tender into the repo
+          x-ecp-id-field: true
           type: string
           description: The unique id of the configured tender.
         description:

@@ -39,6 +39,12 @@
       <version>${project.version}</version>
       <scope>compile</scope>
     </dependency>
+    <dependency>
+      <groupId>com.tgcs.ecp.service</groupId>
+      <artifactId>orders-repository</artifactId>
+      <version>${project.version}</version>
+      <scope>compile</scope>
+    </dependency>
     <!--#endregion-->
    </dependencies>
 

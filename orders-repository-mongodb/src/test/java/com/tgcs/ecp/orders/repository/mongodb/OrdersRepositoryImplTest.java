@@ -3,6 +3,7 @@ package com.tgcs.ecp.orders.repository.mongodb;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.PriceService;
+import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.junit.jupiter.api.Test;
@@ -32,7 +33,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(classes = {OrdersRepositoryImplTest.class})
 @MockBeans({
     @MockBean(ItemService.class),
-    @MockBean(PriceService.class)
+    @MockBean(PriceService.class),
+    @MockBean(TenderService.class)
 })
 public class OrdersRepositoryImplTest
 {

@@ -12,6 +12,7 @@ public final class OrderTotal
   private final CurrencyAmount discountAmount;
   private final CurrencyAmount grossAmount;
   private final CurrencyAmount netAmount;
+  private final CurrencyAmount changeDue;
   private final int itemCount;
   private final List<Tax> taxes;
 
@@ -21,6 +22,7 @@ public final class OrderTotal
     grossAmount = builder.grossAmount;
     netAmount = builder.netAmount;
     itemCount = builder.itemCount;
+    changeDue = builder.changeDue;
     taxes = builder.taxes;
   }
 
@@ -42,6 +44,11 @@ public final class OrderTotal
   public CurrencyAmount getNetAmount()
   {
     return netAmount;
+  }
+
+  public CurrencyAmount getChangeDue()
+  {
+    return changeDue;
   }
 
   public int getItemCount()
@@ -70,6 +77,7 @@ public final class OrderTotal
     return Objects.equals(this.discountAmount, totals.discountAmount) &&
         Objects.equals(this.netAmount, totals.netAmount) &&
         Objects.equals(this.grossAmount, totals.grossAmount) &&
+        Objects.equals(this.changeDue, totals.changeDue) &&
         Objects.equals(this.itemCount, totals.itemCount) &&
         Objects.equals(this.taxes, totals.taxes);
   }
@@ -77,7 +85,7 @@ public final class OrderTotal
   @Override
   public int hashCode()
   {
-    return Objects.hash(discountAmount, netAmount, grossAmount, itemCount, taxes);
+    return Objects.hash(discountAmount, netAmount, grossAmount, changeDue, itemCount, taxes);
   }
 
   public static final class Builder
@@ -85,6 +93,7 @@ public final class OrderTotal
     private CurrencyAmount discountAmount;
     private CurrencyAmount grossAmount;
     private CurrencyAmount netAmount;
+    private CurrencyAmount changeDue;
     private int itemCount;
     private List<Tax> taxes;
 
@@ -93,6 +102,7 @@ public final class OrderTotal
       this.discountAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
       this.grossAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
       this.netAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
+      this.changeDue = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
       this.itemCount = 0;
       this.taxes = new ArrayList<>();
     }
@@ -112,6 +122,12 @@ public final class OrderTotal
     public Builder netAmount(CurrencyAmount netAmount)
     {
       this.netAmount = Objects.requireNonNull(netAmount);
+      return this;
+    }
+
+    public Builder changeDue(CurrencyAmount changeDue)
+    {
+      this.changeDue = Objects.requireNonNull(changeDue);
       return this;
     }
 
