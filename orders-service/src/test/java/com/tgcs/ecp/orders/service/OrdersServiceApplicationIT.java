@@ -4,6 +4,8 @@ import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommandResponse;
+import com.tgcs.ecp.orders.api.command.CompleteOrderCommand;
+import com.tgcs.ecp.orders.api.command.CompleteOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommand;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommandResponse;
 import com.tgcs.ecp.orders.api.query.GetOrderQuery;
@@ -86,6 +88,10 @@ public class OrdersServiceApplicationIT
     var orderWithPayment = addPayment(retrievedOrder, tenderId, authorizedAmount);
 
     assertNotNull(orderWithPayment);
+
+    var orderCompleted = completeOrder(orderWithPayment);
+
+    assertNotNull(orderCompleted);
   }
 
   private OrderDto createNewOrder() throws Exception
@@ -166,6 +172,20 @@ public class OrdersServiceApplicationIT
     assertNotNull(getOrderResponse);
 
     return getOrderResponse.getOrderDto();
+  }
+
+  private OrderDto completeOrder(OrderDto orderDto) throws Exception
+  {
+    var completeOrderCommand = CompleteOrderCommand.builder()
+            .orderId(orderDto.getOrderId())
+            .entityVersion(orderDto.getMetadata().getEntityVersion())
+            .build();
+
+    var completeOrderResponse = (CompleteOrderCommandResponse) client.dispatch(completeOrderCommand).get();
+    assertNotNull(completeOrderResponse);
+
+    return  completeOrderResponse.getOrderDto();
+
   }
 
 }

@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Currency;
 import java.util.HashMap;
 
@@ -141,7 +142,7 @@ public class OrderTest
 
     var totals = order.getTotals();
 
-    assertEquals(BigDecimal.valueOf(-1), totals.getChangeDue().getAmount());
+    assertEquals(BigDecimal.ONE, totals.getChangeDue().getAmount());
   }
 
   @Test
@@ -159,7 +160,7 @@ public class OrderTest
 
     var totals = order.getTotals();
 
-    assertEquals(BigDecimal.valueOf(-3), totals.getChangeDue().getAmount());  }
+    assertEquals(BigDecimal.valueOf(3), totals.getChangeDue().getAmount());  }
 
   @Test
   public void addSameOrderPaymentTwiceFails()
@@ -173,12 +174,19 @@ public class OrderTest
   }
 
   @Test
-  public void addPaymentOrderAlreadyPaid()
+  public void completeOrderNotPaid()
   {
-    var order = Order.newBuilder().orderId(new OrderId("123")).totals(OrderTotal.newBuilder().changeDue(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ONE)).build()).build();
-    var od = createDummyOrderPayment("n1", BigDecimal.TEN, "t1");
+    var orderPayment = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
+    var order = Order.newBuilder()
+            .orderId(new OrderId("123"))
+            .payments(Arrays.asList(orderPayment))
+            .totals(OrderTotal.newBuilder()
+                    .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
+                    .changeDue(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(-1)))
+                    .build())
+            .build();
 
-    assertThrows(RuntimeException.class, () -> order.addOrderPayment(od));
+    assertThrows(RuntimeException.class, () -> order.completeOrder());
   }
 
 

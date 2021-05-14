@@ -62,13 +62,13 @@ paths:
               schema:
                 $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
 
-  /orders/{orderId}/cancellation:
+  /orders/{orderId}/{entityVersion}/cancellation:
     post:
       summary: >
         Operation to cancel a Order. Will attempt to cancel the order and void any associated payments to effectively undo the order.
       tags:
         - order
-      operationId: cancelOrder.
+      operationId: cancelOrder
       x-ecp-operation-type: command
       parameters:
         - in: path
@@ -77,6 +77,12 @@ paths:
           required: true
           schema:
             type: string
+        - in: path
+          name: entityVersion
+          description: The entity version of the Order.
+          required: true
+          schema:
+            type: integer
       responses:
         200:
           description: Order cancelled.
@@ -344,6 +350,41 @@ paths:
       responses:
         200:
           description: Payment voided.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        default:
+          description: An unexpected error occurred.
+          content:
+            application/json:
+              schema:
+                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+
+  /orders/{orderId}/{entityVersion}/complete:
+    post:
+      summary: >
+        Operation to complete an Order. Will attempt to complete the order.
+      tags:
+        - order
+      operationId: completeOrder
+      x-ecp-operation-type: command
+      parameters:
+        - in: path
+          name: orderId
+          description: The unique id of the Order.
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: entityVersion
+          description: The entity version of the Order.
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Order completed.
           content:
             application/json:
               schema:

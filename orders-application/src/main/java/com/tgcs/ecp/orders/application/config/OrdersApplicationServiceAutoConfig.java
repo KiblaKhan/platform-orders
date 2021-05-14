@@ -2,6 +2,7 @@ package com.tgcs.ecp.orders.application.config;
 
 import com.tgcs.ecp.orders.api.handler.AddItemToOrderCommandHandler;
 import com.tgcs.ecp.orders.api.handler.AddPaymentToOrderCommandHandler;
+import com.tgcs.ecp.orders.api.handler.CompleteOrderCommandHandler;
 import com.tgcs.ecp.orders.api.handler.CreateOrderCommandHandler;
 import com.tgcs.ecp.orders.api.handler.GetOrderQueryHandler;
 import com.tgcs.ecp.orders.api.handler.OrdersCommandDispatcher;
@@ -10,6 +11,7 @@ import com.tgcs.ecp.orders.api.handler.OrdersQueryDispatcher;
 import com.tgcs.ecp.orders.api.handler.OrdersQueryHandler;
 import com.tgcs.ecp.orders.application.handler.AddItemToOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.AddPaymentToOrderCommandHandlerImpl;
+import com.tgcs.ecp.orders.application.handler.CompleteOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.CreateOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.GetOrderQueryHandlerImpl;
 import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
@@ -84,6 +86,20 @@ public class OrdersApplicationServiceAutoConfig
   {
     logger.debug("Create AddPaymentToOrderCommandHandler");
     var handler = new AddPaymentToOrderCommandHandlerImpl(service, repository, mapper, factory);
+    dispatcher.registerHandler((OrdersCommandHandler) handler);
+    return handler;
+  }
+
+  @Bean
+  CompleteOrderCommandHandler completeOrderCommandHandler(
+          OrdersDomainService service,
+          OrdersRepository repository,
+          @Qualifier("ecpOrdersCommandDispatcher") OrdersCommandDispatcher dispatcher,
+          OrderMapper mapper
+  )
+  {
+    logger.debug("Create CreateOrderCommandHandler");
+    var handler = new CompleteOrderCommandHandlerImpl(service, repository, mapper);
     dispatcher.registerHandler((OrdersCommandHandler) handler);
     return handler;
   }
