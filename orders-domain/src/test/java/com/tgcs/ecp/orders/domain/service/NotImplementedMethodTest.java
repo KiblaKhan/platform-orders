@@ -12,7 +12,7 @@ public class NotImplementedMethodTest
   {
     var service = new OrdersDomainServiceImpl();
 
-    assertThrows(UnsupportedOperationException.class, () -> service.cancelOrder(null));
+    assertThrows(UnsupportedOperationException.class, () -> service.cancelOrder(null, 0));
     assertThrows(UnsupportedOperationException.class, () -> service.voidItemOnOrder(null, 0, null));
     assertThrows(UnsupportedOperationException.class, () -> service.changeItemQuantity(null, 0, null));
     assertThrows(UnsupportedOperationException.class, () -> service.changeItemUnitPrice(null, 0, null));

@@ -4,7 +4,6 @@ import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
-import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 
@@ -19,7 +18,7 @@ public class OrdersDomainServiceImpl implements OrdersDomainService
   }
 
   @Override
-  public Order cancelOrder(OrderId orderId)
+  public Order cancelOrder(Order order, int entityVersion)
   {
     throw new UnsupportedOperationException();
   }
@@ -67,6 +66,17 @@ public class OrdersDomainServiceImpl implements OrdersDomainService
   public Order voidPaymentOnOrder(Order order, int entityVersion, OrderPaymentId orderPaymentId)
   {
     throw new UnsupportedOperationException();
+  }
+
+  @Override
+  public Order completeOrder(Order order, int entityVersion)
+  {
+    validateOrder(order, entityVersion);
+
+    order.completeOrder();
+
+    return order;
+
   }
 
   protected void validateOrder(Order order, int entityVersion)

@@ -211,17 +211,43 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
             .anyMatch(orderPayment -> orderPayment.getId().equals(orderPaymentId));
   }
 
+  public void completeOrder()
+  {
+    // TODO: replace these RuntimeExceptions with actual domain exceptions later on. See B-58976.
+
+    if (isOrderFinalized())
+    {
+      throw new RuntimeException(String.format("Impossible to add OrderPayment, Order is in state %s", orderState));
+    }
+
+    if (!isOrderPaid())
+    {
+      throw new RuntimeException("Impossible to complete order, Order is not paid off.");
+    }
+
+
+    updateState(OrderStateEnum.COMPLETED);
+    updateMetadata();
+    updateTotals();
+
+  }
+
   protected void updateMetadata()
   {
     this.metadata = metadata.incrementVersion();
   }
+
+  private void updateState(OrderStateEnum state)
+  {
+    this.orderState = state;
+  }
+
 
   protected void updateTotals()
   {
     int itemCount = 0;
     BigDecimal netAmount = BigDecimal.ZERO;
     BigDecimal grossAmount = BigDecimal.ZERO;
-    BigDecimal paidAmount = BigDecimal.ZERO;
 
     for (OrderItem orderItem : items)
     {
@@ -232,7 +258,11 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       grossAmount = grossAmount.add(orderItem.getGrossAmount().getAmount());
     }
 
-    //get paid amount here
+    BigDecimal paidAmount = payments.stream()
+            .filter(p -> !p.isVoided())
+            .map(OrderPayment::getAuthorizedAmount)
+            .map(CurrencyAmount::getAmount)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
 
     totals =
             OrderTotal.newBuilder()

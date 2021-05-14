@@ -7,6 +7,8 @@ import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
+import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -135,6 +137,81 @@ public class OrdersDomainServiceImplTest
 
     var order = Order.newBuilder().orderId(new OrderId("123")).build();
     assertThrows(RuntimeException.class, () -> service.addPaymentToOrder(order, 5, od));
+  }
+
+  @Test
+  public void completeOrderTest()
+  {
+    var service = new OrdersDomainServiceImpl();
+
+    var order = Order.newBuilder().orderId(new OrderId("123")).build();
+
+    var od = OrderItem.newBuilder()
+            .orderItemId(new OrderItemId("item"))
+            .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(5)))
+            .quantity(BigDecimal.valueOf(2))
+            .build();
+
+    var resultOrder = service.addItemToOrder(order, 1, od);
+
+    var orderPayment = OrderPayment.newBuilder()
+            .orderPaymentId(new OrderPaymentId("payment"))
+            .authorizedAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(15)))
+            .build();
+
+    resultOrder = service.addPaymentToOrder(resultOrder, 2, orderPayment);
+
+    var completedOrder = service.completeOrder(resultOrder, 3);
+
+    assertEquals(order, completedOrder);
+
+    assertNotNull(completedOrder);
+    assertEquals(OrderStateEnum.COMPLETED, completedOrder.getOrderState());
+  }
+
+  @Test
+  public void completeNullOrderTest()
+  {
+    var service = new OrdersDomainServiceImpl();
+
+    Order order = null;
+
+    assertThrows(RuntimeException.class, () -> service.completeOrder(order, 1));
+  }
+
+  @Test
+  public void completeOrderWithIncorrectVersionTest()
+  {
+    var service = new OrdersDomainServiceImpl();
+
+    var order = Order.newBuilder().orderId(new OrderId("123")).build();
+
+    assertThrows(RuntimeException.class, () -> service.completeOrder(order, 999));
+  }
+
+  @Test
+  public void completeOrderWithoutPaymentsTest()
+  {
+    var service = new OrdersDomainServiceImpl();
+
+    var order = Order.newBuilder()
+            .orderId(new OrderId("123"))
+            .totals(OrderTotal.newBuilder()
+                    .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
+                    .build())
+            .build();
+
+    assertThrows(RuntimeException.class, () -> service.completeOrder(order, 1));
+  }
+
+  @Test
+  public void completeOrderAlreadyFinalizedTest()
+  {
+    var service = new OrdersDomainServiceImpl();
+
+    var order = Order.newBuilder().orderId(new OrderId("123")).orderState(OrderStateEnum.COMPLETED).build();
+
+    assertThrows(RuntimeException.class, () -> service.completeOrder(order, 1));
   }
 
 }

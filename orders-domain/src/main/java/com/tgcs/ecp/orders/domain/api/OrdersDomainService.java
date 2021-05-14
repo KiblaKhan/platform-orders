@@ -3,7 +3,6 @@ package com.tgcs.ecp.orders.domain.api;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
-import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 
@@ -13,7 +12,7 @@ public interface OrdersDomainService
 {
   Order createOrder(Order order);
 
-  Order cancelOrder(OrderId orderId);
+  Order cancelOrder(Order order, int entityVersion);
 
   Order addItemToOrder(Order order, int entityVersion, OrderItem item);
 
@@ -26,4 +25,6 @@ public interface OrdersDomainService
   Order addPaymentToOrder(Order order, int entityVersion, OrderPayment orderPayment);
   
   Order voidPaymentOnOrder(Order order, int entityVersion, OrderPaymentId orderPaymentId);
+
+  Order completeOrder(Order order, int entityVersion);
 }
