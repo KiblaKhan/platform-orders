@@ -3,7 +3,6 @@ package com.tgcs.ecp.orders.gateways;
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.ids.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
-import com.tgcs.ecp.orders.repository.TenderRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,9 +22,6 @@ public class DummyItemServiceTest
 {
   @Autowired
   private ItemService itemService;
-
-  @MockBean
-  private TenderRepository tenderRepository;
 
   @Test
   public void itemTest()
