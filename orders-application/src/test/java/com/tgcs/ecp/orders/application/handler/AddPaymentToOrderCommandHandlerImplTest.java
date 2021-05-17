@@ -22,7 +22,6 @@ import com.tgcs.ecp.orders.domain.valueobjects.TranslationText;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.model.CurrencyAmountDto;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
-import com.tgcs.ecp.orders.repository.TenderRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -48,9 +47,6 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
 
   @MockBean
   private OrdersRepository repository;
-
-  @MockBean
-  private TenderRepository tenderRepository;
 
   @MockBean
   private TenderService tenderService;

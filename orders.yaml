@@ -659,8 +659,6 @@ components:
       type: object
       properties:
         tenderId:
-          ## TODO: Temporary, because we need to persist the Tender into the repo
-          x-ecp-id-field: true
           type: string
           description: The unique id of the configured tender.
         description:
