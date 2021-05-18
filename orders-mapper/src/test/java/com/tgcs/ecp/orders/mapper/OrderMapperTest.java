@@ -166,7 +166,7 @@ public class OrderMapperTest
     OrderTotal total = OrderTotal.newBuilder()
         .grossAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
         .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
-        .changeDue(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO))
+        .changeDue(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ONE))
         .discountAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO))
         .itemCount(2)
         .build();
@@ -201,6 +201,7 @@ public class OrderMapperTest
     assertEquals(BigDecimal.ZERO, totalsDto.getDiscountAmount());
     assertEquals(BigDecimal.TEN, totalsDto.getNetAmount());
     assertEquals(BigDecimal.TEN, totalsDto.getGrossAmount());
+    assertEquals(BigDecimal.ONE, totalsDto.getChangeDue());
     assertEquals(BigDecimal.valueOf(2), totalsDto.getItemCount());
 
     assertNotNull(orderDto.getItems());

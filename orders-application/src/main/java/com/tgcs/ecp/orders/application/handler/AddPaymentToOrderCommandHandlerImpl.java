@@ -34,8 +34,8 @@ public class AddPaymentToOrderCommandHandlerImpl implements AddPaymentToOrderCom
     var order = repository
             .findById(new OrderId(command.getOrderId()))
             .orElseThrow(() -> {
-              logger.error("Order not found.");
-              throw new RuntimeException("Order not found.");
+              logger.error(String.format("Order %s not found.", command.getOrderId()));
+              throw new RuntimeException(String.format("Order %s not found.", command.getOrderId()));
             });
 
     var orderPayment = orderPaymentFactory.create(command.getTenderId(), command.getAuthorizedAmount().getAmount());

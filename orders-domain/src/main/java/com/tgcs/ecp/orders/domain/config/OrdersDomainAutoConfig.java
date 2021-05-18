@@ -46,7 +46,7 @@ public class OrdersDomainAutoConfig
   @Bean
   OrderPaymentFactory orderPaymentFactory(StringIdGenerator stringIdGenerator, TenderService tenderService)
   {
-    logger.debug("Create PaymentFactory");
+    logger.debug("Create OrderPaymentFactory");
     return new OrderPaymentFactoryImpl(stringIdGenerator, tenderService);
   }
 }
