@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory;
 
 public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHandler
 {
-  private static final Logger logger = LoggerFactory.getLogger(CreateOrderCommandHandlerImpl.class);
+  private static final Logger logger = LoggerFactory.getLogger(AddItemToOrderCommandHandlerImpl.class);
 
   private final OrdersDomainService service;
   private final OrdersRepository repository;

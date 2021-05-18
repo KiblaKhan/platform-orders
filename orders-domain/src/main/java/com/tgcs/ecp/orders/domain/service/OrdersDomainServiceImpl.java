@@ -69,11 +69,11 @@ public class OrdersDomainServiceImpl implements OrdersDomainService
   }
 
   @Override
-  public Order completeOrder(Order order, int entityVersion)
+  public Order submitOrder(Order order, int entityVersion)
   {
     validateOrder(order, entityVersion);
 
-    order.completeOrder();
+    order.submitOrder();
 
     return order;
 

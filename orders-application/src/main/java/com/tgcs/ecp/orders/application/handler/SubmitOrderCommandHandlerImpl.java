@@ -1,8 +1,8 @@
 package com.tgcs.ecp.orders.application.handler;
 
-import com.tgcs.ecp.orders.api.command.CompleteOrderCommand;
-import com.tgcs.ecp.orders.api.command.CompleteOrderCommandResponse;
-import com.tgcs.ecp.orders.api.handler.CompleteOrderCommandHandler;
+import com.tgcs.ecp.orders.api.command.SubmitOrderCommand;
+import com.tgcs.ecp.orders.api.command.SubmitOrderCommandResponse;
+import com.tgcs.ecp.orders.api.handler.SubmitOrderCommandHandler;
 import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
@@ -10,15 +10,15 @@ import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class CompleteOrderCommandHandlerImpl implements CompleteOrderCommandHandler
+public class SubmitOrderCommandHandlerImpl implements SubmitOrderCommandHandler
 {
-  private static final Logger logger = LoggerFactory.getLogger(CompleteOrderCommandHandlerImpl.class);
+  private static final Logger logger = LoggerFactory.getLogger(SubmitOrderCommandHandlerImpl.class);
 
   private final OrdersDomainService service;
   private final OrdersRepository repository;
   private final OrderMapper mapper;
 
-  public CompleteOrderCommandHandlerImpl(OrdersDomainService service, OrdersRepository repository, OrderMapper mapper)
+  public SubmitOrderCommandHandlerImpl(OrdersDomainService service, OrdersRepository repository, OrderMapper mapper)
   {
     this.service = service;
     this.repository = repository;
@@ -26,7 +26,7 @@ public class CompleteOrderCommandHandlerImpl implements CompleteOrderCommandHand
   }
 
   @Override
-  public CompleteOrderCommandResponse execute(CompleteOrderCommand command)
+  public SubmitOrderCommandResponse execute(SubmitOrderCommand command)
   {
     var order = repository
             .findById(new OrderId(command.getOrderId()))
@@ -35,11 +35,11 @@ public class CompleteOrderCommandHandlerImpl implements CompleteOrderCommandHand
               throw new RuntimeException(String.format("Order %s not found.", command.getOrderId()));
             });
 
-    var completedOrder = service.completeOrder(order, command.getEntityVersion());
+    var submitOrder = service.submitOrder(order, command.getEntityVersion());
 
-    var persistedOrder = repository.save(completedOrder);
+    var persistedOrder = repository.save(submitOrder);
 
-    return CompleteOrderCommandResponse.builder()
+    return SubmitOrderCommandResponse.builder()
             .orderDto(mapper.convertToDto(persistedOrder))
             .build();
   }

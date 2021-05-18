@@ -361,13 +361,13 @@ paths:
               schema:
                 $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
 
-  /orders/{orderId}/{entityVersion}/complete:
+  /orders/{orderId}/{entityVersion}/submit:
     post:
       summary: >
-        Operation to complete an Order. Will attempt to complete the order.
+        Operation to submit an Order. Will attempt to submit the order.
       tags:
         - order
-      operationId: completeOrder
+      operationId: submitOrder
       x-ecp-operation-type: command
       parameters:
         - in: path
@@ -384,7 +384,7 @@ paths:
             type: integer
       responses:
         200:
-          description: Order completed.
+          description: Order submitted.
           content:
             application/json:
               schema:

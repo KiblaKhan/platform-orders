@@ -4,9 +4,9 @@ import com.tgcs.ecp.domain.core.AbstractEntity;
 import com.tgcs.ecp.domain.core.AggregateRoot;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
+import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
-import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
@@ -24,7 +24,7 @@ import java.util.Objects;
 public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 {
   private List<OrderItem> items;
-  private List<OrderPayment> payments;
+  private OrderPayments payments;
   private OrderTotal totals;
   private OrderStateEnum orderState;
   private Map<String, Object> attributes;
@@ -51,9 +51,9 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     return Collections.unmodifiableList(items);
   }
 
-  public List<OrderPayment> getPayments()
+  public OrderPayments getPayments()
   {
-    return Collections.unmodifiableList(payments);
+    return payments;
   }
 
   public OrderTotal getTotals()
@@ -80,7 +80,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   {
     private OrderId orderId;
     private List<OrderItem> items;
-    private List<OrderPayment> payments;
+    private OrderPayments payments;
     private OrderTotal totals;
     private OrderStateEnum orderState;
     private Map<String, Object> attributes;
@@ -90,7 +90,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     {
       this.orderId = null;
       this.items = new ArrayList<>();
-      this.payments = new ArrayList<>();
+      this.payments = new OrderPayments();
       this.totals = OrderTotal.newBuilder().build();
       this.orderState = OrderStateEnum.BASKET;
       this.attributes = new HashMap<>();
@@ -109,7 +109,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       return this;
     }
 
-    public Builder payments(List<OrderPayment> payments)
+    public Builder payments(OrderPayments payments)
     {
       this.payments = Objects.requireNonNull(payments);
       return this;
@@ -150,11 +150,6 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     return orderState == OrderStateEnum.COMPLETED;
   }
 
-  private boolean isOrderPaid()
-  {
-    return totals.getChangeDue().getAmount().compareTo(BigDecimal.ZERO) > 0;
-  }
-
   public void addOrderItem(OrderItem orderItem)
   {
     // TODO: replace these RuntimeExceptions with actual domain exceptions later on. See B-58976.
@@ -177,22 +172,19 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   public void addOrderPayment(OrderPayment orderPayment)
   {
-    if (containsOrderPaymentId(Objects.requireNonNull(orderPayment).getId()))
-    {
-      throw new RuntimeException(String.format("OrderPayment with id %s already exists in order %s", orderPayment.getId(), getId()));
-    }
-
-    if (isOrderPaid())
-    {
-      throw new RuntimeException("Impossible to add payment, Order is already paid off.");
-    }
-
     if (isOrderFinalized())
     {
       throw new RuntimeException(String.format("Impossible to add OrderPayment, Order is in state %s", orderState));
     }
 
-    payments.add(Objects.requireNonNull(orderPayment));
+    // TODO: replace these RuntimeExceptions with actual domain exceptions later on. See B-58976.
+
+    if (payments.containsPayment(orderPayment.getId()))
+    {
+      throw new RuntimeException(String.format("OrderPayment with id %s already exists in order %s", orderPayment.getId(), getId()));
+    }
+
+    payments.addPayment(orderPayment);
 
     updateMetadata();
     updateTotals();
@@ -205,30 +197,26 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
             .anyMatch(orderItem -> orderItem.getId().equals(orderItemId));
   }
 
-  protected boolean containsOrderPaymentId(OrderPaymentId orderPaymentId)
-  {
-    return payments.stream()
-            .anyMatch(orderPayment -> orderPayment.getId().equals(orderPaymentId));
-  }
-
-  public void completeOrder()
+  public void submitOrder()
   {
     // TODO: replace these RuntimeExceptions with actual domain exceptions later on. See B-58976.
 
     if (isOrderFinalized())
     {
-      throw new RuntimeException(String.format("Impossible to add OrderPayment, Order is in state %s", orderState));
+      throw new RuntimeException(String.format("Impossible to submit the order, Order is in state %s", orderState));
     }
 
-    if (!isOrderPaid())
+    if (!payments.isEqualOrOverAmount(totals.getNetAmount().getAmount()))
     {
-      throw new RuntimeException("Impossible to complete order, Order is not paid off.");
+      throw new RuntimeException("Impossible to submit order, Order is not paid off.");
     }
 
-
-    updateState(OrderStateEnum.COMPLETED);
+    updateState(OrderStateEnum.SUBMITTED);
     updateMetadata();
     updateTotals();
+
+    // TODO: Perform additional logic (e.g. order preparation, delivery, etc.). For the time being, we just move the order to completed state here.
+    updateState(OrderStateEnum.COMPLETED);
 
   }
 
@@ -258,18 +246,15 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       grossAmount = grossAmount.add(orderItem.getGrossAmount().getAmount());
     }
 
-    BigDecimal paidAmount = payments.stream()
-            .filter(p -> !p.isVoided())
-            .map(OrderPayment::getAuthorizedAmount)
-            .map(CurrencyAmount::getAmount)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    // TODO: take into account the currency of the authorized payment
+    CurrencyAmount paidAmount = payments.getPaidAmount();
 
     totals =
             OrderTotal.newBuilder()
                     .itemCount(itemCount)
                     .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), netAmount))
                     .grossAmount(new CurrencyAmount(Currency.getInstance("EUR"), grossAmount))
-                    .paidAmount(new CurrencyAmount(Currency.getInstance("EUR"), paidAmount))
+                    .paidAmount(paidAmount)
                     .build();
   }
 
