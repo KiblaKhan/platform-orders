@@ -10,6 +10,8 @@ import java.util.Objects;
 public class OrderPayments extends ArrayList<OrderPayment>
 {
 
+  private static final long serialVersionUID = -2338626292552177485L;
+
   public boolean isOverAmount(BigDecimal amount)
   {
     if (this.isEmpty() && BigDecimal.ZERO.compareTo(amount) > 0)
