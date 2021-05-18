@@ -2,7 +2,6 @@ package com.tgcs.ecp.orders.domain.factory;
 
 
 import com.tgcs.ecp.orders.domain.api.TenderService;
-import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.domain.ids.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.ids.TenderId;
 import com.tgcs.ecp.orders.domain.valueobjects.NLSText;
@@ -38,23 +37,27 @@ public class OrderPaymentFactoryImplTest
   @Test
   public void createPaymentTest()
   {
-    var paymentId = new OrderPaymentId("123");
+    var paymentId = "123";
+    var tenderId = "456";
+    var amount = BigDecimal.TEN;
 
     var tender = Tender.newBuilder()
-            .tenderId(new TenderId("456"))
+            .tenderId(new TenderId(tenderId))
             .currencyCode("EUR")
             .description(NLSText.newBuilder()
                     .translations(Arrays.asList(new TranslationText("en", "System generated tender")))
                     .build())
             .build();
 
-    when(stringIdGenerator.generateId()).thenReturn("123");
-    when(tenderService.getTender("456")).thenReturn(tender);
+    when(stringIdGenerator.generateId()).thenReturn(paymentId);
+    when(tenderService.getTender(tenderId)).thenReturn(tender);
 
-    var payment = factory.create("456", BigDecimal.TEN);
+    var payment = factory.create(tenderId, amount);
 
     assertNotNull(payment);
-    assertEquals(paymentId, payment.getId());
+    assertEquals(paymentId, payment.getId().toString());
+    assertEquals(tenderId, payment.getTender().getTenderId().toString());
+    assertEquals(amount, payment.getAuthorizedAmount().getAmount());
 
   }
 

@@ -31,8 +31,8 @@ public class CompleteOrderCommandHandlerImpl implements CompleteOrderCommandHand
     var order = repository
             .findById(new OrderId(command.getOrderId()))
             .orElseThrow(() -> {
-              logger.error("Order not found.");
-              throw new RuntimeException("Order not found.");
+              logger.error(String.format("Order %s not found.", command.getOrderId()));
+              throw new RuntimeException(String.format("Order %s not found.", command.getOrderId()));
             });
 
     var completedOrder = service.completeOrder(order, command.getEntityVersion());
