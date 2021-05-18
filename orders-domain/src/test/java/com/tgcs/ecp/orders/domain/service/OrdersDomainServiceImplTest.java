@@ -140,7 +140,7 @@ public class OrdersDomainServiceImplTest
   }
 
   @Test
-  public void completeOrderTest()
+  public void submitOrderTest()
   {
     var service = new OrdersDomainServiceImpl();
 
@@ -161,36 +161,36 @@ public class OrdersDomainServiceImplTest
 
     resultOrder = service.addPaymentToOrder(resultOrder, 2, orderPayment);
 
-    var completedOrder = service.completeOrder(resultOrder, 3);
+    var submittedOrder = service.submitOrder(resultOrder, 3);
 
-    assertEquals(order, completedOrder);
+    assertEquals(order, submittedOrder);
 
-    assertNotNull(completedOrder);
-    assertEquals(OrderStateEnum.COMPLETED, completedOrder.getOrderState());
+    assertNotNull(submittedOrder);
+    assertEquals(OrderStateEnum.COMPLETED, submittedOrder.getOrderState());
   }
 
   @Test
-  public void completeNullOrderTest()
+  public void submitNullOrderTest()
   {
     var service = new OrdersDomainServiceImpl();
 
     Order order = null;
 
-    assertThrows(RuntimeException.class, () -> service.completeOrder(order, 1));
+    assertThrows(RuntimeException.class, () -> service.submitOrder(order, 1));
   }
 
   @Test
-  public void completeOrderWithIncorrectVersionTest()
+  public void submitOrderWithIncorrectVersionTest()
   {
     var service = new OrdersDomainServiceImpl();
 
     var order = Order.newBuilder().orderId(new OrderId("123")).build();
 
-    assertThrows(RuntimeException.class, () -> service.completeOrder(order, 999));
+    assertThrows(RuntimeException.class, () -> service.submitOrder(order, 999));
   }
 
   @Test
-  public void completeOrderWithoutPaymentsTest()
+  public void submitOrderWithoutPaymentsTest()
   {
     var service = new OrdersDomainServiceImpl();
 
@@ -201,17 +201,17 @@ public class OrdersDomainServiceImplTest
                     .build())
             .build();
 
-    assertThrows(RuntimeException.class, () -> service.completeOrder(order, 1));
+    assertThrows(RuntimeException.class, () -> service.submitOrder(order, 1));
   }
 
   @Test
-  public void completeOrderAlreadyFinalizedTest()
+  public void submitOrderAlreadyFinalizedTest()
   {
     var service = new OrdersDomainServiceImpl();
 
     var order = Order.newBuilder().orderId(new OrderId("123")).orderState(OrderStateEnum.COMPLETED).build();
 
-    assertThrows(RuntimeException.class, () -> service.completeOrder(order, 1));
+    assertThrows(RuntimeException.class, () -> service.submitOrder(order, 1));
   }
 
 }

@@ -2,6 +2,7 @@ package com.tgcs.ecp.orders.domain.aggregate;
 
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
+import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.ItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
@@ -17,7 +18,6 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Currency;
 import java.util.HashMap;
 
@@ -174,19 +174,21 @@ public class OrderTest
   }
 
   @Test
-  public void completeOrderNotPaid()
+  public void submitOrderNotPaid()
   {
     var orderPayment = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
+    var orderPayments = new OrderPayments();
+    orderPayments.add(orderPayment);
     var order = Order.newBuilder()
             .orderId(new OrderId("123"))
-            .payments(Arrays.asList(orderPayment))
+            .payments(orderPayments)
             .totals(OrderTotal.newBuilder()
                     .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
                     .changeDue(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(-1)))
                     .build())
             .build();
 
-    assertThrows(RuntimeException.class, () -> order.completeOrder());
+    assertThrows(RuntimeException.class, () -> order.submitOrder());
   }
 
 
@@ -223,7 +225,7 @@ public class OrderTest
   @Test
   public void setPayments()
   {
-    var payments = new ArrayList<OrderPayment>();
+    var payments = new OrderPayments();
     var order = Order.newBuilder().orderId(new OrderId("123")).payments(payments).build();
 
     assertEquals(payments, order.getPayments());

@@ -26,5 +26,5 @@ public interface OrdersDomainService
   
   Order voidPaymentOnOrder(Order order, int entityVersion, OrderPaymentId orderPaymentId);
 
-  Order completeOrder(Order order, int entityVersion);
+  Order submitOrder(Order order, int entityVersion);
 }

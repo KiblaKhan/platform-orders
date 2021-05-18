@@ -4,10 +4,10 @@ import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommandResponse;
-import com.tgcs.ecp.orders.api.command.CompleteOrderCommand;
-import com.tgcs.ecp.orders.api.command.CompleteOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommand;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommandResponse;
+import com.tgcs.ecp.orders.api.command.SubmitOrderCommand;
+import com.tgcs.ecp.orders.api.command.SubmitOrderCommandResponse;
 import com.tgcs.ecp.orders.api.query.GetOrderQuery;
 import com.tgcs.ecp.orders.api.query.GetOrderQueryResponse;
 import com.tgcs.ecp.orders.client.OrdersClient;
@@ -89,9 +89,9 @@ public class OrdersServiceApplicationIT
 
     assertNotNull(orderWithPayment);
 
-    var orderCompleted = completeOrder(orderWithPayment);
+    var orderSubmitted = submitOrder(orderWithPayment);
 
-    assertNotNull(orderCompleted);
+    assertNotNull(orderSubmitted);
   }
 
   private OrderDto createNewOrder() throws Exception
@@ -174,17 +174,17 @@ public class OrdersServiceApplicationIT
     return getOrderResponse.getOrderDto();
   }
 
-  private OrderDto completeOrder(OrderDto orderDto) throws Exception
+  private OrderDto submitOrder(OrderDto orderDto) throws Exception
   {
-    var completeOrderCommand = CompleteOrderCommand.builder()
+    var submitOrderCommand = SubmitOrderCommand.builder()
             .orderId(orderDto.getOrderId())
             .entityVersion(orderDto.getMetadata().getEntityVersion())
             .build();
 
-    var completeOrderResponse = (CompleteOrderCommandResponse) client.dispatch(completeOrderCommand).get();
-    assertNotNull(completeOrderResponse);
+    var submitOrderCommandResponse = (SubmitOrderCommandResponse) client.dispatch(submitOrderCommand).get();
+    assertNotNull(submitOrderCommandResponse);
 
-    return  completeOrderResponse.getOrderDto();
+    return  submitOrderCommandResponse.getOrderDto();
 
   }
 

@@ -6,6 +6,7 @@ import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
+import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.factory.OrderPaymentFactory;
 import com.tgcs.ecp.orders.domain.ids.CatalogId;
 import com.tgcs.ecp.orders.domain.ids.ItemId;
@@ -109,11 +110,14 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
             .authorizedAmount(authorizedAmount)
             .build();
 
+    OrderPayments orderPayments = new OrderPayments();
+    orderPayments.add(orderPayment);
+
     var order2 = Order.newBuilder()
             .orderId(new OrderId(orderId))
             .items(Arrays.asList(orderItem))
             .metadata(Metadata.newBuilder().entityVersion(2).build())
-            .payments(Arrays.asList(orderPayment))
+            .payments(orderPayments)
             .build();
 
     when(repository.findById(any())).thenReturn(Optional.of(order));

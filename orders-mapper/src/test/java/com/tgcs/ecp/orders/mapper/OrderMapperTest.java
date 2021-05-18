@@ -6,6 +6,7 @@ import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
+import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.CatalogId;
 import com.tgcs.ecp.orders.domain.ids.ItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
@@ -156,6 +157,9 @@ public class OrderMapperTest
             .attributes(additional)
             .build();
 
+    OrderPayments orderPayments = new OrderPayments();
+    orderPayments.add(orderPayment);
+
     Metadata metadata = Metadata.newBuilder()
         .creationTimestamp(dateTime)
         .lastModificationTimestamp(dateTime)
@@ -175,7 +179,7 @@ public class OrderMapperTest
             .orderId(new OrderId(orderId))
             .orderState(OrderStateEnum.BASKET)
             .items(List.of(orderItem))
-            .payments(List.of(orderPayment))
+            .payments(orderPayments)
             .metadata(metadata)
             .totals(total)
             .attributes(additional)
