@@ -9,14 +9,37 @@ public final class NLSText
 {
   private final List<TranslationText> translations;
 
+  private static final String LOCALE_DEFAULT = "default";
+
   private NLSText(Builder builder)
   {
     translations = builder.translations;
   }
 
+  public static Builder newBuilder(String text)
+  {
+    Objects.requireNonNull(text);
+
+    ArrayList<TranslationText> texts = new ArrayList<TranslationText>()
+    {
+      {
+        add(TranslationText.newBuilder().locale(LOCALE_DEFAULT).text(text).build());
+      }
+    };
+
+    return new Builder().translations(texts);
+  }
+
   public static Builder newBuilder()
   {
-    return new Builder();
+    ArrayList<TranslationText> texts = new ArrayList<TranslationText>()
+    {
+      {
+        add(TranslationText.newBuilder().locale(LOCALE_DEFAULT).text("").build());
+      }
+    };
+
+    return new Builder().translations(texts);
   }
 
   public List<TranslationText> getTranslations()
@@ -60,9 +83,9 @@ public final class NLSText
     else
     {
       return this.translations.stream()
-          .filter(x -> x.getLocale().equals("default"))
+          .filter(x -> x.getLocale().equals(LOCALE_DEFAULT))
           .findFirst().map(TranslationText::getText)
-          .orElseGet(() -> "");
+          .orElse("");
     }
   }
 
@@ -108,6 +131,4 @@ public final class NLSText
       return new NLSText(this);
     }
   }
-
-
 }

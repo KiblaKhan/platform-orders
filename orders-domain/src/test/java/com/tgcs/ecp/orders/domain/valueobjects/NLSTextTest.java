@@ -70,6 +70,10 @@ public class NLSTextTest
     assertFalse(nls1.equals(nls2));
     assertFalse(nls1.equals(null));
     assertNotEquals(nls1.hashCode(), nls2.hashCode());
+
+    var nls3 = NLSText.newBuilder("ciao").build();
+    var nls4 = NLSText.newBuilder("ciao").build();
+    assertTrue(nls3.equals(nls4));
   }
 
   @Test

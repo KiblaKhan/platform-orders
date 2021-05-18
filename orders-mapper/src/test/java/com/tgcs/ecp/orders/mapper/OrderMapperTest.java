@@ -213,8 +213,8 @@ public class OrderMapperTest
     assertEquals(catalogId, itemDto.getCatalogId());
     assertEquals(itemId, itemDto.getItemId());
     assertNotNull(itemDto.getDescription().get(0));
-    assertEquals(enLocale, itemDto.getDescription().get(0).getLanguageCode());
-    assertEquals(itemDescription, itemDto.getDescription().get(0).getText());
+    assertEquals(enLocale, itemDto.getDescription().get(1).getLanguageCode());
+    assertEquals(itemDescription, itemDto.getDescription().get(1).getText());
     assertFalse(itemDto.getIsDepositItem());
     assertFalse(itemDto.getBlockedForSale());
     assertTrue(itemDto.getQuantityAllowed());
@@ -248,8 +248,8 @@ public class OrderMapperTest
     assertEquals(tenderId, tenderDto.getTenderId());
     assertEquals(currencyCode, tenderDto.getCurrencyCode());
     assertNotNull(tenderDto.getDescription().get(0));
-    assertEquals(enLocale, tenderDto.getDescription().get(0).getLanguageCode());
-    assertEquals(tenderDescription, tenderDto.getDescription().get(0).getText());
+    assertEquals(enLocale, tenderDto.getDescription().get(1).getLanguageCode());
+    assertEquals(tenderDescription, tenderDto.getDescription().get(1).getText());
     assertEquals(additional, tenderDto.getAttributes());
 
   }
@@ -381,9 +381,9 @@ public class OrderMapperTest
     assertEquals(catalogId, catalogItem.getCatalogId().getValue());
     assertEquals(itemId, catalogItem.getItemId().getValue());
     assertNotNull(catalogItem.getDescription().getText(enLocale));
-    assertEquals(enLocale, catalogItem.getDescription().getTranslations().get(0).getLocale());
+    assertEquals(enLocale, catalogItem.getDescription().getTranslations().get(1).getLocale());
     assertEquals(itemDescription, catalogItem.getDescription().getText(enLocale));
-    assertEquals(itemDescription, catalogItem.getDescription().getTranslations().get(0).getText());
+    assertEquals(itemDescription, catalogItem.getDescription().getTranslations().get(1).getText());
     assertFalse(catalogItem.isDepositItem());
     assertFalse(catalogItem.isBlockedForSale());
     assertTrue(catalogItem.isQuantityAllowed());
@@ -409,9 +409,9 @@ public class OrderMapperTest
     assertEquals(tenderId, tender.getTenderId().getValue());
     assertEquals(currencyCode, tender.getCurrencyCode());
     assertNotNull(tender.getDescription().getText(enLocale));
-    assertEquals(enLocale, catalogItem.getDescription().getTranslations().get(0).getLocale());
+    assertEquals(enLocale, catalogItem.getDescription().getTranslations().get(1).getLocale());
     assertEquals(tenderDescription, tender.getDescription().getText(enLocale));
-    assertEquals(tenderDescription, tender.getDescription().getTranslations().get(0).getText());
+    assertEquals(tenderDescription, tender.getDescription().getTranslations().get(1).getText());
     assertEquals(additional, tender.getAttributes());
   }
 
