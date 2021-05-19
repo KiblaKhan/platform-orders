@@ -12,6 +12,7 @@ import java.util.Currency;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -33,12 +34,12 @@ public class OrderPaymentsTest
             .authorizedAmount(authAmount)
             .build();
 
-    payments.add(payment);
+    payments.addPayment(payment);
 
-    assertTrue(payments.isOverAmount(BigDecimal.ONE));
-    assertFalse(payments.isOverAmount(BigDecimal.valueOf(100)));
-    assertFalse(paymentEmpty.isOverAmount(BigDecimal.ONE));
-    assertFalse(paymentEmpty.isOverAmount(BigDecimal.valueOf(-10)));
+    assertTrue(payments.isEqualOrOverAmount(BigDecimal.ONE));
+    assertFalse(payments.isEqualOrOverAmount(BigDecimal.valueOf(100)));
+    assertFalse(paymentEmpty.isEqualOrOverAmount(BigDecimal.ONE));
+    assertFalse(paymentEmpty.isEqualOrOverAmount(BigDecimal.valueOf(-10)));
   }
 
   @Test
@@ -95,7 +96,28 @@ public class OrderPaymentsTest
   }
 
   @Test
-  public void getPaidAmountTest()
+  public void getPaymentsListTest()
+  {
+    var paymentId = new OrderPaymentId("123");
+    var amount = BigDecimal.valueOf(66);
+    var authAmount = new CurrencyAmount(Currency.getInstance("EUR"), amount);
+
+    var payments = new OrderPayments();
+
+    var payment = OrderPayment.newBuilder()
+            .orderPaymentId(paymentId)
+            .authorizedAmount(authAmount)
+            .build();
+
+    payments.addPayment(payment);
+
+    var testList = payments.getPayments();
+
+    assertTrue(testList.getClass().getSimpleName().equals("UnmodifiableRandomAccessList"));
+  }
+
+  @Test
+  public void getPaidAmountAndActiveCountTest()
   {
     var paymentId = new OrderPaymentId("123");
     var amount = BigDecimal.valueOf(66);
@@ -118,22 +140,26 @@ public class OrderPaymentsTest
 
     payments.addPayment(payment);
 
-    payment = OrderPayment.newBuilder()
+    var payment2 = OrderPayment.newBuilder()
             .orderPaymentId(secondPaymentId)
             .authorizedAmount(secondAuthAmount)
             .build();
 
-    payments.addPayment(payment);
+    payments.addPayment(payment2);
 
-    payment = OrderPayment.newBuilder()
+    var payment3 = OrderPayment.newBuilder()
             .orderPaymentId(thirdPaymentId)
             .authorizedAmount(thidAuthAmount)
             .voided(true)
             .build();
 
-    payments.addPayment(payment);
+    payments.addPayment(payment3);
 
     assertEquals(BigDecimal.valueOf(100), payments.getPaidAmount());
+    assertEquals(3, payments.getPaymentsCount());
+    assertEquals(2, payments.getActivePaymentsCount());
+    assertTrue(payments.getActivePayments().contains(payment));
+    assertNull(payments.getPaymentById(new OrderPaymentId("987654321")));
 
   }
 

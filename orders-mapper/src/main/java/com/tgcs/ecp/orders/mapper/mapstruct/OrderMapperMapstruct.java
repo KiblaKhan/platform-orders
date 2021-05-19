@@ -3,6 +3,7 @@ package com.tgcs.ecp.orders.mapper.mapstruct;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
+import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.CatalogId;
 import com.tgcs.ecp.orders.domain.ids.ItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
@@ -132,9 +133,43 @@ public interface OrderMapperMapstruct extends OrderMapper
     return value.getValue();
   }
 
-
-
   //endregion
+
+  // region for Order Payment
+
+  default List<OrderPaymentDto> mapPaymentsToDto(OrderPayments payments)
+  {
+    List<OrderPaymentDto> paymentsDto = new ArrayList<>();
+
+    if (payments != null)
+    {
+      for (OrderPayment payment : payments.getPayments())
+      {
+        paymentsDto.add(convertToDto(payment));
+      }
+    }
+
+    return paymentsDto;
+  }
+
+
+  default OrderPayments mapPaymentsFromDto(List<OrderPaymentDto> paymentsDto)
+  {
+    var payments = new OrderPayments();
+
+    if (paymentsDto != null)
+    {
+      for (OrderPaymentDto paymentDto : paymentsDto)
+      {
+        payments.addPayment(convertToEntity(paymentDto));
+      }
+    }
+
+    return payments;
+
+  }
+
+  // endregion
 
   //region utility methods for CurrencyAmount
   default CurrencyAmount mapFromDto(CurrencyAmountDto amountDto)
@@ -160,7 +195,7 @@ public interface OrderMapperMapstruct extends OrderMapper
 
   default CurrencyAmount map(BigDecimal value)
   {
-    return new CurrencyAmount(Currency.getInstance("EUR"), value);
+    return (value != null) ? new CurrencyAmount(Currency.getInstance("EUR"), value) : new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
   }
 
 

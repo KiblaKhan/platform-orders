@@ -107,10 +107,13 @@ public class OrdersDomainServiceImplTest
     resultOrder = service.addPaymentToOrder(resultOrder, 2, orderPayment);
 
     assertEquals(order, resultOrder);
-    assertNotNull(resultOrder.getPayments().get(0));
-    assertNotNull(resultOrder.getPayments().get(0).getAuthorizedAmount());
+    assertNotNull(resultOrder.getPayments().getPaymentById(new OrderPaymentId("payment")));
 
-    assertEquals(BigDecimal.valueOf(5), resultOrder.getPayments().get(0).getAuthorizedAmount().getAmount());
+    var resultPayment = resultOrder.getPayments().getPaymentById(new OrderPaymentId("payment"));
+
+    assertNotNull(resultPayment.getAuthorizedAmount());
+
+    assertEquals(BigDecimal.valueOf(5), resultPayment.getAuthorizedAmount().getAmount());
     assertEquals(BigDecimal.valueOf(-5), resultOrder.getTotals().getChangeDue().getAmount());
   }
 

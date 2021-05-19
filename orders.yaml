@@ -548,8 +548,11 @@ components:
         netAmount:
           description: The total amount including taxes and discounts.
           type: number
+        paidAmount:
+          description: The total amount of valid payments added to the order.
+          type: number
         changeDue:
-          description: The change due to the customer
+          description: The change due to the customer.
           type: number
         itemCount:
           type: number

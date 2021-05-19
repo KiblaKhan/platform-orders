@@ -247,14 +247,13 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     }
 
     // TODO: take into account the currency of the authorized payment
-    CurrencyAmount paidAmount = payments.getPaidAmount();
+    BigDecimal amountPaid = payments.getPaidAmount();
 
-    totals =
-            OrderTotal.newBuilder()
+    totals = OrderTotal.newBuilderFromInstance(totals)
                     .itemCount(itemCount)
                     .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), netAmount))
                     .grossAmount(new CurrencyAmount(Currency.getInstance("EUR"), grossAmount))
-                    .paidAmount(paidAmount)
+                    .paidAmount(new CurrencyAmount(Currency.getInstance("EUR"), amountPaid))
                     .build();
   }
 
