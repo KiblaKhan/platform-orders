@@ -6,6 +6,7 @@ import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Currency;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -62,7 +63,7 @@ public class OrderPayments
     }
     else
     {
-      BigDecimal amountPaid = this.getPaidAmount();
+      BigDecimal amountPaid = this.getPaidAmount().getAmount();
 
       return amountPaid.compareTo(amount) >= 0;
     }
@@ -80,13 +81,13 @@ public class OrderPayments
   }
 
 
-  public BigDecimal getPaidAmount()
+  public CurrencyAmount getPaidAmount()
   {
-    return getActivePayments().stream()
-            .map(OrderPayment::getAuthorizedAmount)
-            .map(CurrencyAmount::getAmount)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-
+    return new CurrencyAmount(Currency.getInstance("EUR"),
+            getActivePayments().stream()
+                    .map(OrderPayment::getAuthorizedAmount)
+                    .map(CurrencyAmount::getAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add));
   }
 
 }

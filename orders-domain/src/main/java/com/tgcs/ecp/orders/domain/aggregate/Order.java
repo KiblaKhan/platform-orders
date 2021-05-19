@@ -187,8 +187,11 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     payments.addPayment(orderPayment);
 
     updateMetadata();
-    updateTotals();
 
+    // TODO: take into account the currency of the authorized payment
+    totals = totals.newBuilderFromInstance()
+            .paidAmount(payments.getPaidAmount())
+            .build();
   }
 
   protected boolean containsOrderItemId(OrderItemId orderItemId)
@@ -213,7 +216,6 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
     updateState(OrderStateEnum.SUBMITTED);
     updateMetadata();
-    updateTotals();
 
     // TODO: Perform additional logic (e.g. order preparation, delivery, etc.). For the time being, we just move the order to completed state here.
     updateState(OrderStateEnum.COMPLETED);
