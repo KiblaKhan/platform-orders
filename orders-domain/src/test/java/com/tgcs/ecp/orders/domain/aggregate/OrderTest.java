@@ -137,7 +137,7 @@ public class OrderTest
 
     order.addOrderPayment(od);
 
-    assertEquals(1, order.getPayments().size());
+    assertEquals(1, order.getPayments().getPaymentsCount());
     assertEquals(2, order.getMetadata().getEntityVersion());
 
     var totals = order.getTotals();
@@ -155,7 +155,7 @@ public class OrderTest
     order.addOrderPayment(od1);
     order.addOrderPayment(od2);
 
-    assertEquals(2, order.getPayments().size());
+    assertEquals(2, order.getPayments().getPaymentsCount());
     assertEquals(3, order.getMetadata().getEntityVersion());
 
     var totals = order.getTotals();
@@ -178,7 +178,7 @@ public class OrderTest
   {
     var orderPayment = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
     var orderPayments = new OrderPayments();
-    orderPayments.add(orderPayment);
+    orderPayments.addPayment(orderPayment);
     var order = Order.newBuilder()
             .orderId(new OrderId("123"))
             .payments(orderPayments)

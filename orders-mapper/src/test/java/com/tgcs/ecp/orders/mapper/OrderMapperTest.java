@@ -158,7 +158,7 @@ public class OrderMapperTest
             .build();
 
     OrderPayments orderPayments = new OrderPayments();
-    orderPayments.add(orderPayment);
+    orderPayments.addPayment(orderPayment);
 
     Metadata metadata = Metadata.newBuilder()
         .creationTimestamp(dateTime)
@@ -407,8 +407,8 @@ public class OrderMapperTest
     assertEquals(alias, catalogItem.getAliases());
 
     var orderPayments = order.getPayments();
-    assertNotNull(orderPayments.get(0));
-    var orderPayment = orderPayments.get(0);
+    assertNotNull(orderPayments.getPaymentById(new OrderPaymentId(paymentId)));
+    var orderPayment = orderPayments.getPaymentById(new OrderPaymentId(paymentId));
     assertEquals(paymentId, orderPayment.getId().getValue());
     assertFalse(orderPayment.isVoided());
     assertEquals(BigDecimal.valueOf(6), orderPayment.getAuthorizedAmount().getAmount());

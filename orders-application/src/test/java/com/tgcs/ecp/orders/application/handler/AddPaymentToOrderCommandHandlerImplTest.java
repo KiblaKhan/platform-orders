@@ -111,7 +111,7 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
             .build();
 
     OrderPayments orderPayments = new OrderPayments();
-    orderPayments.add(orderPayment);
+    orderPayments.addPayment(orderPayment);
 
     var order2 = Order.newBuilder()
             .orderId(new OrderId(orderId))

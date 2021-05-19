@@ -51,9 +51,9 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     return Collections.unmodifiableList(items);
   }
 
-  public List<OrderPayment> getPayments()
+  public OrderPayments getPayments()
   {
-    return Collections.unmodifiableList(payments);
+    return payments;
   }
 
   public OrderTotal getTotals()
@@ -206,7 +206,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       throw new RuntimeException(String.format("Impossible to submit the order, Order is in state %s", orderState));
     }
 
-    if (!payments.isOverAmount(totals.getNetAmount().getAmount()))
+    if (!payments.isEqualOrOverAmount(totals.getNetAmount().getAmount()))
     {
       throw new RuntimeException("Impossible to submit order, Order is not paid off.");
     }
@@ -248,12 +248,10 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     // TODO: take into account the currency of the authorized payment
     BigDecimal amountPaid = payments.getPaidAmount();
 
-    BigDecimal changeDue = amountPaid.subtract(netAmount);
-
-    totals = OrderTotal.newBuilder()
+    totals = OrderTotal.newBuilderFromInstance(totals)
             .itemCount(itemCount)
             .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), netAmount))
-            .changeDue(new CurrencyAmount(Currency.getInstance("EUR"), changeDue))
+            .paidAmount(new CurrencyAmount(Currency.getInstance("EUR"), amountPaid))
             .build();
   }
 
