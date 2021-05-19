@@ -33,9 +33,9 @@ public final class OrderTotal
     return new Builder();
   }
 
-  public static Builder newBuilderFromInstance(OrderTotal oldTotals)
+  public Builder newBuilderFromInstance()
   {
-    return new Builder(oldTotals);
+    return new Builder(this);
   }
 
   public CurrencyAmount getDiscountAmount()
@@ -156,12 +156,6 @@ public final class OrderTotal
     {
       this.paidAmount = Objects.requireNonNull(paidAmount);
       this.changeDue = new CurrencyAmount(Currency.getInstance("EUR"), this.paidAmount.getAmount().subtract(this.netAmount.getAmount()));
-      return this;
-    }
-
-    public Builder changeDue(CurrencyAmount changeDue)
-    {
-      this.changeDue = Objects.requireNonNull(changeDue);
       return this;
     }
 

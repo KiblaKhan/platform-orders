@@ -167,7 +167,27 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     items.add(Objects.requireNonNull(orderItem));
 
     updateMetadata();
-    updateTotals();
+
+    int itemCount = 0;
+    BigDecimal netAmount = BigDecimal.ZERO;
+    CurrencyAmount currencyNetAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
+
+    for (OrderItem item : items)
+    {
+      // TODO: in the future take into account the UnitOfMeasure of the item.
+      itemCount += item.getQuantity().intValue();
+
+      // TODO: take into account the currency of the unitPrice.
+      netAmount = netAmount.add(item.getQuantity().multiply(item.getUnitPrice().getAmount()));
+
+      currencyNetAmount = new CurrencyAmount(Currency.getInstance("EUR"), netAmount);
+    }
+
+    totals = totals.newBuilderFromInstance()
+            .netAmount(currencyNetAmount)
+            .itemCount(itemCount)
+            .build();
+
   }
 
   public void addOrderPayment(OrderPayment orderPayment)
@@ -187,8 +207,11 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     payments.addPayment(orderPayment);
 
     updateMetadata();
-    updateTotals();
 
+    // TODO: take into account the currency of the authorized payment
+    totals = totals.newBuilderFromInstance()
+            .paidAmount(payments.getPaidAmount())
+            .build();
   }
 
   protected boolean containsOrderItemId(OrderItemId orderItemId)
@@ -213,7 +236,6 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
     updateState(OrderStateEnum.SUBMITTED);
     updateMetadata();
-    updateTotals();
 
     // TODO: Perform additional logic (e.g. order preparation, delivery, etc.). For the time being, we just move the order to completed state here.
     updateState(OrderStateEnum.COMPLETED);
@@ -228,31 +250,6 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   private void updateState(OrderStateEnum state)
   {
     this.orderState = state;
-  }
-
-
-  protected void updateTotals()
-  {
-    int itemCount = 0;
-    BigDecimal netAmount = BigDecimal.ZERO;
-
-    for (OrderItem orderItem : items)
-    {
-      // TODO: in the future take into account the UnitOfMeasure of the item.
-      itemCount += orderItem.getQuantity().intValue();
-
-      // TODO: take into account the currency of the unitPrice.
-      netAmount = netAmount.add(orderItem.getQuantity().multiply(orderItem.getUnitPrice().getAmount()));
-    }
-
-    // TODO: take into account the currency of the authorized payment
-    BigDecimal amountPaid = payments.getPaidAmount();
-
-    totals = OrderTotal.newBuilderFromInstance(totals)
-            .itemCount(itemCount)
-            .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), netAmount))
-            .paidAmount(new CurrencyAmount(Currency.getInstance("EUR"), amountPaid))
-            .build();
   }
 
 }

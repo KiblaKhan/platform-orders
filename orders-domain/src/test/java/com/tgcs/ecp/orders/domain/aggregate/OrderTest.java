@@ -184,7 +184,7 @@ public class OrderTest
             .payments(orderPayments)
             .totals(OrderTotal.newBuilder()
                     .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
-                    .changeDue(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(-1)))
+                    .paidAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(9)))
                     .build())
             .build();
 
