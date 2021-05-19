@@ -1,27 +1,39 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 public final class NLSText
 {
-  private final List<TranslationText> translations;
+  private final Map<String, TranslationText> translations;
+
+  private static final String LOCALE_DEFAULT = "default";
 
   private NLSText(Builder builder)
   {
     translations = builder.translations;
   }
 
-  public static Builder newBuilder()
+  public static Builder newBuilder(String defaultLocaleText)
   {
-    return new Builder();
+    Objects.requireNonNull(defaultLocaleText);
+
+    Map<String, TranslationText> texts = new HashMap<>();
+    texts.put(LOCALE_DEFAULT, TranslationText.newBuilder().locale(LOCALE_DEFAULT).text(defaultLocaleText).build());
+
+    return new Builder().translations(texts);
   }
 
-  public List<TranslationText> getTranslations()
+  public static Builder newBuilder()
   {
-    return Collections.unmodifiableList(translations);
+    return newBuilder("");
+  }
+
+  public Map<String, TranslationText> getTranslations()
+  {
+    return Collections.unmodifiableMap(translations);
   }
 
   public NLSText addTranslation(String locale, String text)
@@ -29,15 +41,9 @@ public final class NLSText
     Objects.requireNonNull(locale);
     Objects.requireNonNull(text);
 
-    var list = this.translations;
+    translations.put(locale, TranslationText.newBuilder().locale(locale).text(text).build());
 
-    list.stream()
-        .filter(t -> t.getLocale().equals(locale))
-        .findFirst()
-        .ifPresent(this.translations::remove);
-    list.add(TranslationText.newBuilder().locale(locale).text(text).build());
-
-    return NLSText.newBuilder().translations(list).build();
+    return NLSText.newBuilder().translations(translations).build();
   }
 
   /**
@@ -49,20 +55,20 @@ public final class NLSText
    */
   public String getText(String locale)
   {
-    var translatedText = this.translations.stream()
-        .filter(x -> x.getLocale().equals(locale))
-        .findFirst();
-
-    if (translatedText.isPresent())
+    if (translations.containsKey(locale))
     {
-      return translatedText.get().getText();
+      return translations.get(locale).getText();
     }
     else
     {
-      return this.translations.stream()
-          .filter(x -> x.getLocale().equals("default"))
-          .findFirst().map(TranslationText::getText)
-          .orElseGet(() -> "");
+      if (translations.containsKey(LOCALE_DEFAULT))
+      {
+        return translations.get(LOCALE_DEFAULT).getText();
+      }
+      else
+      {
+        return "";
+      }
     }
   }
 
@@ -90,14 +96,14 @@ public final class NLSText
 
   public static final class Builder
   {
-    private List<TranslationText> translations;
+    private Map<String, TranslationText> translations;
 
     private Builder()
     {
-      this.translations = new ArrayList<>();
+      this.translations = new HashMap<>();
     }
 
-    public Builder translations(List<TranslationText> translations)
+    public Builder translations(Map<String, TranslationText> translations)
     {
       this.translations = Objects.requireNonNull(translations);
       return this;
@@ -108,6 +114,4 @@ public final class NLSText
       return new NLSText(this);
     }
   }
-
-
 }

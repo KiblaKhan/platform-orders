@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.Currency;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -35,11 +36,14 @@ public class CatalogItemTest
     attributes.put("ciao", "test");
     String linkedItem1 = "0988433123";
 
+    Map<String, TranslationText> itemDescriptions = new HashMap<>();
+    itemDescriptions.put(enLocale, TranslationText.newBuilder().locale(enLocale).text(itemUnitDescription).build());
+    NLSText itemDescription = NLSText.newBuilder().translations(itemDescriptions).build();
 
-    NLSText itemDescription = NLSText.newBuilder().translations(Arrays.asList(
-        TranslationText.newBuilder().locale(enLocale).text(itemUnitDescription).build())).build();
-    NLSText uomDescription = NLSText.newBuilder().translations(Arrays.asList(
-        TranslationText.newBuilder().locale(enLocale).text(uomUnitDescription).build())).build();
+    Map<String, TranslationText> uomDescriptions = new HashMap<>();
+    uomDescriptions.put(enLocale, TranslationText.newBuilder().locale(enLocale).text(uomUnitDescription).build());
+    NLSText uomDescription = NLSText.newBuilder().translations(uomDescriptions).build();
+
     List<String> aliases = List.of("ciao", "pizza", "test");
     var priceChangeMaxAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN);
     var priceChangeMinAmount = new CurrencyAmount(Currency.getInstance("USD"), BigDecimal.ZERO);

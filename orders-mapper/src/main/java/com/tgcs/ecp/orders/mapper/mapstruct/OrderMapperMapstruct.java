@@ -25,9 +25,9 @@ import org.mapstruct.Mapping;
 import org.mapstruct.NullValueMappingStrategy;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.Currency;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 @Mapper(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
@@ -203,28 +203,27 @@ public interface OrderMapperMapstruct extends OrderMapper
 
   // region NLSText
 
-  default List<NLSTextDto> mapNlsToDto(NLSText value)
+  default Map<String, NLSTextDto> mapNlsToDto(NLSText value)
   {
-    var list =  new ArrayList<NLSTextDto>();
+    var map =  new HashMap<String, NLSTextDto>();
 
     if (value != null)
     {
       value.getTranslations()
-              .forEach(x -> list.add(NLSTextDto.builder().text(x.getText()).languageCode(x.getLocale()).build()));
+              .forEach((k, v) -> map.put(k, NLSTextDto.builder().text(v.getText()).languageCode(v.getLocale()).build()));
     }
 
-    return list;
+    return map;
   }
 
-  default NLSText mapNlsDtoToNls(List<NLSTextDto> value)
+  default NLSText mapNlsDtoToNls(Map<String, NLSTextDto> value)
   {
     var response = NLSText.newBuilder().build();
 
-    value.forEach(x -> response.addTranslation(x.getLanguageCode(), x.getText()));
+    value.forEach((k, v) -> response.addTranslation(v.getLanguageCode(), v.getText()));
 
     return response;
   }
-
 
 
   //endregion
