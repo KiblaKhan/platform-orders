@@ -124,30 +124,24 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     public Builder unitPrice(CurrencyAmount unitPrice)
     {
       this.unitPrice = Objects.requireNonNull(unitPrice);
+      updateTotals();
+
       return this;
     }
 
     public Builder quantity(BigDecimal quantity)
     {
       this.quantity = Objects.requireNonNull(quantity);
-      return this;
-    }
+      updateTotals();
 
-    public Builder grossAmount(CurrencyAmount grossAmount)
-    {
-      this.grossAmount = Objects.requireNonNull(grossAmount);
-      return this;
-    }
-
-    public Builder netAmount(CurrencyAmount netAmount)
-    {
-      this.netAmount = Objects.requireNonNull(netAmount);
       return this;
     }
 
     public Builder taxes(List<Tax> taxes)
     {
       this.taxes = Objects.requireNonNull(taxes);
+      updateTotals();
+
       return this;
     }
 
@@ -166,6 +160,15 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     public OrderItem build()
     {
       return new OrderItem(this);
+    }
+
+    protected void updateTotals()
+    {
+      BigDecimal netAmount = this.quantity.multiply(this.unitPrice.getAmount());
+      BigDecimal grossAmount = netAmount;
+
+      this.netAmount = new CurrencyAmount(Currency.getInstance("EUR"), netAmount);
+      this.grossAmount = new CurrencyAmount(Currency.getInstance("EUR"), grossAmount);
     }
   }
 }

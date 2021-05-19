@@ -186,6 +186,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   {
     int itemCount = 0;
     BigDecimal netAmount = BigDecimal.ZERO;
+    BigDecimal grossAmount = BigDecimal.ZERO;
 
     for (OrderItem orderItem : items)
     {
@@ -194,9 +195,15 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
       // TODO: take into account the currency of the unitPrice.
       netAmount = netAmount.add(orderItem.getQuantity().multiply(orderItem.getUnitPrice().getAmount()));
+      grossAmount = netAmount;
     }
 
-    totals = OrderTotal.newBuilder().itemCount(itemCount).netAmount(new CurrencyAmount(Currency.getInstance("EUR"), netAmount)).build();
+    totals =
+            OrderTotal.newBuilder()
+                    .itemCount(itemCount)
+                    .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), netAmount))
+                    .grossAmount(new CurrencyAmount(Currency.getInstance("EUR"), grossAmount))
+                    .build();
   }
 
 }
