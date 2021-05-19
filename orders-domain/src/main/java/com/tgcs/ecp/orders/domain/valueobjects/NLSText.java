@@ -16,12 +16,12 @@ public final class NLSText
     translations = builder.translations;
   }
 
-  public static Builder newBuilder(String text)
+  public static Builder newBuilder(String defaultLocaleText)
   {
-    Objects.requireNonNull(text);
+    Objects.requireNonNull(defaultLocaleText);
 
     Map<String, TranslationText> texts = new HashMap<>();
-    texts.put(LOCALE_DEFAULT, TranslationText.newBuilder().locale(LOCALE_DEFAULT).text(text).build());
+    texts.put(LOCALE_DEFAULT, TranslationText.newBuilder().locale(LOCALE_DEFAULT).text(defaultLocaleText).build());
 
     return new Builder().translations(texts);
   }

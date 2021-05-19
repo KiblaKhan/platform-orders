@@ -47,6 +47,7 @@ import java.util.Arrays;
 import java.util.Currency;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -212,9 +213,9 @@ public class OrderMapperTest
     var itemDto = orderItemDto.getItem();
     assertEquals(catalogId, itemDto.getCatalogId());
     assertEquals(itemId, itemDto.getItemId());
-    assertNotNull(itemDto.getDescription().get(0));
-    assertEquals(enLocale, itemDto.getDescription().get(1).getLanguageCode());
-    assertEquals(itemDescription, itemDto.getDescription().get(1).getText());
+    assertNotNull(itemDto.getDescription().get(enLocale));
+    assertEquals(enLocale, itemDto.getDescription().get(enLocale).getLanguageCode());
+    assertEquals(itemDescription, itemDto.getDescription().get(enLocale).getText());
     assertFalse(itemDto.getIsDepositItem());
     assertFalse(itemDto.getBlockedForSale());
     assertTrue(itemDto.getQuantityAllowed());
@@ -247,9 +248,9 @@ public class OrderMapperTest
     var tenderDto = paymentDto.getTender();
     assertEquals(tenderId, tenderDto.getTenderId());
     assertEquals(currencyCode, tenderDto.getCurrencyCode());
-    assertNotNull(tenderDto.getDescription().get(0));
-    assertEquals(enLocale, tenderDto.getDescription().get(1).getLanguageCode());
-    assertEquals(tenderDescription, tenderDto.getDescription().get(1).getText());
+    assertNotNull(tenderDto.getDescription().get(enLocale));
+    assertEquals(enLocale, tenderDto.getDescription().get(enLocale).getLanguageCode());
+    assertEquals(tenderDescription, tenderDto.getDescription().get(enLocale).getText());
     assertEquals(additional, tenderDto.getAttributes());
 
   }
@@ -261,7 +262,7 @@ public class OrderMapperTest
     var itemDto = ItemDto.builder()
         .catalogId(catalogId)
         .itemId(itemId)
-        .description(List.of(com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(enLocale).text(itemDescription).build()))
+        .description(Map.of(enLocale, com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(enLocale).text(itemDescription).build()))
         .isDepositItem(false)
         .blockedForSale(false)
         .quantityAllowed(true)
@@ -298,7 +299,7 @@ public class OrderMapperTest
 
     var tenderDto = TenderDto.builder()
         .tenderId(tenderId)
-        .description(List.of(com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(enLocale).text(tenderDescription).build()))
+        .description(Map.of(enLocale, com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(enLocale).text(tenderDescription).build()))
         .currencyCode(currencyCode)
         .attributes(additional)
         .build();
