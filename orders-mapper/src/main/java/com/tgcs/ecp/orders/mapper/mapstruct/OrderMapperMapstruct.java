@@ -175,7 +175,7 @@ public interface OrderMapperMapstruct extends OrderMapper
     if (value != null)
     {
       value.getTranslations()
-              .forEach(x -> list.add(NLSTextDto.builder().text(x.getText()).languageCode(x.getLocale()).build()));
+              .forEach((k, v) -> list.add(NLSTextDto.builder().text(v.getText()).languageCode(v.getLocale()).build()));
     }
 
     return list;

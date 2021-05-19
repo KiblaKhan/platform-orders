@@ -4,7 +4,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -36,14 +37,14 @@ public class NLSTextTest
 
     var nlsText = NLSText.newBuilder().build();
 
-    var list = new ArrayList<TranslationText>();
-    list.add(italianLocalizedTest);
-    list.add(englishLocalizedTest);
-    list.add(defaultLocalizedText);
+    Map<String, TranslationText> texts = new HashMap<>();
+    texts.put(italianLocale, italianLocalizedTest);
+    texts.put(englishLocale, englishLocalizedTest);
+    texts.put(defaultLocale, defaultLocalizedText);
 
     assertNotNull(nlsText);
-    nlsText = NLSText.newBuilder().translations(list).build();
-    assertEquals(list, nlsText.getTranslations());
+    nlsText = NLSText.newBuilder().translations(texts).build();
+    assertEquals(texts, nlsText.getTranslations());
     nlsText.addTranslation(frenchLocale, frenchText);
 
     assertNotNull(nlsText);
