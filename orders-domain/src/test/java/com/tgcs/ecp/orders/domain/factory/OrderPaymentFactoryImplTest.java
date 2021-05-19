@@ -15,7 +15,8 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
-import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -40,12 +41,17 @@ public class OrderPaymentFactoryImplTest
     var paymentId = "123";
     var tenderId = "456";
     var amount = BigDecimal.TEN;
+    var enLocale = "en";
+    var enText = "System generated tender";
+    Map<String, TranslationText> translationsMap = new HashMap<>();
+    var localizedText = TranslationText.newBuilder().locale(enLocale).text(enText).build();
+    translationsMap.put(enLocale, localizedText);
 
     var tender = Tender.newBuilder()
             .tenderId(new TenderId(tenderId))
             .currencyCode("EUR")
             .description(NLSText.newBuilder()
-                    .translations(Arrays.asList(new TranslationText("en", "System generated tender")))
+                    .translations(translationsMap)
                     .build())
             .build();
 
@@ -57,6 +63,7 @@ public class OrderPaymentFactoryImplTest
     assertNotNull(payment);
     assertEquals(paymentId, payment.getId().toString());
     assertEquals(tenderId, payment.getTender().getTenderId().toString());
+    assertEquals(enText, payment.getTender().getDescription().getText(enLocale));
     assertEquals(amount, payment.getAuthorizedAmount().getAmount());
 
   }

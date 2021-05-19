@@ -30,6 +30,8 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Currency;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -72,6 +74,9 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
     String currencyCode = "EUR";
     BigDecimal amount = BigDecimal.TEN;
 
+    Map<String, TranslationText> mapTranslationText = new HashMap<>();
+    mapTranslationText.put("en", new TranslationText("en", "System generated tender"));
+
     var catalogItem = CatalogItem
             .newBuilder()
             .catalogId(new CatalogId(catalogId))
@@ -93,7 +98,7 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
             .tenderId(new TenderId(tenderId))
             .currencyCode(currencyCode)
             .description(NLSText.newBuilder()
-                    .translations(Arrays.asList(new TranslationText("en", "System generated tender")))
+                    .translations(mapTranslationText)
                     .build())
             .build();
 

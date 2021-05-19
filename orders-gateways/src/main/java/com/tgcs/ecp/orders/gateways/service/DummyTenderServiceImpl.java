@@ -6,7 +6,8 @@ import com.tgcs.ecp.orders.domain.valueobjects.NLSText;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 import com.tgcs.ecp.orders.domain.valueobjects.TranslationText;
 
-import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 public class DummyTenderServiceImpl implements TenderService
 {
@@ -19,10 +20,14 @@ public class DummyTenderServiceImpl implements TenderService
       throw new RuntimeException("Tender not found!");
     }
 
+    Map<String, TranslationText> defaultText = new HashMap<>();
+
+    defaultText.put("en", new TranslationText("en", "System Generated Tender"));
+
     return Tender.newBuilder()
             .tenderId(new TenderId(tenderId))
             .currencyCode("EUR")
-            .description(NLSText.newBuilder().translations(Arrays.asList(new TranslationText("en", "System Generated Tender"))).build())
+            .description(NLSText.newBuilder().translations(defaultText).build())
             .build();
   }
 }
