@@ -550,8 +550,8 @@ components:
           type: string
           description: The unique id of the catalog to which this item belongs.
         description:
-          type: array
-          items:
+          type: object
+          additionalProperties:
             $ref: 'common-openapi.yaml#/components/schemas/NLSText'
         aliases:
           type: array
@@ -618,8 +618,8 @@ components:
           type: string
           description: The unique id of the configured tender.
         description:
-          type: array
-          items:
+          type: object
+          additionalProperties:
             $ref: 'common-openapi.yaml#/components/schemas/NLSText'
         currencyCode:
           type: string

@@ -5,8 +5,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -25,12 +25,14 @@ public class TenderTest
     TenderId tenderId = new TenderId("123");
     String locale = "it";
     String singleTenderDescription = "Italian Lira";
-    NLSText tenderDescription = NLSText.newBuilder().translations(Arrays.asList(
-        TranslationText.newBuilder().locale(locale).text(singleTenderDescription).build())).build();
+
+    Map<String, TranslationText> tenderDescriptions = new HashMap<>();
+    tenderDescriptions.put(locale, TranslationText.newBuilder().locale(locale).text(singleTenderDescription).build());
+    NLSText tenderDescription = NLSText.newBuilder().translations(tenderDescriptions).build();
+
     String currencyCode = "USD";
     HashMap<String, Object> attributes = new HashMap<>();
     attributes.put("ciao", "test");
-
 
     var tender = Tender.newBuilder().build();
 

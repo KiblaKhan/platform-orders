@@ -47,6 +47,7 @@ import java.util.Arrays;
 import java.util.Currency;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -212,9 +213,9 @@ public class OrderMapperTest
     var itemDto = orderItemDto.getItem();
     assertEquals(catalogId, itemDto.getCatalogId());
     assertEquals(itemId, itemDto.getItemId());
-    assertNotNull(itemDto.getDescription().get(0));
-    assertEquals(enLocale, itemDto.getDescription().get(0).getLanguageCode());
-    assertEquals(itemDescription, itemDto.getDescription().get(0).getText());
+    assertNotNull(itemDto.getDescription().get(enLocale));
+    assertEquals(enLocale, itemDto.getDescription().get(enLocale).getLanguageCode());
+    assertEquals(itemDescription, itemDto.getDescription().get(enLocale).getText());
     assertFalse(itemDto.getIsDepositItem());
     assertFalse(itemDto.getBlockedForSale());
     assertTrue(itemDto.getQuantityAllowed());
@@ -247,9 +248,9 @@ public class OrderMapperTest
     var tenderDto = paymentDto.getTender();
     assertEquals(tenderId, tenderDto.getTenderId());
     assertEquals(currencyCode, tenderDto.getCurrencyCode());
-    assertNotNull(tenderDto.getDescription().get(0));
-    assertEquals(enLocale, tenderDto.getDescription().get(0).getLanguageCode());
-    assertEquals(tenderDescription, tenderDto.getDescription().get(0).getText());
+    assertNotNull(tenderDto.getDescription().get(enLocale));
+    assertEquals(enLocale, tenderDto.getDescription().get(enLocale).getLanguageCode());
+    assertEquals(tenderDescription, tenderDto.getDescription().get(enLocale).getText());
     assertEquals(additional, tenderDto.getAttributes());
 
   }
@@ -261,7 +262,7 @@ public class OrderMapperTest
     var itemDto = ItemDto.builder()
         .catalogId(catalogId)
         .itemId(itemId)
-        .description(List.of(com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(enLocale).text(itemDescription).build()))
+        .description(Map.of(enLocale, com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(enLocale).text(itemDescription).build()))
         .isDepositItem(false)
         .blockedForSale(false)
         .quantityAllowed(true)
@@ -298,7 +299,7 @@ public class OrderMapperTest
 
     var tenderDto = TenderDto.builder()
         .tenderId(tenderId)
-        .description(List.of(com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(enLocale).text(tenderDescription).build()))
+        .description(Map.of(enLocale, com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(enLocale).text(tenderDescription).build()))
         .currencyCode(currencyCode)
         .attributes(additional)
         .build();
@@ -381,9 +382,9 @@ public class OrderMapperTest
     assertEquals(catalogId, catalogItem.getCatalogId().getValue());
     assertEquals(itemId, catalogItem.getItemId().getValue());
     assertNotNull(catalogItem.getDescription().getText(enLocale));
-    assertEquals(enLocale, catalogItem.getDescription().getTranslations().get(0).getLocale());
+    assertEquals(enLocale, catalogItem.getDescription().getTranslations().get(enLocale).getLocale());
     assertEquals(itemDescription, catalogItem.getDescription().getText(enLocale));
-    assertEquals(itemDescription, catalogItem.getDescription().getTranslations().get(0).getText());
+    assertEquals(itemDescription, catalogItem.getDescription().getTranslations().get(enLocale).getText());
     assertFalse(catalogItem.isDepositItem());
     assertFalse(catalogItem.isBlockedForSale());
     assertTrue(catalogItem.isQuantityAllowed());
@@ -409,9 +410,9 @@ public class OrderMapperTest
     assertEquals(tenderId, tender.getTenderId().getValue());
     assertEquals(currencyCode, tender.getCurrencyCode());
     assertNotNull(tender.getDescription().getText(enLocale));
-    assertEquals(enLocale, catalogItem.getDescription().getTranslations().get(0).getLocale());
+    assertEquals(enLocale, catalogItem.getDescription().getTranslations().get(enLocale).getLocale());
     assertEquals(tenderDescription, tender.getDescription().getText(enLocale));
-    assertEquals(tenderDescription, tender.getDescription().getTranslations().get(0).getText());
+    assertEquals(tenderDescription, tender.getDescription().getTranslations().get(enLocale).getText());
     assertEquals(additional, tender.getAttributes());
   }
 

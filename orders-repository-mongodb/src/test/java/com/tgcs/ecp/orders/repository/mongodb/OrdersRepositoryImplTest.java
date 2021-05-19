@@ -48,8 +48,8 @@ public class OrdersRepositoryImplTest
   @DynamicPropertySource
   public static void setProperties(DynamicPropertyRegistry registry)
   {
-    mongo.start();
     mongo.waitingFor(Wait.forListeningPort());
+    mongo.start();
 
     registry.add("spring.data.mongodb.host", mongo::getHost);
     registry.add("spring.data.mongodb.port", mongo.getMappedPort(27017)::intValue);
