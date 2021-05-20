@@ -72,6 +72,7 @@ public class OrderTest
     var totals = order.getTotals();
 
     assertEquals(BigDecimal.ONE, totals.getNetAmount().getAmount());
+    assertEquals(BigDecimal.ONE, totals.getGrossAmount().getAmount());
     assertEquals(1, totals.getItemCount());
   }
 
@@ -91,6 +92,7 @@ public class OrderTest
     var totals = order.getTotals();
 
     assertEquals(BigDecimal.valueOf(3.5), totals.getNetAmount().getAmount());
+    assertEquals(BigDecimal.valueOf(3.5), totals.getGrossAmount().getAmount());
     assertEquals(6, totals.getItemCount());
   }
 

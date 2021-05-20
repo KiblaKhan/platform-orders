@@ -133,8 +133,6 @@ public class OrderMapperTest
             .orderItemId(new OrderItemId(orderItemId))
             .catalogItem(catalogItem)
             .taxes(Arrays.asList(tax))
-            .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
-            .grossAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
             .quantity(BigDecimal.valueOf(2))
             .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(5)))
             .attributes(additional)
