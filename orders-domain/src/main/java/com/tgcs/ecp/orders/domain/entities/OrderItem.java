@@ -101,6 +101,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
       this.orderItemId = null;
       this.catalogItem = CatalogItem.newBuilder().build();
       this.unitPrice = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
+      // Shouldn't we init this with ONE?
       this.quantity = BigDecimal.ZERO;
       this.grossAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
       this.netAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);

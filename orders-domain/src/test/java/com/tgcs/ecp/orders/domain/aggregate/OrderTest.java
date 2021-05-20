@@ -1,6 +1,7 @@
 package com.tgcs.ecp.orders.domain.aggregate;
 
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
+import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.ItemId;
@@ -17,7 +18,6 @@ import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.Currency;
 import java.util.HashMap;
 
@@ -70,7 +70,7 @@ public class OrderTest
 
     order.addOrderItem(od);
 
-    assertEquals(1, order.getItems().size());
+    assertEquals(1, order.getItems().getItemsCount());
     assertEquals(2, order.getMetadata().getEntityVersion());
 
     var totals = order.getTotals();
@@ -90,7 +90,8 @@ public class OrderTest
     order.addOrderItem(od1);
     order.addOrderItem(od2);
 
-    assertEquals(2, order.getItems().size());
+    assertEquals(6, order.getItems().getActiveItemsCount());
+    assertEquals(6, order.getItems().getItemsCount());
     assertEquals(3, order.getMetadata().getEntityVersion());
 
     var totals = order.getTotals();
@@ -206,7 +207,7 @@ public class OrderTest
   @Test
   public void setItems()
   {
-    var items = new ArrayList<OrderItem>();
+    var items = new OrderItems();
 
     var order = Order.newBuilder()
             .orderId(new OrderId("123"))

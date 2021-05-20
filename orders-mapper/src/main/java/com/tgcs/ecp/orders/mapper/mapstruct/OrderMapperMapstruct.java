@@ -2,6 +2,7 @@ package com.tgcs.ecp.orders.mapper.mapstruct;
 
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
+import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.CatalogId;
@@ -137,7 +138,7 @@ public interface OrderMapperMapstruct extends OrderMapper
 
   //endregion
 
-  // region for Order Payment
+  // region for OrderPayments
 
   default List<OrderPaymentDto> mapPaymentsToDto(OrderPayments payments)
   {
@@ -169,6 +170,38 @@ public interface OrderMapperMapstruct extends OrderMapper
 
     return payments;
 
+  }
+
+  // endregion
+
+  // region for OrderItems
+
+  default List<OrderItemDto> mapItemsToDto(OrderItems items)
+  {
+    List<OrderItemDto> itemsDto = new ArrayList<>();
+
+    if (items != null)
+    {
+      for (OrderItem item : items.getItems())
+      {
+        itemsDto.add(convertToDto(item));
+      }
+    }
+    return itemsDto;
+  }
+
+  default OrderItems mapItemsFromDto(List<OrderItemDto> itemsDto)
+  {
+    OrderItems items = new OrderItems();
+
+    if (itemsDto != null)
+    {
+      for (OrderItemDto itemDto : itemsDto)
+      {
+        items.addOrderItem(convertToEntity(itemDto));
+      }
+    }
+    return items;
   }
 
   // endregion

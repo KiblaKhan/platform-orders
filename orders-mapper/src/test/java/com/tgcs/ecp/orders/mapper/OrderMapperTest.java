@@ -5,6 +5,7 @@ import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
+import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.CatalogId;
@@ -141,6 +142,9 @@ public class OrderMapperTest
             .attributes(additional)
             .build();
 
+    OrderItems orderItems = new OrderItems();
+    orderItems.addOrderItem(orderItem);
+
     Tender tender = Tender.newBuilder()
         .description((NLSText.newBuilder().build().addTranslation(enLocale, tenderDescription)))
         .tenderId(new TenderId(tenderId))
@@ -177,7 +181,7 @@ public class OrderMapperTest
     var order = Order.newBuilder()
             .orderId(new OrderId(orderId))
             .orderState(OrderStateEnum.BASKET)
-            .items(List.of(orderItem))
+            .items(orderItems)
             .payments(orderPayments)
             .metadata(metadata)
             .totals(total)
@@ -370,7 +374,7 @@ public class OrderMapperTest
     assertEquals(orderId, order.getId().getValue());
     assertEquals(OrderStateEnum.BASKET, order.getOrderState());
 
-    var orderItem = order.getItems().get(0);
+    var orderItem = order.getItems().getItemById(new OrderItemId(orderItemId));
 
     assertNotNull(orderItem.getItem());
     assertEquals(BigDecimal.TEN, orderItem.getNetAmount().getAmount());

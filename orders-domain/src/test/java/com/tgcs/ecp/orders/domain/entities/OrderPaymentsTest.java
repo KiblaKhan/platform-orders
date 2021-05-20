@@ -155,7 +155,7 @@ public class OrderPaymentsTest
 
     payments.addPayment(payment3);
 
-    assertEquals(BigDecimal.valueOf(100), payments.getPaidAmount().getAmount());
+    assertEquals(BigDecimal.valueOf(100), payments.getPaidAmount());
     assertEquals(3, payments.getPaymentsCount());
     assertEquals(2, payments.getActivePaymentsCount());
     assertTrue(payments.getActivePayments().contains(payment));

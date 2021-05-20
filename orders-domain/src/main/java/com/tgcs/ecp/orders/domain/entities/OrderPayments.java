@@ -6,7 +6,6 @@ import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Currency;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -41,16 +40,13 @@ public class OrderPayments
 
   public int getActivePaymentsCount()
   {
-    return paymentList.stream()
-            .filter(p -> !p.isVoided())
-            .collect(Collectors.toList())
-            .size();
+    return getActivePayments().size();
   }
 
   public OrderPayment getPaymentById(OrderPaymentId orderPaymentId)
   {
     return paymentList.stream()
-            .filter(p -> p.getId().equals(orderPaymentId))
+            .filter(p -> p.getId().equals(Objects.requireNonNull(orderPaymentId)))
             .findAny()
             .orElse(null);
   }
@@ -63,7 +59,7 @@ public class OrderPayments
     }
     else
     {
-      BigDecimal amountPaid = this.getPaidAmount().getAmount();
+      BigDecimal amountPaid = this.getPaidAmount();
 
       return amountPaid.compareTo(amount) >= 0;
     }
@@ -81,13 +77,12 @@ public class OrderPayments
   }
 
 
-  public CurrencyAmount getPaidAmount()
+  public BigDecimal getPaidAmount()
   {
-    return new CurrencyAmount(Currency.getInstance("EUR"),
-            getActivePayments().stream()
-                    .map(OrderPayment::getAuthorizedAmount)
-                    .map(CurrencyAmount::getAmount)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add));
+    return getActivePayments().stream()
+            .map(OrderPayment::getAuthorizedAmount)
+            .map(CurrencyAmount::getAmount)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
   }
 
 }

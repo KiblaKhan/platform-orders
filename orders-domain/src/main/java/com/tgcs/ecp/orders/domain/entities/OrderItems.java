@@ -1,0 +1,89 @@
+package com.tgcs.ecp.orders.domain.entities;
+
+import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
+public class OrderItems
+{
+  private List<OrderItem> itemList;
+
+  public OrderItems()
+  {
+    this.itemList = new ArrayList<>();
+  }
+
+  public List<OrderItem> getItems()
+  {
+    return Collections.unmodifiableList(itemList);
+  }
+
+  public List<OrderItem> getActiveItems()
+  {
+    return Collections.unmodifiableList(
+            itemList.stream()
+            .filter(i -> !i.isVoided())
+            .collect(Collectors.toList()));
+  }
+
+  public int getItemsCount()
+  {
+    // TODO: in the future take into account the UnitOfMeasure of the item.
+    return itemList.stream()
+            .map(OrderItem::getQuantity)
+            .map(BigDecimal::intValue)
+            .reduce(0, Integer::sum);
+  }
+
+  public int getActiveItemsCount()
+  {
+    // TODO: in the future take into account the UnitOfMeasure of the item.
+    return itemList.stream()
+            .filter(i -> !i.isVoided())
+            .map(OrderItem::getQuantity)
+            .map(BigDecimal::intValue)
+            .reduce(0, Integer::sum);
+  }
+
+  public OrderItem getItemById(OrderItemId orderItemId)
+  {
+    return itemList.stream()
+            .filter(i -> i.getId().equals(Objects.requireNonNull(orderItemId)))
+            .findAny()
+            .orElse(null);
+  }
+
+  public void addOrderItem(OrderItem orderItem)
+  {
+    itemList.add(Objects.requireNonNull(orderItem));
+  }
+
+  public boolean containsOrderItem(OrderItemId orderItemId)
+  {
+    return itemList.stream()
+            .anyMatch(i -> i.getId().equals(Objects.requireNonNull(orderItemId)));
+  }
+
+  public BigDecimal getNetAmount()
+  {
+    return getActiveItems().stream()
+            .map(OrderItem::getNetAmount)
+            .map(CurrencyAmount::getAmount)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+  }
+
+  public BigDecimal getGrossAmount()
+  {
+    return getActiveItems().stream()
+            .map(OrderItem::getGrossAmount)
+            .map(CurrencyAmount::getAmount)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+  }
+
+}

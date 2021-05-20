@@ -5,6 +5,7 @@ import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
+import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.factory.OrderPaymentFactory;
@@ -28,7 +29,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
 import java.math.BigDecimal;
-import java.util.Arrays;
 import java.util.Currency;
 import java.util.HashMap;
 import java.util.Map;
@@ -88,9 +88,13 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
             .catalogItem(catalogItem)
             .build();
 
+    var orderItems = new OrderItems();
+
+    orderItems.addOrderItem(orderItem);
+
     var order = Order.newBuilder()
                             .orderId(new OrderId(orderId))
-                            .items(Arrays.asList(orderItem))
+                            .items(orderItems)
                             .metadata(Metadata.newBuilder().build())
                             .build();
 
@@ -120,7 +124,7 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
 
     var order2 = Order.newBuilder()
             .orderId(new OrderId(orderId))
-            .items(Arrays.asList(orderItem))
+            .items(orderItems)
             .metadata(Metadata.newBuilder().entityVersion(2).build())
             .payments(orderPayments)
             .build();
