@@ -4,6 +4,7 @@ import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
+import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import com.tgcs.ecp.orders.domain.ids.CatalogId;
 import com.tgcs.ecp.orders.domain.ids.ItemId;
@@ -17,8 +18,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -79,8 +78,8 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
 
     when(orderItemFactory.create(anyString())).thenReturn(orderItem);
 
-    List<OrderItem> orderItemList = new ArrayList<>();
-    orderItemList.add(orderItem);
+    OrderItems orderItemList = new OrderItems();
+    orderItemList.addOrderItem(orderItem);
 
     when(repository.findById(any())).thenReturn(Optional.of(Order.newBuilder().orderId(new OrderId(orderId)).build()));
     when(service.addItemToOrder(any(), anyInt(), any())).thenReturn(Order.newBuilder().orderId(new OrderId(orderId)).items(orderItemList).build());

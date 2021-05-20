@@ -1,6 +1,8 @@
 package com.tgcs.ecp.orders.application.config;
 
 import com.tgcs.ecp.orders.api.handler.AddItemToOrderCommandHandler;
+import com.tgcs.ecp.orders.api.handler.AddPaymentToOrderCommandHandler;
+import com.tgcs.ecp.orders.api.handler.SubmitOrderCommandHandler;
 import com.tgcs.ecp.orders.api.handler.CreateOrderCommandHandler;
 import com.tgcs.ecp.orders.api.handler.GetOrderQueryHandler;
 import com.tgcs.ecp.orders.api.handler.OrdersCommandDispatcher;
@@ -8,11 +10,14 @@ import com.tgcs.ecp.orders.api.handler.OrdersCommandHandler;
 import com.tgcs.ecp.orders.api.handler.OrdersQueryDispatcher;
 import com.tgcs.ecp.orders.api.handler.OrdersQueryHandler;
 import com.tgcs.ecp.orders.application.handler.AddItemToOrderCommandHandlerImpl;
+import com.tgcs.ecp.orders.application.handler.AddPaymentToOrderCommandHandlerImpl;
+import com.tgcs.ecp.orders.application.handler.SubmitOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.CreateOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.GetOrderQueryHandlerImpl;
 import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.factory.OrderFactory;
 import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
+import com.tgcs.ecp.orders.domain.factory.OrderPaymentFactory;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.slf4j.Logger;
@@ -69,4 +74,34 @@ public class OrdersApplicationServiceAutoConfig
     dispatcher.registerHandler((OrdersQueryHandler) handler);
     return handler;
   }
+
+  @Bean
+  AddPaymentToOrderCommandHandler addPaymentToOrderCommandHandler(
+          OrdersDomainService service,
+          OrdersRepository repository,
+          @Qualifier("ecpOrdersCommandDispatcher") OrdersCommandDispatcher dispatcher,
+          OrderMapper mapper,
+          OrderPaymentFactory factory
+  )
+  {
+    logger.debug("Create AddPaymentToOrderCommandHandler");
+    var handler = new AddPaymentToOrderCommandHandlerImpl(service, repository, mapper, factory);
+    dispatcher.registerHandler((OrdersCommandHandler) handler);
+    return handler;
+  }
+
+  @Bean
+  SubmitOrderCommandHandler submitOrderCommandHandler(
+          OrdersDomainService service,
+          OrdersRepository repository,
+          @Qualifier("ecpOrdersCommandDispatcher") OrdersCommandDispatcher dispatcher,
+          OrderMapper mapper
+  )
+  {
+    logger.debug("Create SubmitOrderCommandHandler");
+    var handler = new SubmitOrderCommandHandlerImpl(service, repository, mapper);
+    dispatcher.registerHandler((OrdersCommandHandler) handler);
+    return handler;
+  }
+
 }

@@ -3,24 +3,22 @@ package com.tgcs.ecp.orders.domain.service;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
-import com.tgcs.ecp.orders.domain.ids.OrderId;
+import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
-import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
-import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 
 public class OrdersDomainServiceImpl implements OrdersDomainService
 {
   @Override
   public Order createOrder(Order order)
   {
-    validateOrder(order, order.getMetadata().getEntityVersion());
+    validateOrder(order, 1);
 
     return order;
   }
 
   @Override
-  public Order cancelOrder(OrderId orderId)
+  public Order cancelOrder(Order order, int entityVersion)
   {
     throw new UnsupportedOperationException();
   }
@@ -54,15 +52,31 @@ public class OrdersDomainServiceImpl implements OrdersDomainService
   }
 
   @Override
-  public Order addPaymentToOrder(Order order, int entityVersion, Tender tender, CurrencyAmount authorizedAmount)
+  public Order addPaymentToOrder(Order order, int entityVersion, OrderPayment payment)
   {
-    throw new UnsupportedOperationException();
+    validateOrder(order, entityVersion);
+
+    order.addOrderPayment(payment);
+
+    return order;
+
   }
 
   @Override
   public Order voidPaymentOnOrder(Order order, int entityVersion, OrderPaymentId orderPaymentId)
   {
     throw new UnsupportedOperationException();
+  }
+
+  @Override
+  public Order submitOrder(Order order, int entityVersion)
+  {
+    validateOrder(order, entityVersion);
+
+    order.submitOrder();
+
+    return order;
+
   }
 
   protected void validateOrder(Order order, int entityVersion)

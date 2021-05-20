@@ -2,11 +2,16 @@ package com.tgcs.ecp.orders.service;
 
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommandResponse;
+import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommand;
+import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommand;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommandResponse;
+import com.tgcs.ecp.orders.api.command.SubmitOrderCommand;
+import com.tgcs.ecp.orders.api.command.SubmitOrderCommandResponse;
 import com.tgcs.ecp.orders.api.query.GetOrderQuery;
 import com.tgcs.ecp.orders.api.query.GetOrderQueryResponse;
 import com.tgcs.ecp.orders.client.OrdersClient;
+import com.tgcs.ecp.orders.model.CurrencyAmountDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import org.junit.Rule;
 import org.junit.jupiter.api.Test;
@@ -77,7 +82,16 @@ public class OrdersServiceApplicationIT
 
     var retrievedOrder = getOrder(orderWithItem.getOrderId());
 
-    assertNotNull(retrievedOrder);
+    var tenderId = "EUR";
+    var authorizedAmount = BigDecimal.TEN;
+
+    var orderWithPayment = addPayment(retrievedOrder, tenderId, authorizedAmount);
+
+    assertNotNull(orderWithPayment);
+
+    var orderSubmitted = submitOrder(orderWithPayment);
+
+    assertNotNull(orderSubmitted);
   }
 
   private OrderDto createNewOrder() throws Exception
@@ -120,6 +134,34 @@ public class OrdersServiceApplicationIT
     return responseDto;
   }
 
+  private OrderDto addPayment(OrderDto orderDto, String tenderId, BigDecimal authorizedAmount) throws Exception
+  {
+    var addPaymentCommand = AddPaymentToOrderCommand.builder()
+            .orderId(orderDto.getOrderId())
+            .tenderId(tenderId)
+            .authorizedAmount(CurrencyAmountDto.builder()
+                    .currencyCode("EUR")
+                    .amount(authorizedAmount)
+                    .build())
+            .entityVersion(orderDto.getMetadata().getEntityVersion())
+            .build();
+
+    var addResponse = (AddPaymentToOrderCommandResponse) client.dispatch(addPaymentCommand).get();
+
+    assertNotNull(addResponse);
+    var responseDto = addResponse.getOrderDto();
+
+    assertEquals(orderDto.getPayments().size() + 1, responseDto.getPayments().size());
+
+    var lastOrderPayment = responseDto.getPayments().get(responseDto.getPayments().size() - 1);
+
+    assertNotNull(lastOrderPayment);
+    assertEquals(tenderId, lastOrderPayment.getTender().getTenderId());
+    assertEquals(authorizedAmount, lastOrderPayment.getAuthorizedAmount().getAmount());
+
+    return responseDto;
+  }
+
   private OrderDto getOrder(String orderId) throws Exception
   {
     var getOrderQuery = GetOrderQuery.builder()
@@ -130,6 +172,20 @@ public class OrdersServiceApplicationIT
     assertNotNull(getOrderResponse);
 
     return getOrderResponse.getOrderDto();
+  }
+
+  private OrderDto submitOrder(OrderDto orderDto) throws Exception
+  {
+    var submitOrderCommand = SubmitOrderCommand.builder()
+            .orderId(orderDto.getOrderId())
+            .entityVersion(orderDto.getMetadata().getEntityVersion())
+            .build();
+
+    var submitOrderCommandResponse = (SubmitOrderCommandResponse) client.dispatch(submitOrderCommand).get();
+    assertNotNull(submitOrderCommandResponse);
+
+    return  submitOrderCommandResponse.getOrderDto();
+
   }
 
 }

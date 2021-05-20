@@ -2,6 +2,7 @@ package com.tgcs.ecp.orders.domain.factory;
 
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.PriceService;
+import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.ids.ItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
@@ -36,6 +37,9 @@ public class OrderItemFactoryImplTest
 
   @MockBean
   private StringIdGenerator stringIdGenerator;
+
+  @MockBean
+  private TenderService tenderService;
 
   @Autowired
   private OrderItemFactoryImpl orderItemFactory;

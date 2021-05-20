@@ -3,27 +3,25 @@ package com.tgcs.ecp.orders.domain.aggregate;
 import com.tgcs.ecp.domain.core.AbstractEntity;
 import com.tgcs.ecp.domain.core.AggregateRoot;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
+import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
+import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
-import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Currency;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 {
-  private List<OrderItem> items;
-  private List<OrderPayment> payments;
+  private OrderItems items;
+  private OrderPayments payments;
   private OrderTotal totals;
   private OrderStateEnum orderState;
   private Map<String, Object> attributes;
@@ -45,19 +43,14 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     return new Builder();
   }
 
-  protected boolean isOrderFinalized()
+  public OrderItems getItems()
   {
-    return orderState == OrderStateEnum.COMPLETED;
+    return items;
   }
 
-  public List<OrderItem> getItems()
+  public OrderPayments getPayments()
   {
-    return Collections.unmodifiableList(items);
-  }
-
-  public List<OrderPayment> getPayments()
-  {
-    return Collections.unmodifiableList(payments);
+    return payments;
   }
 
   public OrderTotal getTotals()
@@ -83,8 +76,8 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   public static final class Builder
   {
     private OrderId orderId;
-    private List<OrderItem> items;
-    private List<OrderPayment> payments;
+    private OrderItems items;
+    private OrderPayments payments;
     private OrderTotal totals;
     private OrderStateEnum orderState;
     private Map<String, Object> attributes;
@@ -93,8 +86,8 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     private Builder()
     {
       this.orderId = null;
-      this.items = new ArrayList<>();
-      this.payments = new ArrayList<>();
+      this.items = new OrderItems();
+      this.payments = new OrderPayments();
       this.totals = OrderTotal.newBuilder().build();
       this.orderState = OrderStateEnum.BASKET;
       this.attributes = new HashMap<>();
@@ -107,13 +100,13 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       return this;
     }
 
-    public Builder items(List<OrderItem> items)
+    public Builder items(OrderItems items)
     {
       this.items = Objects.requireNonNull(items);
       return this;
     }
 
-    public Builder payments(List<OrderPayment> payments)
+    public Builder payments(OrderPayments payments)
     {
       this.payments = Objects.requireNonNull(payments);
       return this;
@@ -149,12 +142,16 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     }
   }
 
+  protected boolean isOrderFinalized()
+  {
+    return orderState == OrderStateEnum.COMPLETED;
+  }
 
   public void addOrderItem(OrderItem orderItem)
   {
     // TODO: replace these RuntimeExceptions with actual domain exceptions later on. See B-58976.
 
-    if (containsOrderItemId(Objects.requireNonNull(orderItem).getId()))
+    if (items.containsOrderItem(Objects.requireNonNull(orderItem).getId()))
     {
       throw new RuntimeException(String.format("OrderItem with id %s already exists in order %s", orderItem.getId(), getId()));
     }
@@ -164,17 +161,63 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       throw new RuntimeException(String.format("Can not add OrderItem, Order is in state %s", orderState));
     }
 
-    items.add(Objects.requireNonNull(orderItem));
+    items.addOrderItem(Objects.requireNonNull(orderItem));
 
     updateMetadata();
-    updateTotals();
+
+    // TODO: take into account the currency of the authorized payment
+    totals = totals.newBuilderFromInstance()
+            .itemCount(items.getActiveItemsCount())
+            .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), items.getNetAmount()))
+            .grossAmount(new CurrencyAmount(Currency.getInstance("EUR"), items.getGrossAmount()))
+            .build();
+
   }
 
-
-  protected boolean containsOrderItemId(OrderItemId orderItemId)
+  public void addOrderPayment(OrderPayment orderPayment)
   {
-    return items.stream()
-            .anyMatch(orderItem -> orderItem.getId().equals(orderItemId));
+    if (isOrderFinalized())
+    {
+      throw new RuntimeException(String.format("Impossible to add OrderPayment, Order is in state %s", orderState));
+    }
+
+    // TODO: replace these RuntimeExceptions with actual domain exceptions later on. See B-58976.
+
+    if (payments.containsPayment(orderPayment.getId()))
+    {
+      throw new RuntimeException(String.format("OrderPayment with id %s already exists in order %s", orderPayment.getId(), getId()));
+    }
+
+    payments.addPayment(orderPayment);
+
+    updateMetadata();
+
+    // TODO: take into account the currency of the authorized payment
+    totals = totals.newBuilderFromInstance()
+            .paidAmount(new CurrencyAmount(Currency.getInstance("EUR"), payments.getPaidAmount()))
+            .build();
+  }
+
+  public void submitOrder()
+  {
+    // TODO: replace these RuntimeExceptions with actual domain exceptions later on. See B-58976.
+
+    if (isOrderFinalized())
+    {
+      throw new RuntimeException(String.format("Impossible to submit the order, Order is in state %s", orderState));
+    }
+
+    if (!payments.isEqualOrOverAmount(totals.getNetAmount().getAmount()))
+    {
+      throw new RuntimeException("Impossible to submit order, Order is not paid off.");
+    }
+
+    updateState(OrderStateEnum.SUBMITTED);
+    updateMetadata();
+
+    // TODO: Perform additional logic (e.g. order preparation, delivery, etc.). For the time being, we just move the order to completed state here.
+    updateState(OrderStateEnum.COMPLETED);
+
   }
 
   protected void updateMetadata()
@@ -182,27 +225,9 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     this.metadata = metadata.incrementVersion();
   }
 
-  protected void updateTotals()
+  private void updateState(OrderStateEnum state)
   {
-    int itemCount = 0;
-    BigDecimal netAmount = BigDecimal.ZERO;
-    BigDecimal grossAmount = BigDecimal.ZERO;
-
-    for (OrderItem orderItem : items)
-    {
-      // TODO: in the future take into account the UnitOfMeasure of the item.
-      itemCount += orderItem.getQuantity().intValue();
-
-      netAmount = netAmount.add(orderItem.getNetAmount().getAmount());
-      grossAmount = grossAmount.add(orderItem.getGrossAmount().getAmount());
-    }
-
-    totals =
-            OrderTotal.newBuilder()
-                    .itemCount(itemCount)
-                    .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), netAmount))
-                    .grossAmount(new CurrencyAmount(Currency.getInstance("EUR"), grossAmount))
-                    .build();
+    this.orderState = state;
   }
 
 }

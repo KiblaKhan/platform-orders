@@ -12,6 +12,8 @@ public final class OrderTotal
   private final CurrencyAmount discountAmount;
   private final CurrencyAmount grossAmount;
   private final CurrencyAmount netAmount;
+  private final CurrencyAmount paidAmount;
+  private final CurrencyAmount changeDue;
   private final int itemCount;
   private final List<Tax> taxes;
 
@@ -21,12 +23,19 @@ public final class OrderTotal
     grossAmount = builder.grossAmount;
     netAmount = builder.netAmount;
     itemCount = builder.itemCount;
+    paidAmount = builder.paidAmount;
+    changeDue = builder.changeDue;
     taxes = builder.taxes;
   }
 
   public static Builder newBuilder()
   {
     return new Builder();
+  }
+
+  public Builder newBuilderFromInstance()
+  {
+    return new Builder(this);
   }
 
   public CurrencyAmount getDiscountAmount()
@@ -42,6 +51,16 @@ public final class OrderTotal
   public CurrencyAmount getNetAmount()
   {
     return netAmount;
+  }
+
+  public CurrencyAmount getPaidAmount()
+  {
+    return paidAmount;
+  }
+
+  public CurrencyAmount getChangeDue()
+  {
+    return changeDue;
   }
 
   public int getItemCount()
@@ -70,6 +89,8 @@ public final class OrderTotal
     return Objects.equals(this.discountAmount, totals.discountAmount) &&
         Objects.equals(this.netAmount, totals.netAmount) &&
         Objects.equals(this.grossAmount, totals.grossAmount) &&
+        Objects.equals(this.paidAmount, totals.paidAmount) &&
+        Objects.equals(this.changeDue, totals.changeDue) &&
         Objects.equals(this.itemCount, totals.itemCount) &&
         Objects.equals(this.taxes, totals.taxes);
   }
@@ -77,14 +98,16 @@ public final class OrderTotal
   @Override
   public int hashCode()
   {
-    return Objects.hash(discountAmount, netAmount, grossAmount, itemCount, taxes);
+    return Objects.hash(discountAmount, netAmount, grossAmount, paidAmount, changeDue, itemCount, taxes);
   }
 
   public static final class Builder
   {
     private CurrencyAmount discountAmount;
     private CurrencyAmount grossAmount;
+    private CurrencyAmount paidAmount;
     private CurrencyAmount netAmount;
+    private CurrencyAmount changeDue;
     private int itemCount;
     private List<Tax> taxes;
 
@@ -93,8 +116,21 @@ public final class OrderTotal
       this.discountAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
       this.grossAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
       this.netAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
+      this.paidAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
+      this.changeDue = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
       this.itemCount = 0;
       this.taxes = new ArrayList<>();
+    }
+
+    private Builder(OrderTotal oldTotals)
+    {
+      this.discountAmount = oldTotals.getDiscountAmount();
+      this.grossAmount = oldTotals.getGrossAmount();
+      this.netAmount = oldTotals.getNetAmount();
+      this.paidAmount = oldTotals.getPaidAmount();
+      this.changeDue = oldTotals.getChangeDue();
+      this.itemCount = oldTotals.getItemCount();
+      this.taxes = oldTotals.getTaxes();
     }
 
     public Builder discountAmount(CurrencyAmount discountAmount)
@@ -112,6 +148,14 @@ public final class OrderTotal
     public Builder netAmount(CurrencyAmount netAmount)
     {
       this.netAmount = Objects.requireNonNull(netAmount);
+      this.changeDue = new CurrencyAmount(Currency.getInstance("EUR"), this.paidAmount.getAmount().subtract(this.netAmount.getAmount()));
+      return this;
+    }
+
+    public Builder paidAmount(CurrencyAmount paidAmount)
+    {
+      this.paidAmount = Objects.requireNonNull(paidAmount);
+      this.changeDue = new CurrencyAmount(Currency.getInstance("EUR"), this.paidAmount.getAmount().subtract(this.netAmount.getAmount()));
       return this;
     }
 

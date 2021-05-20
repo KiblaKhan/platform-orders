@@ -2,7 +2,9 @@ package com.tgcs.ecp.orders.mapper.mapstruct;
 
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
+import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
+import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.CatalogId;
 import com.tgcs.ecp.orders.domain.ids.ItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
@@ -24,8 +26,10 @@ import org.mapstruct.Mapping;
 import org.mapstruct.NullValueMappingStrategy;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Currency;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -132,9 +136,75 @@ public interface OrderMapperMapstruct extends OrderMapper
     return value.getValue();
   }
 
-
-
   //endregion
+
+  // region for OrderPayments
+
+  default List<OrderPaymentDto> mapPaymentsToDto(OrderPayments payments)
+  {
+    List<OrderPaymentDto> paymentsDto = new ArrayList<>();
+
+    if (payments != null)
+    {
+      for (OrderPayment payment : payments.getPayments())
+      {
+        paymentsDto.add(convertToDto(payment));
+      }
+    }
+
+    return paymentsDto;
+  }
+
+
+  default OrderPayments mapPaymentsFromDto(List<OrderPaymentDto> paymentsDto)
+  {
+    var payments = new OrderPayments();
+
+    if (paymentsDto != null)
+    {
+      for (OrderPaymentDto paymentDto : paymentsDto)
+      {
+        payments.addPayment(convertToEntity(paymentDto));
+      }
+    }
+
+    return payments;
+
+  }
+
+  // endregion
+
+  // region for OrderItems
+
+  default List<OrderItemDto> mapItemsToDto(OrderItems items)
+  {
+    List<OrderItemDto> itemsDto = new ArrayList<>();
+
+    if (items != null)
+    {
+      for (OrderItem item : items.getItems())
+      {
+        itemsDto.add(convertToDto(item));
+      }
+    }
+    return itemsDto;
+  }
+
+  default OrderItems mapItemsFromDto(List<OrderItemDto> itemsDto)
+  {
+    OrderItems items = new OrderItems();
+
+    if (itemsDto != null)
+    {
+      for (OrderItemDto itemDto : itemsDto)
+      {
+        items.addOrderItem(convertToEntity(itemDto));
+      }
+    }
+    return items;
+  }
+
+  // endregion
 
   //region utility methods for CurrencyAmount
   default CurrencyAmount mapFromDto(CurrencyAmountDto amountDto)
@@ -160,7 +230,7 @@ public interface OrderMapperMapstruct extends OrderMapper
 
   default CurrencyAmount map(BigDecimal value)
   {
-    return new CurrencyAmount(Currency.getInstance("EUR"), value);
+    return (value != null) ? new CurrencyAmount(Currency.getInstance("EUR"), value) : new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
   }
 
 

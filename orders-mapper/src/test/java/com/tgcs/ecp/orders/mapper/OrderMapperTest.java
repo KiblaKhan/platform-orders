@@ -3,8 +3,11 @@ package com.tgcs.ecp.orders.mapper;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.PriceService;
+import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
+import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
+import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.CatalogId;
 import com.tgcs.ecp.orders.domain.ids.ItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
@@ -59,7 +62,8 @@ import static org.mockito.Mockito.when;
 @EnableAutoConfiguration
 @MockBeans({
     @MockBean(ItemService.class),
-    @MockBean(PriceService.class)
+    @MockBean(PriceService.class),
+    @MockBean(TenderService.class)
 })
 @ExtendWith(SpringExtension.class)
 public class OrderMapperTest
@@ -138,6 +142,9 @@ public class OrderMapperTest
             .attributes(additional)
             .build();
 
+    OrderItems orderItems = new OrderItems();
+    orderItems.addOrderItem(orderItem);
+
     Tender tender = Tender.newBuilder()
         .description((NLSText.newBuilder().build().addTranslation(enLocale, tenderDescription)))
         .tenderId(new TenderId(tenderId))
@@ -153,6 +160,9 @@ public class OrderMapperTest
             .attributes(additional)
             .build();
 
+    OrderPayments orderPayments = new OrderPayments();
+    orderPayments.addPayment(orderPayment);
+
     Metadata metadata = Metadata.newBuilder()
         .creationTimestamp(dateTime)
         .lastModificationTimestamp(dateTime)
@@ -163,6 +173,7 @@ public class OrderMapperTest
     OrderTotal total = OrderTotal.newBuilder()
         .grossAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
         .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
+        .paidAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(11)))
         .discountAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO))
         .itemCount(2)
         .build();
@@ -170,8 +181,8 @@ public class OrderMapperTest
     var order = Order.newBuilder()
             .orderId(new OrderId(orderId))
             .orderState(OrderStateEnum.BASKET)
-            .items(List.of(orderItem))
-            .payments(List.of(orderPayment))
+            .items(orderItems)
+            .payments(orderPayments)
             .metadata(metadata)
             .totals(total)
             .attributes(additional)
@@ -197,6 +208,7 @@ public class OrderMapperTest
     assertEquals(BigDecimal.ZERO, totalsDto.getDiscountAmount());
     assertEquals(BigDecimal.TEN, totalsDto.getNetAmount());
     assertEquals(BigDecimal.TEN, totalsDto.getGrossAmount());
+    assertEquals(BigDecimal.ONE, totalsDto.getChangeDue());
     assertEquals(BigDecimal.valueOf(2), totalsDto.getItemCount());
 
     assertNotNull(orderDto.getItems());
@@ -321,6 +333,7 @@ public class OrderMapperTest
     var totalsDto = com.tgcs.ecp.orders.model.OrderTotalDto.builder()
         .grossAmount(BigDecimal.TEN)
         .netAmount(BigDecimal.TEN)
+        .changeDue(BigDecimal.ZERO)
         .discountAmount(BigDecimal.ZERO)
         .itemCount(BigDecimal.valueOf(2))
         .build();
@@ -353,13 +366,15 @@ public class OrderMapperTest
 
     assertEquals(BigDecimal.TEN, totals.getGrossAmount().getAmount());
     assertEquals(BigDecimal.TEN, totals.getNetAmount().getAmount());
+    assertEquals(BigDecimal.ZERO, totals.getPaidAmount().getAmount());
+    assertEquals(BigDecimal.valueOf(-10), totals.getChangeDue().getAmount());
     assertEquals(BigDecimal.ZERO, totals.getDiscountAmount().getAmount());
     assertEquals(2, totals.getItemCount());
 
     assertEquals(orderId, order.getId().getValue());
     assertEquals(OrderStateEnum.BASKET, order.getOrderState());
 
-    var orderItem = order.getItems().get(0);
+    var orderItem = order.getItems().getItemById(new OrderItemId(orderItemId));
 
     assertNotNull(orderItem.getItem());
     assertEquals(BigDecimal.TEN, orderItem.getNetAmount().getAmount());
@@ -396,8 +411,8 @@ public class OrderMapperTest
     assertEquals(alias, catalogItem.getAliases());
 
     var orderPayments = order.getPayments();
-    assertNotNull(orderPayments.get(0));
-    var orderPayment = orderPayments.get(0);
+    assertNotNull(orderPayments.getPaymentById(new OrderPaymentId(paymentId)));
+    var orderPayment = orderPayments.getPaymentById(new OrderPaymentId(paymentId));
     assertEquals(paymentId, orderPayment.getId().getValue());
     assertFalse(orderPayment.isVoided());
     assertEquals(BigDecimal.valueOf(6), orderPayment.getAuthorizedAmount().getAmount());

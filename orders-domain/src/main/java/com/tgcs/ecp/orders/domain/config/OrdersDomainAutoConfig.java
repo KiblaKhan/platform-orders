@@ -3,10 +3,13 @@ package com.tgcs.ecp.orders.domain.config;
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.api.PriceService;
+import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.factory.OrderFactory;
 import com.tgcs.ecp.orders.domain.factory.OrderFactoryImpl;
 import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import com.tgcs.ecp.orders.domain.factory.OrderItemFactoryImpl;
+import com.tgcs.ecp.orders.domain.factory.OrderPaymentFactory;
+import com.tgcs.ecp.orders.domain.factory.OrderPaymentFactoryImpl;
 import com.tgcs.ecp.orders.domain.ids.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.service.OrdersDomainServiceImpl;
 import org.slf4j.Logger;
@@ -38,5 +41,12 @@ public class OrdersDomainAutoConfig
   {
     logger.debug("Create OrdersFactory");
     return new OrderFactoryImpl(stringIdGenerator);
+  }
+
+  @Bean
+  OrderPaymentFactory orderPaymentFactory(StringIdGenerator stringIdGenerator, TenderService tenderService)
+  {
+    logger.debug("Create OrderPaymentFactory");
+    return new OrderPaymentFactoryImpl(stringIdGenerator, tenderService);
   }
 }

@@ -13,15 +13,14 @@ import org.slf4j.LoggerFactory;
 
 public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHandler
 {
-  private static final Logger logger = LoggerFactory.getLogger(CreateOrderCommandHandlerImpl.class);
+  private static final Logger logger = LoggerFactory.getLogger(AddItemToOrderCommandHandlerImpl.class);
 
   private final OrdersDomainService service;
   private final OrdersRepository repository;
   private final OrderMapper mapper;
   private final OrderItemFactory orderItemFactory;
 
-  public AddItemToOrderCommandHandlerImpl(OrdersDomainService service, OrdersRepository repository, OrderMapper mapper,
-                                          OrderItemFactory orderItemFactory)
+  public AddItemToOrderCommandHandlerImpl(OrdersDomainService service, OrdersRepository repository, OrderMapper mapper, OrderItemFactory orderItemFactory)
   {
     this.service = service;
     this.repository = repository;
@@ -34,7 +33,10 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
   {
     var order = repository
             .findById(new OrderId(command.getOrderId()))
-            .orElseThrow(() -> new RuntimeException("Order not found"));
+            .orElseThrow(() -> {
+              logger.error(String.format("Order %s not found.", command.getOrderId()));
+              throw new RuntimeException(String.format("Order %s not found.", command.getOrderId()));
+            });
 
     var orderItem = orderItemFactory.create(command.getItemId(), command.getQuantity());
 
