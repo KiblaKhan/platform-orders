@@ -164,6 +164,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
     protected void updateTotals()
     {
+      // TODO: The amounts needs to take taxes into account (see Story B-62114)
       BigDecimal netAmount = this.quantity.multiply(this.unitPrice.getAmount());
       BigDecimal grossAmount = netAmount;
 

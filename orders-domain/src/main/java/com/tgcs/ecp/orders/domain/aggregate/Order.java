@@ -194,8 +194,8 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       itemCount += orderItem.getQuantity().intValue();
 
       // TODO: take into account the currency of the unitPrice.
-      netAmount = netAmount.add(orderItem.getQuantity().multiply(orderItem.getUnitPrice().getAmount()));
-      grossAmount = netAmount;
+      netAmount = netAmount.add(orderItem.getNetAmount().getAmount());
+      grossAmount = grossAmount.add(orderItem.getGrossAmount().getAmount());
     }
 
     totals =
