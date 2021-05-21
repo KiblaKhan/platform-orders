@@ -53,13 +53,13 @@ jobs:
           exit-code: '1'
 
       - name: Add check for imaage scanning 
-        uses: LouisBrunner/checks-action@v1.1.1
+        uses: LouisBrunner/checks-action@v1.1.2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           name: Image vulnerability scan
           conclusion: ${{ steps.image-scan.outcome }}
           output: |
-            {"summary":${{ steps.image-scan.outputs.summary }}}
+            {"summary":"test"}
 
       # running this step always helps with test report consistency
       - name: Publish Test Report
