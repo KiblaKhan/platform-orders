@@ -43,12 +43,23 @@ jobs:
         shell: bash
 
       - name: Run Trivy vulnerability scanner for image
+        id: image-scan
         if:  ${{ steps.get-image-name.outputs.image_name }}
+        continue-on-error: true
         uses: aquasecurity/trivy-action@master
         with:
           image-ref: ${{ steps.get-image-name.outputs.image_name }}
           format: 'table'
           exit-code: '1'
+
+      - name: Add check for imaage scanning 
+        uses: LouisBrunner/checks-action@v1.1.1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          name: Image vulnerability scan
+          conclusion: ${{ steps.image-scan.outcome }}
+          output: |
+            {"summary":${{ steps.image-scan.outputs.summary }}}
 
       # running this step always helps with test report consistency
       - name: Publish Test Report
