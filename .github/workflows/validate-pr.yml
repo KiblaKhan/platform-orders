@@ -64,7 +64,7 @@ jobs:
           name: Image vulnerability scan
           conclusion: ${{ steps.image-scan.outcome }}
           output: |
-            {"summary": ${{ steps.scan-log.outputs.log }}}
+            {"summary": "${{ steps.scan-log.outputs.log }}" }
 
       # running this step always helps with test report consistency
       - name: Publish Test Report
