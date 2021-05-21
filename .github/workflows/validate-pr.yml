@@ -51,6 +51,11 @@ jobs:
           image-ref: ${{ steps.get-image-name.outputs.image_name }}
           format: 'table'
           exit-code: '1'
+          output: 'trivy-results.txt'
+
+      - name: Set scan results as output
+        id: scan-log
+        run: echo ::set-output name=log::$(cat trivy-results.txt)
 
       - name: Add check for imaage scanning 
         uses: LouisBrunner/checks-action@v1.1.2
@@ -59,7 +64,7 @@ jobs:
           name: Image vulnerability scan
           conclusion: ${{ steps.image-scan.outcome }}
           output: |
-            {"summary":"test"}
+            {"summary": ${{ steps.scan-log.outputs.log }}}
 
       # running this step always helps with test report consistency
       - name: Publish Test Report
