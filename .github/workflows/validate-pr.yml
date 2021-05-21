@@ -58,6 +58,7 @@ jobs:
         if: ${{ always() }}
         uses: mikepenz/action-junit-report@v2
         with:
+          check_name: 'Vulnerability scan'
           report_paths: 'trivy-report.xml'
           github_token: ${{ secrets.CROSS_REPO_TOKEN }}
 
