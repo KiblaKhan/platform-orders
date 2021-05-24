@@ -6,7 +6,6 @@ import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
-import com.tgcs.ecp.testing.TestContainersImages;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +20,7 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
 
+import static com.tgcs.ecp.testing.EcpDockerImage.MONGO;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class OrdersRepositoryImplTest
 {
   @Container
-  public static final GenericContainer mongo = new GenericContainer(TestContainersImages.MONGO_IMAGE);
+  public static final GenericContainer mongo = new GenericContainer(MONGO.getDockerImageName());
 
   @Autowired
   OrdersRepository repository;

@@ -13,7 +13,6 @@ import com.tgcs.ecp.orders.api.query.GetOrderQueryResponse;
 import com.tgcs.ecp.orders.client.OrdersClient;
 import com.tgcs.ecp.orders.model.CurrencyAmountDto;
 import com.tgcs.ecp.orders.model.OrderDto;
-import com.tgcs.ecp.testing.TestContainersImages;
 import org.junit.Rule;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,6 +31,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 
+import static com.tgcs.ecp.testing.EcpDockerImage.MONGO;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.testcontainers.containers.Network.newNetwork;
@@ -46,7 +46,7 @@ public class OrdersServiceApplicationIT
   @Rule
   public static Network network = newNetwork();
   @Container()
-  public static final GenericContainer mongo = new GenericContainer(TestContainersImages.MONGO_IMAGE)
+  public static final GenericContainer mongo = new GenericContainer(MONGO.getDockerImageName())
           .withNetwork(network)
           .withNetworkAliases(mongoContainer);
 
