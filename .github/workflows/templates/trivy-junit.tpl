@@ -9,8 +9,8 @@
         </properties>
         {{- end -}}
         {{ range .Vulnerabilities }}
-        <testcase classname="{{ .PkgName }}-{{ .InstalledVersion }}" name="[{{ .Vulnerability.Severity }}] {{ .VulnerabilityID }} {{ .PkgName }}-{{ .InstalledVersion }}" time="">
-            <failure message="{{ escapeXML .Title }} fixed in {{ escapeXML .FixedVersion }}" type="description">{{ escapeXML .Description }}</failure>
+        <testcase classname="{{ .PkgName }}" name="[{{ .Vulnerability.Severity }}] {{ .VulnerabilityID }} {{ .PkgName }}-{{ .InstalledVersion }}" time="">
+            <failure message="{{ escapeXML .Title }}. Fixed in version {{ escapeXML .FixedVersion }}" type="description">{{ escapeXML .Description }}</failure>
         </testcase>
     {{- end }}
     </testsuite>
