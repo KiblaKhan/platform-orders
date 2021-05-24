@@ -45,13 +45,11 @@ jobs:
       - name: Run Trivy vulnerability scanner for image
         id: image-scan
         if:  ${{ steps.get-image-name.outputs.image_name }}
-        continue-on-error: true
         uses: aquasecurity/trivy-action@master
         with:
           image-ref: ${{ steps.get-image-name.outputs.image_name }}
           format: 'template'
-          template: '@./github/workflows/templates/trivy-junit.tpl'
-          exit-code: '1'
+          template: '@/contrib/junit.tpl'
           output: 'trivy-report.xml'
 
       - name: Publish vulnerability scan report
