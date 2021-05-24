@@ -58,12 +58,6 @@ public class OrdersRepositoryImplTest
   }
 
   @Test
-  public void generateIdTest()
-  {
-    assertThrows(UnsupportedOperationException.class, () -> repository.generateId());
-  }
-
-  @Test
   public void saveTest()
   {
     var orderId = new OrderId(stringIdGenerator.generateId());
