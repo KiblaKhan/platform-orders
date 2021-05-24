@@ -13,6 +13,7 @@ import com.tgcs.ecp.orders.api.query.GetOrderQueryResponse;
 import com.tgcs.ecp.orders.client.OrdersClient;
 import com.tgcs.ecp.orders.model.CurrencyAmountDto;
 import com.tgcs.ecp.orders.model.OrderDto;
+import com.tgcs.ecp.testing.TestContainersImages;
 import org.junit.Rule;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,7 +25,6 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
@@ -46,9 +46,9 @@ public class OrdersServiceApplicationIT
   @Rule
   public static Network network = newNetwork();
   @Container()
-  public static final MongoDBContainer mongo = new MongoDBContainer("mongo:4.4-bionic")
-      .withNetwork(network)
-      .withNetworkAliases(mongoContainer);
+  public static final GenericContainer mongo = new GenericContainer(TestContainersImages.MONGO_IMAGE)
+          .withNetwork(network)
+          .withNetworkAliases(mongoContainer);
 
   @Rule
   public static final GenericContainer appContainer = new GenericContainer("orders:latest")
