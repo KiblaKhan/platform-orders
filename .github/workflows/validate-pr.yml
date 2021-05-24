@@ -50,7 +50,7 @@ jobs:
         with:
           image-ref: ${{ steps.get-image-name.outputs.image_name }}
           format: 'template'
-          template: '@./workflows/templates/trivy-junit.tpl'
+          template: '@./github/workflows/templates/trivy-junit.tpl'
           exit-code: '1'
           output: 'trivy-report.xml'
 
