@@ -12,7 +12,6 @@ import com.tgcs.ecp.orders.application.handler.AddPaymentToOrderCommandHandlerIm
 import com.tgcs.ecp.orders.application.handler.CreateOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.GetOrderQueryHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.SubmitOrderCommandHandlerImpl;
-import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.factory.OrderFactory;
 import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import com.tgcs.ecp.orders.domain.factory.OrderPaymentFactory;
@@ -30,7 +29,6 @@ public class OrdersApplicationServiceAutoConfig
 
   @Bean
   CreateOrderCommandHandler createOrderCommandHandler(
-      OrdersDomainService service,
       OrdersRepository repository,
       OrdersCommandDispatcher dispatcher,
       OrderMapper mapper,
@@ -38,14 +36,13 @@ public class OrdersApplicationServiceAutoConfig
   )
   {
     logger.debug("Create CreateOrderCommandHandler");
-    var handler = new CreateOrderCommandHandlerImpl(service, repository, mapper, orderFactory);
+    var handler = new CreateOrderCommandHandlerImpl(repository, mapper, orderFactory);
     dispatcher.registerHandler(handler);
     return handler;
   }
 
   @Bean
   AddItemToOrderCommandHandler addItemToOrderCommandHandler(
-      OrdersDomainService service,
       OrdersRepository repository,
       OrdersCommandDispatcher dispatcher,
       OrderMapper mapper,
@@ -53,14 +50,13 @@ public class OrdersApplicationServiceAutoConfig
   )
   {
     logger.debug("Create AddItemToOrderCommandHandler");
-    var handler = new AddItemToOrderCommandHandlerImpl(service, repository, mapper, orderItemFactory);
+    var handler = new AddItemToOrderCommandHandlerImpl(repository, mapper, orderItemFactory);
     dispatcher.registerHandler(handler);
     return handler;
   }
 
   @Bean
   GetOrderQueryHandler getOrderQueryHandler(
-      OrdersDomainService service,
       OrdersRepository repository,
       OrdersQueryDispatcher dispatcher,
       OrderMapper mapper
@@ -74,7 +70,6 @@ public class OrdersApplicationServiceAutoConfig
 
   @Bean
   AddPaymentToOrderCommandHandler addPaymentToOrderCommandHandler(
-          OrdersDomainService service,
           OrdersRepository repository,
           OrdersCommandDispatcher dispatcher,
           OrderMapper mapper,
@@ -82,21 +77,20 @@ public class OrdersApplicationServiceAutoConfig
   )
   {
     logger.debug("Create AddPaymentToOrderCommandHandler");
-    var handler = new AddPaymentToOrderCommandHandlerImpl(service, repository, mapper, factory);
+    var handler = new AddPaymentToOrderCommandHandlerImpl(repository, mapper, factory);
     dispatcher.registerHandler(handler);
     return handler;
   }
 
   @Bean
   SubmitOrderCommandHandler submitOrderCommandHandler(
-          OrdersDomainService service,
           OrdersRepository repository,
           OrdersCommandDispatcher dispatcher,
           OrderMapper mapper
   )
   {
     logger.debug("Create SubmitOrderCommandHandler");
-    var handler = new SubmitOrderCommandHandlerImpl(service, repository, mapper);
+    var handler = new SubmitOrderCommandHandlerImpl(repository, mapper);
     dispatcher.registerHandler(handler);
     return handler;
   }

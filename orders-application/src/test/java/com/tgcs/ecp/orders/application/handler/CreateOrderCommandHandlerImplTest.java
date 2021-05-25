@@ -2,9 +2,8 @@ package com.tgcs.ecp.orders.application.handler;
 
 import com.tgcs.ecp.orders.api.command.CreateOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
-import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
+import com.tgcs.ecp.orders.domain.factory.OrderFactory;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
-import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,13 +18,10 @@ import static org.mockito.Mockito.when;
 public class CreateOrderCommandHandlerImplTest extends BaseHandlerTest
 {
   @MockBean
-  private OrdersDomainService service;
+  private OrderFactory orderFactory;
 
   @MockBean
   private OrdersRepository repository;
-
-  @Autowired
-  private OrderMapper mapper;
 
   @Autowired
   private CreateOrderCommandHandlerImpl handler;

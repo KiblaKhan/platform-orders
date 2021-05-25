@@ -177,6 +177,22 @@ public class OrderTest
   }
 
   @Test
+  public void submitOrder()
+  {
+    var order = Order.newBuilder().orderId(new OrderId("123")).build();
+
+    var orderItem = createDummyOrderItem("item",BigDecimal.valueOf(5),BigDecimal.valueOf(2));
+    order.addOrderItem(orderItem);
+
+    var orderPayment = createDummyOrderPayment("payment", BigDecimal.valueOf(10),"t1");
+    order.addOrderPayment(orderPayment);
+
+    order.submitOrder();
+
+    assertEquals(OrderStateEnum.COMPLETED, order.getOrderState());
+  }
+
+  @Test
   public void submitOrderNotPaid()
   {
     var orderPayment = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
@@ -194,6 +210,19 @@ public class OrderTest
     assertThrows(RuntimeException.class, () -> order.submitOrder());
   }
 
+  @Test
+  public void submitOrderAlreadyFinalized()
+  {
+    var order = Order.newBuilder().orderId(new OrderId("123")).orderState(OrderStateEnum.COMPLETED).build();
+    assertThrows(RuntimeException.class, () -> order.submitOrder());
+  }
+
+  @Test
+  public void submitNullOrder()
+  {
+    Order order = null;
+    assertThrows(RuntimeException.class, () -> order.submitOrder());
+  }
 
   @Test
   public void setItemsNull()

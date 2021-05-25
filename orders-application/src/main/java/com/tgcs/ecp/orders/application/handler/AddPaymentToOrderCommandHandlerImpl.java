@@ -3,7 +3,6 @@ package com.tgcs.ecp.orders.application.handler;
 import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommandResponse;
 import com.tgcs.ecp.orders.api.handler.AddPaymentToOrderCommandHandler;
-import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.factory.OrderPaymentFactory;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
@@ -15,14 +14,12 @@ public class AddPaymentToOrderCommandHandlerImpl implements AddPaymentToOrderCom
 {
   private static final Logger logger = LoggerFactory.getLogger(AddPaymentToOrderCommandHandlerImpl.class);
 
-  private final OrdersDomainService service;
   private final OrdersRepository repository;
   private final OrderMapper mapper;
   private final OrderPaymentFactory orderPaymentFactory;
 
-  public AddPaymentToOrderCommandHandlerImpl(OrdersDomainService service, OrdersRepository repository, OrderMapper mapper, OrderPaymentFactory orderPaymentFactory)
+  public AddPaymentToOrderCommandHandlerImpl(OrdersRepository repository, OrderMapper mapper, OrderPaymentFactory orderPaymentFactory)
   {
-    this.service = service;
     this.repository = repository;
     this.mapper = mapper;
     this.orderPaymentFactory = orderPaymentFactory;
@@ -39,10 +36,10 @@ public class AddPaymentToOrderCommandHandlerImpl implements AddPaymentToOrderCom
             });
 
     var orderPayment = orderPaymentFactory.create(command.getTenderId(), command.getAuthorizedAmount().getAmount());
-    
-    var returnedOrder = service.addPaymentToOrder(order, command.getEntityVersion(), orderPayment);
 
-    var persistedOrder = repository.save(returnedOrder);
+    order.addOrderPayment(orderPayment);
+
+    var persistedOrder = repository.save(order);
 
     return AddPaymentToOrderCommandResponse.builder()
             .orderDto(mapper.convertToDto(persistedOrder))

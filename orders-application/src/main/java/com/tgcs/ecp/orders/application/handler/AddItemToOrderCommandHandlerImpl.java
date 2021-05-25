@@ -3,7 +3,6 @@ package com.tgcs.ecp.orders.application.handler;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommandResponse;
 import com.tgcs.ecp.orders.api.handler.AddItemToOrderCommandHandler;
-import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
@@ -15,14 +14,12 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
 {
   private static final Logger logger = LoggerFactory.getLogger(AddItemToOrderCommandHandlerImpl.class);
 
-  private final OrdersDomainService service;
   private final OrdersRepository repository;
   private final OrderMapper mapper;
   private final OrderItemFactory orderItemFactory;
 
-  public AddItemToOrderCommandHandlerImpl(OrdersDomainService service, OrdersRepository repository, OrderMapper mapper, OrderItemFactory orderItemFactory)
+  public AddItemToOrderCommandHandlerImpl(OrdersRepository repository, OrderMapper mapper, OrderItemFactory orderItemFactory)
   {
-    this.service = service;
     this.repository = repository;
     this.mapper = mapper;
     this.orderItemFactory = orderItemFactory;
@@ -40,9 +37,9 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
 
     var orderItem = orderItemFactory.create(command.getItemId(), command.getQuantity());
 
-    var returnedOrder = service.addItemToOrder(order, command.getEntityVersion(), orderItem);
+    order.addOrderItem(orderItem);
 
-    var persistedOrder = repository.save(returnedOrder);
+    var persistedOrder = repository.save(order);
 
     return AddItemToOrderCommandResponse.builder()
         .orderDto(mapper.convertToDto(persistedOrder))

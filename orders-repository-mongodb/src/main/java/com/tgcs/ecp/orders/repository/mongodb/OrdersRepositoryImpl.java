@@ -2,11 +2,13 @@ package com.tgcs.ecp.orders.repository.mongodb;
 
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
+import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.OffsetDateTime;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -41,6 +43,21 @@ public class OrdersRepositoryImpl implements OrdersRepository
     if (order == null)
     {
       return null;
+    }
+
+    var savedOrder = findById(order.getId());
+    if (savedOrder.isPresent())
+    {
+      if (savedOrder.get().getMetadata().getEntityVersion() == order.getMetadata().getEntityVersion())
+      {
+        order.getMetadata().incrementVersion();
+      }
+      else
+      {
+        String error = "Idempotency error, order is at a different version";
+        logger.error(error);
+        throw new RuntimeException(error);
+      }
     }
 
     var dto = mapper.convertToDto(order);
