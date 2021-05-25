@@ -22,7 +22,6 @@ import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -35,7 +34,7 @@ public class OrdersApplicationServiceAutoConfig
   CreateOrderCommandHandler createOrderCommandHandler(
       OrdersDomainService service,
       OrdersRepository repository,
-      @Qualifier("ecpOrdersCommandDispatcher") OrdersCommandDispatcher dispatcher,
+      OrdersCommandDispatcher dispatcher,
       OrderMapper mapper,
       OrderFactory orderFactory
   )
@@ -50,7 +49,7 @@ public class OrdersApplicationServiceAutoConfig
   AddItemToOrderCommandHandler addItemToOrderCommandHandler(
       OrdersDomainService service,
       OrdersRepository repository,
-      @Qualifier("ecpOrdersCommandDispatcher") OrdersCommandDispatcher dispatcher,
+      OrdersCommandDispatcher dispatcher,
       OrderMapper mapper,
       OrderItemFactory orderItemFactory
   )
@@ -65,7 +64,7 @@ public class OrdersApplicationServiceAutoConfig
   GetOrderQueryHandler getOrderQueryHandler(
       OrdersDomainService service,
       OrdersRepository repository,
-      @Qualifier("ecpOrdersQueryDispatcher") OrdersQueryDispatcher dispatcher,
+      OrdersQueryDispatcher dispatcher,
       OrderMapper mapper
   )
   {
@@ -79,7 +78,7 @@ public class OrdersApplicationServiceAutoConfig
   AddPaymentToOrderCommandHandler addPaymentToOrderCommandHandler(
           OrdersDomainService service,
           OrdersRepository repository,
-          @Qualifier("ecpOrdersCommandDispatcher") OrdersCommandDispatcher dispatcher,
+          OrdersCommandDispatcher dispatcher,
           OrderMapper mapper,
           OrderPaymentFactory factory
   )
@@ -94,7 +93,7 @@ public class OrdersApplicationServiceAutoConfig
   SubmitOrderCommandHandler submitOrderCommandHandler(
           OrdersDomainService service,
           OrdersRepository repository,
-          @Qualifier("ecpOrdersCommandDispatcher") OrdersCommandDispatcher dispatcher,
+          OrdersCommandDispatcher dispatcher,
           OrderMapper mapper
   )
   {
