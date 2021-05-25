@@ -16,7 +16,7 @@ import org.springframework.boot.test.mock.mockito.MockBeans;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
 
@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class OrdersRepositoryImplTest
 {
   @Container
-  public static final GenericContainer mongo = new GenericContainer(MONGO.getDockerImageName());
+  public static final MongoDBContainer mongo = new MongoDBContainer(MONGO.getDockerImageName());
 
   @Autowired
   OrdersRepository repository;

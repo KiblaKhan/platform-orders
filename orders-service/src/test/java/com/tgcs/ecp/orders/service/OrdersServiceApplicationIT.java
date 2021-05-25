@@ -1,5 +1,6 @@
 package com.tgcs.ecp.orders.service;
 
+import com.tgcs.ecp.orders.api.client.http.config.OrdersClientGeneratedAutoConfig;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommand;
@@ -17,13 +18,12 @@ import org.junit.Rule;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
@@ -38,15 +38,14 @@ import static org.testcontainers.containers.Network.newNetwork;
 
 @Testcontainers
 @ExtendWith(SpringExtension.class)
-@EnableAutoConfiguration
-@SpringBootTest
+@SpringBootTest(classes = {OrdersClientGeneratedAutoConfig.class}, webEnvironment = SpringBootTest.WebEnvironment.NONE)
 public class OrdersServiceApplicationIT
 {
   private static final String mongoContainer = "mongodb";
   @Rule
   public static Network network = newNetwork();
   @Container()
-  public static final GenericContainer mongo = new GenericContainer(MONGO.getDockerImageName())
+  public static final MongoDBContainer mongo = new MongoDBContainer(MONGO.getDockerImageName())
           .withNetwork(network)
           .withNetworkAliases(mongoContainer);
 
@@ -55,7 +54,6 @@ public class OrdersServiceApplicationIT
       .withNetwork(network);
 
   @Autowired
-  @Qualifier("ecpOrdersClient")
   private OrdersClient client;
 
   @DynamicPropertySource
