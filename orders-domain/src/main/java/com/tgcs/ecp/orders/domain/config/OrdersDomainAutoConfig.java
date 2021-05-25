@@ -1,5 +1,6 @@
 package com.tgcs.ecp.orders.domain.config;
 
+import com.tgcs.ecp.domain.core.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.api.PriceService;
@@ -10,7 +11,6 @@ import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import com.tgcs.ecp.orders.domain.factory.OrderItemFactoryImpl;
 import com.tgcs.ecp.orders.domain.factory.OrderPaymentFactory;
 import com.tgcs.ecp.orders.domain.factory.OrderPaymentFactoryImpl;
-import com.tgcs.ecp.orders.domain.ids.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.service.OrdersDomainServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

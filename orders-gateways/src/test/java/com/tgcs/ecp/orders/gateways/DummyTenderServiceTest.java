@@ -1,7 +1,7 @@
 package com.tgcs.ecp.orders.gateways;
 
+import com.tgcs.ecp.domain.core.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.api.TenderService;
-import com.tgcs.ecp.orders.domain.ids.StringIdGenerator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;

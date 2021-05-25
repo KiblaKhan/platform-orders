@@ -1,8 +1,9 @@
 package com.tgcs.ecp.orders.domain.factory;
 
+import com.tgcs.ecp.domain.core.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
-import com.tgcs.ecp.orders.domain.ids.StringIdGenerator;
+
 
 public class OrderFactoryImpl implements OrderFactory
 {
