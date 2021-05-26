@@ -1,6 +1,6 @@
 package com.tgcs.ecp.orders.gateways;
 
-import com.tgcs.ecp.framework.core.StringIdGenerator;
+import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import org.junit.jupiter.api.Assertions;

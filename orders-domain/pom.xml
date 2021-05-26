@@ -28,7 +28,7 @@
     </dependency>
     <dependency>
       <groupId>com.tgcs.ecp.platform</groupId>
-      <artifactId>framework-ecp-core</artifactId>
+      <artifactId>framework-common</artifactId>
     </dependency>
     <dependency>
       <groupId>com.tgcs.ecp.platform</groupId>

@@ -1,6 +1,6 @@
 package com.tgcs.ecp.orders.domain.factory;
 
-import com.tgcs.ecp.framework.core.StringIdGenerator;
+import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 
