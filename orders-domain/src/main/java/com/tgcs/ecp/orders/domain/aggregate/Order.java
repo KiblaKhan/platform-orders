@@ -163,8 +163,6 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
     items.addOrderItem(Objects.requireNonNull(orderItem));
 
-    updateMetadata();
-
     // TODO: take into account the currency of the authorized payment
     totals = totals.newBuilderFromInstance()
             .itemCount(items.getActiveItemsCount())
@@ -190,8 +188,6 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
     payments.addPayment(orderPayment);
 
-    updateMetadata();
-
     // TODO: take into account the currency of the authorized payment
     totals = totals.newBuilderFromInstance()
             .paidAmount(new CurrencyAmount(Currency.getInstance("EUR"), payments.getPaidAmount()))
@@ -213,14 +209,13 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     }
 
     updateState(OrderStateEnum.SUBMITTED);
-    updateMetadata();
 
     // TODO: Perform additional logic (e.g. order preparation, delivery, etc.). For the time being, we just move the order to completed state here.
     updateState(OrderStateEnum.COMPLETED);
 
   }
 
-  protected void updateMetadata()
+  public void updateMetadata()
   {
     this.metadata = metadata.incrementVersion();
   }
@@ -229,5 +224,4 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   {
     this.orderState = state;
   }
-
 }

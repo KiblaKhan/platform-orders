@@ -71,7 +71,7 @@ public class OrderTest
     order.addOrderItem(od);
 
     assertEquals(1, order.getItems().getItemsCount());
-    assertEquals(2, order.getMetadata().getEntityVersion());
+    assertEquals(1, order.getMetadata().getEntityVersion());
 
     var totals = order.getTotals();
 
@@ -92,7 +92,7 @@ public class OrderTest
 
     assertEquals(6, order.getItems().getActiveItemsCount());
     assertEquals(6, order.getItems().getItemsCount());
-    assertEquals(3, order.getMetadata().getEntityVersion());
+    assertEquals(1, order.getMetadata().getEntityVersion());
 
     var totals = order.getTotals();
 
@@ -141,7 +141,7 @@ public class OrderTest
     order.addOrderPayment(od);
 
     assertEquals(1, order.getPayments().getPaymentsCount());
-    assertEquals(2, order.getMetadata().getEntityVersion());
+    assertEquals(1, order.getMetadata().getEntityVersion());
 
     var totals = order.getTotals();
 
@@ -159,7 +159,7 @@ public class OrderTest
     order.addOrderPayment(od2);
 
     assertEquals(2, order.getPayments().getPaymentsCount());
-    assertEquals(3, order.getMetadata().getEntityVersion());
+    assertEquals(1, order.getMetadata().getEntityVersion());
 
     var totals = order.getTotals();
 

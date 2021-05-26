@@ -29,7 +29,7 @@ public class AddPaymentToOrderCommandHandlerImpl implements AddPaymentToOrderCom
   public AddPaymentToOrderCommandResponse execute(AddPaymentToOrderCommand command)
   {
     var order = repository
-            .findById(new OrderId(command.getOrderId()))
+            .findByIdAndEntityVersion(new OrderId(command.getOrderId()), command.getEntityVersion())
             .orElseThrow(() -> {
               logger.error(String.format("Order %s not found.", command.getOrderId()));
               throw new RuntimeException(String.format("Order %s not found.", command.getOrderId()));

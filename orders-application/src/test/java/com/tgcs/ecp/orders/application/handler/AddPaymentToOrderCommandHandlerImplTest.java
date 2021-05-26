@@ -116,7 +116,7 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
             .payments(orderPayments)
             .build();
 
-    when(repository.findById(any())).thenReturn(Optional.of(order));
+    when(repository.findByIdAndEntityVersion(any(), any())).thenReturn(Optional.of(order));
     when(factory.create(anyString(), any())).thenReturn(orderPayment);
     when(repository.save(any())).then(returnsFirstArg());
 
@@ -154,16 +154,5 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
 
     when(repository.findById(any())).thenReturn(Optional.empty());
     assertThrows(RuntimeException.class, () -> handler.execute(request));
-  }
-
-  @Test
-  public void addPaymentToOrderWithIncorrectVersionTest()
-  {
-    var od = OrderPayment.newBuilder()
-            .orderPaymentId(new OrderPaymentId("payment"))
-            .build();
-
-    var order = Order.newBuilder().orderId(new OrderId("123")).build();
-    assertThrows(RuntimeException.class, () -> service.addPaymentToOrder(order, 5, od));
   }
 }

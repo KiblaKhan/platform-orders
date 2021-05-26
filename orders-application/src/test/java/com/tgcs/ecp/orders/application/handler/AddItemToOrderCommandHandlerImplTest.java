@@ -76,7 +76,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     OrderItems orderItemList = new OrderItems();
     orderItemList.addOrderItem(orderItem);
 
-    when(repository.findById(any())).thenReturn(Optional.of(Order.newBuilder().orderId(new OrderId(orderId)).build()));
+    when(repository.findByIdAndEntityVersion(any(), any())).thenReturn(Optional.of(Order.newBuilder().orderId(new OrderId(orderId)).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = AddItemToOrderCommand
@@ -89,17 +89,5 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     assertNotNull(orderDto);
     assertEquals(orderId, orderDto.getOrderId());
     assertEquals(itemId, orderDto.getItems().get(0).getItem().getItemId());
-  }
-
-  @Test
-  public void addItemToOrderWithIncorrectVersionTest()
-  {
-    var od = OrderItem.newBuilder()
-            .orderItemId(new OrderItemId("item"))
-            .build();
-
-    var order = Order.newBuilder().orderId(new OrderId("123")).build();
-
-    assertThrows(RuntimeException.class, () -> service.addItemToOrder(order, 5, od));
   }
 }

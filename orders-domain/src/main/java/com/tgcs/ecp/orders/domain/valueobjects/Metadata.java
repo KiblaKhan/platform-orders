@@ -57,6 +57,7 @@ public final class Metadata
             .creationTimestamp(this.creationTimestamp)
             .lastModificationTimestamp(OffsetDateTime.now())
             .entityVersion(this.getEntityVersion() + 1)
+            .lastModificationUser(this.lastModificationUser)
             .build();
   }
 

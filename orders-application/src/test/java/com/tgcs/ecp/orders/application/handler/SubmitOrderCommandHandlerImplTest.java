@@ -43,12 +43,12 @@ public class SubmitOrderCommandHandlerImplTest extends BaseHandlerTest
   {
     String orderId = "123";
 
-    when(repository.findById(any())).thenReturn(Optional.of(Order.newBuilder().orderId(new OrderId(orderId)).build()));
+    when(repository.findByIdAndEntityVersion(any(), any())).thenReturn(Optional.of(Order.newBuilder().orderId(new OrderId(orderId)).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = SubmitOrderCommand.builder()
             .orderId("123")
-            .entityVersion(2)
+            .entityVersion(1)
             .build();
 
     var response = handler.execute(request);
@@ -56,14 +56,6 @@ public class SubmitOrderCommandHandlerImplTest extends BaseHandlerTest
     var orderDto = response.getOrderDto();
     assertNotNull(orderDto);
     assertEquals(orderId, orderDto.getOrderId());
-    assertEquals(2, orderDto.getMetadata().getEntityVersion());
-  }
-
-  @Test
-  public void submitOrderWithIncorrectVersionTest()
-  {
-    var order = Order.newBuilder().orderId(new OrderId("123")).build();
-
-    assertThrows(RuntimeException.class, () -> service.submitOrder(order, 999));
+    assertEquals(1, orderDto.getMetadata().getEntityVersion());
   }
 }
