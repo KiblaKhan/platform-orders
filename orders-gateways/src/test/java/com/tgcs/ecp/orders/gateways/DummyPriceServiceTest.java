@@ -1,6 +1,6 @@
 package com.tgcs.ecp.orders.gateways;
 
-import com.tgcs.ecp.domain.core.StringIdGenerator;
+import com.tgcs.ecp.framework.core.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import org.junit.jupiter.api.Test;

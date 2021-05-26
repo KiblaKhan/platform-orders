@@ -1,6 +1,6 @@
 package com.tgcs.ecp.orders.repository.mongodb.config;
 
-import com.tgcs.ecp.domain.core.StringIdGenerator;
+import com.tgcs.ecp.framework.core.StringIdGenerator;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import com.tgcs.ecp.orders.repository.mongodb.OrdersRepositoryImpl;

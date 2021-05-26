@@ -1,6 +1,6 @@
 package com.tgcs.ecp.orders.domain.factory;
 
-import com.tgcs.ecp.domain.core.StringIdGenerator;
+import com.tgcs.ecp.framework.core.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;

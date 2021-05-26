@@ -1,6 +1,6 @@
 package com.tgcs.ecp.orders.mapper;
 
-import com.tgcs.ecp.domain.core.StringIdGenerator;
+import com.tgcs.ecp.framework.core.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.PriceService;
