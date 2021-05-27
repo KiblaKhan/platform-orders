@@ -5,7 +5,7 @@ security:
   - bearerAuth: []
 
 info:
-  version: 2.0.0
+  version: 1.0.0
   title: Orders Service
   x-ecp-application-service: Orders
   x-ecp-root-aggregates:
@@ -497,10 +497,10 @@ components:
         quantity:
           type: number
           description: The quantity sold of this item
-        AmountWithoutTax:
+        amountWithoutTax:
           type: number
           description: The total amount to pay for the item excluding taxes
-        Amount:
+        amount:
           type: number
           description: The total amount to pay for the item including taxes
         taxes:
@@ -542,10 +542,10 @@ components:
         discountAmount:
           description: The total discount amount applied.
           type: number
-        AmountWithoutTax:
+        amountWithoutTax:
           description: The total amount excluding taxes
           type: number
-        Amount:
+        amount:
           description: The total amount including taxes
           type: number
         paidAmount:
