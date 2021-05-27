@@ -111,6 +111,25 @@
             </configuration>
           </execution>
           <execution>
+            <id>trivy-scan</id> <!-- this step assumes that the Trivy scanning tool is available in the enviroment -->
+            <phase>deploy</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <executable>trivy</executable>
+              <workingDirectory>${project.basedir}</workingDirectory>
+              <arguments>
+                <argument>image</argument>
+                <argument>--exit-code</argument>
+                <argument>1</argument>
+                <argument>--severity</argument>
+                <argument>HIGH,CRITICAL</argument>
+                <argument>${container.name}:${revision}</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <execution>
             <id>docker-login</id>
             <phase>deploy</phase>
             <goals>
