@@ -200,7 +200,7 @@ public class OrdersDomainServiceImplTest
     var order = Order.newBuilder()
             .orderId(new OrderId("123"))
             .totals(OrderTotal.newBuilder()
-                    .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
+                    .amount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
                     .build())
             .build();
 

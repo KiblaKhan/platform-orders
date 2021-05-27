@@ -57,8 +57,8 @@ public class OrderItemTest
     assertEquals(quantity, orderItem.getQuantity());
     assertEquals(catalogItem, orderItem.getItem());
     assertEquals(unitPrice, orderItem.getUnitPrice());
-    assertEquals(amount, orderItem.getGrossAmount());
-    assertEquals(amount, orderItem.getNetAmount());
+    assertEquals(amount, orderItem.getAmountWithoutTax());
+    assertEquals(amount, orderItem.getAmount());
     assertTrue(orderItem.isVoided());
     assertNotNull(orderItem.getTaxes().get(0));
     assertEquals(tax, orderItem.getTaxes().get(0));

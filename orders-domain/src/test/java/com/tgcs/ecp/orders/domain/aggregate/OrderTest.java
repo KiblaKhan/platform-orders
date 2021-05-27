@@ -75,8 +75,8 @@ public class OrderTest
 
     var totals = order.getTotals();
 
-    assertEquals(BigDecimal.ONE, totals.getNetAmount().getAmount());
-    assertEquals(BigDecimal.ONE, totals.getGrossAmount().getAmount());
+    assertEquals(BigDecimal.ONE, totals.getAmount().getAmount());
+    assertEquals(BigDecimal.ONE, totals.getAmountWithoutTax().getAmount());
     assertEquals(1, totals.getItemCount());
   }
 
@@ -96,8 +96,8 @@ public class OrderTest
 
     var totals = order.getTotals();
 
-    assertEquals(BigDecimal.valueOf(3.5), totals.getNetAmount().getAmount());
-    assertEquals(BigDecimal.valueOf(3.5), totals.getGrossAmount().getAmount());
+    assertEquals(BigDecimal.valueOf(3.5), totals.getAmount().getAmount());
+    assertEquals(BigDecimal.valueOf(3.5), totals.getAmountWithoutTax().getAmount());
     assertEquals(6, totals.getItemCount());
   }
 
@@ -186,7 +186,7 @@ public class OrderTest
             .orderId(new OrderId("123"))
             .payments(orderPayments)
             .totals(OrderTotal.newBuilder()
-                    .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
+                    .amount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
                     .paidAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(9)))
                     .build())
             .build();

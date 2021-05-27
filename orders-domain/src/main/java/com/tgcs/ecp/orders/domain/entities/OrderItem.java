@@ -20,8 +20,8 @@ public class OrderItem extends AbstractEntity<OrderItemId>
   private CatalogItem catalogItem;
   private CurrencyAmount unitPrice;
   private BigDecimal quantity;
-  private CurrencyAmount grossAmount;
-  private CurrencyAmount netAmount;
+  private CurrencyAmount amountWithoutTax;
+  private CurrencyAmount amount;
   private List<Tax> taxes;
   private boolean voided;
   private Map<String, Object> attributes;
@@ -32,8 +32,8 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     catalogItem = builder.catalogItem;
     unitPrice = builder.unitPrice;
     quantity = builder.quantity;
-    grossAmount = builder.grossAmount;
-    netAmount = builder.netAmount;
+    amountWithoutTax = builder.amountWithoutTax;
+    amount = builder.amount;
     taxes = builder.taxes;
     voided = builder.voided;
     attributes = builder.attributes;
@@ -59,14 +59,14 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     return quantity;
   }
 
-  public CurrencyAmount getGrossAmount()
+  public CurrencyAmount getAmountWithoutTax()
   {
-    return grossAmount;
+    return amountWithoutTax;
   }
 
-  public CurrencyAmount getNetAmount()
+  public CurrencyAmount getAmount()
   {
-    return netAmount;
+    return amount;
   }
 
   public List<Tax> getTaxes()
@@ -90,8 +90,8 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     private CatalogItem catalogItem;
     private CurrencyAmount unitPrice;
     private BigDecimal quantity;
-    private CurrencyAmount grossAmount;
-    private CurrencyAmount netAmount;
+    private CurrencyAmount amountWithoutTax;
+    private CurrencyAmount amount;
     private List<Tax> taxes;
     private boolean voided;
     private Map<String, Object> attributes;
@@ -103,8 +103,8 @@ public class OrderItem extends AbstractEntity<OrderItemId>
       this.unitPrice = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
       // Shouldn't we init this with ONE?
       this.quantity = BigDecimal.ZERO;
-      this.grossAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
-      this.netAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
+      this.amountWithoutTax = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
+      this.amount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
       this.taxes = new ArrayList<>();
       this.voided = false;
       this.attributes = new HashMap<>();
@@ -166,11 +166,11 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     protected void updateTotals()
     {
       // TODO: The amounts needs to take taxes into account (see Story B-62114)
-      BigDecimal netAmount = this.quantity.multiply(this.unitPrice.getAmount());
-      BigDecimal grossAmount = netAmount;
+      BigDecimal amount = this.quantity.multiply(this.unitPrice.getAmount());
+      BigDecimal amountWithoutTax = amount;
 
-      this.netAmount = new CurrencyAmount(Currency.getInstance("EUR"), netAmount);
-      this.grossAmount = new CurrencyAmount(Currency.getInstance("EUR"), grossAmount);
+      this.amount = new CurrencyAmount(Currency.getInstance("EUR"), amount);
+      this.amountWithoutTax = new CurrencyAmount(Currency.getInstance("EUR"), amountWithoutTax);
     }
   }
 }

@@ -66,8 +66,8 @@ object OrderItem <<Entity>> {
     Item catalogItem
     Amount unitPrice
     number quantity
-    Amount grossAmount
-    Amount netAmount
+    Amount AmountWithoutTax
+    Amount Amount
     Tax taxes[]
     boolean voided
     Map attributes
@@ -92,8 +92,8 @@ object Tax {
 
 object OrderTotal {
   Amount discountAmount
-  Amount grossAmount
-  Amount netAmount
+  Amount AmountWithoutTax
+  Amount Amount
   number itemCount
   Tax taxes[]
 }
