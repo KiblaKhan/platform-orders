@@ -39,34 +39,4 @@ public class OrdersMongodbRepositoryAutoConfig
     logger.debug("Creating Mongodb OrdersRepository");
     return new OrdersRepositoryImpl(repository, mapper);
   }
-
-  // TODO: these kind of custom conversions that apply to all services should be moved to a common framework layer. See B-61621
-  @Bean
-  public MongoCustomConversions mongoCustomConversions()
-  {
-    return new MongoCustomConversions(Arrays.asList(
-        new OffsetDateTimeReadConverter(),
-        new OffsetDateTimeWriteConverter()
-    ));
-  }
-
-  static class OffsetDateTimeWriteConverter implements Converter<OffsetDateTime, Date>
-  {
-
-    @Override
-    public Date convert(OffsetDateTime source)
-    {
-      return source == null ? null : Date.from(source.toInstant().atZone(ZoneOffset.UTC).toInstant());
-    }
-  }
-
-  static class OffsetDateTimeReadConverter implements Converter<Date, OffsetDateTime>
-  {
-
-    @Override
-    public OffsetDateTime convert(Date source)
-    {
-      return source == null ? null : source.toInstant().atOffset(ZoneOffset.UTC);
-    }
-  }
 }
