@@ -1,10 +1,10 @@
 package com.tgcs.ecp.orders.domain.factory;
 
+import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
-import com.tgcs.ecp.orders.domain.ids.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 

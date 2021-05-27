@@ -24,13 +24,6 @@ public class OrdersRepositoryImpl implements OrdersRepository
   }
 
   @Override
-  // TODO: Remove this from interface in framework, as per story B-61659 (https://www6.v1host.com/ToshibaGCS/story.mvc/Summary?oidToken=Story%3A875871)
-  public OrderId generateId()
-  {
-    throw new UnsupportedOperationException();
-  }
-
-  @Override
   public Optional<Order> findById(OrderId id)
   {
     return repository.findById(Objects.requireNonNull(id).getValue()).map(mapper::convertToEntity);
