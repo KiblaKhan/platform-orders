@@ -497,12 +497,12 @@ components:
         quantity:
           type: number
           description: The quantity sold of this item
-        grossAmount:
+        amountWithoutTax:
           type: number
-          description: The total amount to pay for the item excluding taxes and discounts
-        netAmount:
+          description: The total amount to pay for the item excluding taxes
+        amount:
           type: number
-          description: The total amount to pay for the item including taxes and discounts
+          description: The total amount to pay for the item including taxes
         taxes:
           type: array
           items:
@@ -542,11 +542,11 @@ components:
         discountAmount:
           description: The total discount amount applied.
           type: number
-        grossAmount:
-          description: The total amount excluding taxes and discounts.
+        amountWithoutTax:
+          description: The total amount excluding taxes
           type: number
-        netAmount:
-          description: The total amount including taxes and discounts.
+        amount:
+          description: The total amount including taxes
           type: number
         paidAmount:
           description: The total amount of valid payments added to the order.

@@ -171,8 +171,8 @@ public class OrderMapperTest
         .build();
 
     OrderTotal total = OrderTotal.newBuilder()
-        .grossAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
-        .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
+        .amountWithoutTax(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
+        .amount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
         .paidAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(11)))
         .discountAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO))
         .itemCount(2)
@@ -206,16 +206,16 @@ public class OrderMapperTest
     assertNotNull(orderDto.getTotals());
     var totalsDto = orderDto.getTotals();
     assertEquals(BigDecimal.ZERO, totalsDto.getDiscountAmount());
-    assertEquals(BigDecimal.TEN, totalsDto.getNetAmount());
-    assertEquals(BigDecimal.TEN, totalsDto.getGrossAmount());
+    assertEquals(BigDecimal.TEN, totalsDto.getAmount());
+    assertEquals(BigDecimal.TEN, totalsDto.getAmountWithoutTax());
     assertEquals(BigDecimal.ONE, totalsDto.getChangeDue());
     assertEquals(BigDecimal.valueOf(2), totalsDto.getItemCount());
 
     assertNotNull(orderDto.getItems());
     var orderItemDto = orderDto.getItems().get(0);
     assertNotNull(orderItemDto.getItem());
-    assertEquals(BigDecimal.TEN, orderItemDto.getNetAmount());
-    assertEquals(BigDecimal.TEN, orderItemDto.getGrossAmount());
+    assertEquals(BigDecimal.TEN, orderItemDto.getAmount());
+    assertEquals(BigDecimal.TEN, orderItemDto.getAmountWithoutTax());
     assertEquals(BigDecimal.valueOf(2), orderItemDto.getQuantity());
     assertEquals(BigDecimal.valueOf(5), orderItemDto.getUnitPrice());
     assertEquals(additional, orderDto.getAttributes());
@@ -300,8 +300,8 @@ public class OrderMapperTest
         .orderItemId(orderItemId)
         .item(itemDto)
         .taxes(List.of(taxDto))
-        .netAmount(BigDecimal.TEN)
-        .grossAmount(BigDecimal.TEN)
+        .amount(BigDecimal.TEN)
+        .amountWithoutTax(BigDecimal.TEN)
         .quantity(BigDecimal.valueOf(2))
         .unitPrice(BigDecimal.valueOf(5))
         .attributes(additional)
@@ -331,8 +331,8 @@ public class OrderMapperTest
         .build();
 
     var totalsDto = com.tgcs.ecp.orders.model.OrderTotalDto.builder()
-        .grossAmount(BigDecimal.TEN)
-        .netAmount(BigDecimal.TEN)
+        .amountWithoutTax(BigDecimal.TEN)
+        .amount(BigDecimal.TEN)
         .changeDue(BigDecimal.ZERO)
         .discountAmount(BigDecimal.ZERO)
         .itemCount(BigDecimal.valueOf(2))
@@ -364,8 +364,8 @@ public class OrderMapperTest
 
     var totals = order.getTotals();
 
-    assertEquals(BigDecimal.TEN, totals.getGrossAmount().getAmount());
-    assertEquals(BigDecimal.TEN, totals.getNetAmount().getAmount());
+    assertEquals(BigDecimal.TEN, totals.getAmountWithoutTax().getAmount());
+    assertEquals(BigDecimal.TEN, totals.getAmount().getAmount());
     assertEquals(BigDecimal.ZERO, totals.getPaidAmount().getAmount());
     assertEquals(BigDecimal.valueOf(-10), totals.getChangeDue().getAmount());
     assertEquals(BigDecimal.ZERO, totals.getDiscountAmount().getAmount());
@@ -377,8 +377,8 @@ public class OrderMapperTest
     var orderItem = order.getItems().getItemById(new OrderItemId(orderItemId));
 
     assertNotNull(orderItem.getItem());
-    assertEquals(BigDecimal.TEN, orderItem.getNetAmount().getAmount());
-    assertEquals(BigDecimal.TEN, orderItem.getGrossAmount().getAmount());
+    assertEquals(BigDecimal.TEN, orderItem.getAmount().getAmount());
+    assertEquals(BigDecimal.TEN, orderItem.getAmountWithoutTax().getAmount());
     assertEquals(BigDecimal.valueOf(2), orderItem.getQuantity());
     assertEquals(BigDecimal.valueOf(5), orderItem.getUnitPrice().getAmount());
     assertEquals(additional, orderItem.getAttributes());

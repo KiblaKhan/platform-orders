@@ -31,6 +31,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 
+import static com.tgcs.ecp.testing.EcpDockerImage.MONGO;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.testcontainers.containers.Network.newNetwork;
@@ -46,9 +47,9 @@ public class OrdersServiceApplicationIT
   public static Network network = newNetwork();
 
   @Container()
-  public static final MongoDBContainer mongo = new MongoDBContainer("mongo:4.4-bionic")
-      .withNetwork(network)
-      .withNetworkAliases(mongoContainer);
+  public static final MongoDBContainer mongo = new MongoDBContainer(MONGO.getDockerImageName())
+          .withNetwork(network)
+          .withNetworkAliases(mongoContainer);
 
   @Rule
   public static final GenericContainer appContainer = new GenericContainer("orders:latest")

@@ -45,7 +45,7 @@ jobs:
         shell: bash
 
       - name: Publish packages
-        run: mvn deploy --batch-mode --no-transfer-progress -Drelease.number=${GITHUB_REF##*/} -Drelease.build=$BUILD_ID -T 1C
+        run: mvn deploy --batch-mode --no-transfer-progress -Drelease.number=${GITHUB_REF##*/} -Drelease.build=$BUILD_ID -P vulnerability-scan -T 1C
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUBPAT }}
           GITHUB_REF: ${{ github.ref }}

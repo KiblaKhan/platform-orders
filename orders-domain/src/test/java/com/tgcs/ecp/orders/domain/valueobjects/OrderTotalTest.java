@@ -35,8 +35,8 @@ public class OrderTotalTest
 
     assertNotNull(orderTotal);
     assertEquals(currencyDefault, orderTotal.getDiscountAmount());
-    assertEquals(currencyDefault, orderTotal.getNetAmount());
-    assertEquals(currencyDefault, orderTotal.getGrossAmount());
+    assertEquals(currencyDefault, orderTotal.getAmount());
+    assertEquals(currencyDefault, orderTotal.getAmountWithoutTax());
     assertEquals(0, orderTotal.getItemCount());
     assertNotNull(orderTotal.getTaxes());
 
@@ -55,16 +55,16 @@ public class OrderTotalTest
 
     orderTotal = OrderTotal.newBuilder()
             .discountAmount(discountAmount)
-            .grossAmount(amount)
-            .netAmount(amount)
+            .amountWithoutTax(amount)
+            .amount(amount)
             .itemCount(itemCount)
             .taxes(Arrays.asList(tax))
             .build();
 
     assertNotNull(orderTotal);
     assertEquals(discountAmount, orderTotal.getDiscountAmount());
-    assertEquals(amount, orderTotal.getNetAmount());
-    assertEquals(amount, orderTotal.getGrossAmount());
+    assertEquals(amount, orderTotal.getAmount());
+    assertEquals(amount, orderTotal.getAmountWithoutTax());
     assertEquals(itemCount, orderTotal.getItemCount());
     assertNotNull(orderTotal.getTaxes().get(0));
     assertEquals(tax, orderTotal.getTaxes().get(0));
@@ -79,7 +79,7 @@ public class OrderTotalTest
     assertTrue(orderTotals1.equals(orderTotals1));
     assertTrue(orderTotals1.equals(orderTotals2));
 
-    orderTotals2  = OrderTotal.newBuilder().grossAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN)).build();
+    orderTotals2  = OrderTotal.newBuilder().amountWithoutTax(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN)).build();
 
     assertFalse(orderTotals1.equals(orderTotals2));
     assertFalse(orderTotals1.equals(null));
@@ -90,8 +90,8 @@ public class OrderTotalTest
   public void orderTotalExceptionTest()
   {
     assertThrows(NullPointerException.class, () -> OrderTotal.newBuilder().discountAmount(null).build());
-    assertThrows(NullPointerException.class, () -> OrderTotal.newBuilder().grossAmount(null).build());
-    assertThrows(NullPointerException.class, () -> OrderTotal.newBuilder().netAmount(null).build());
+    assertThrows(NullPointerException.class, () -> OrderTotal.newBuilder().amountWithoutTax(null).build());
+    assertThrows(NullPointerException.class, () -> OrderTotal.newBuilder().amount(null).build());
     assertThrows(NullPointerException.class, () -> OrderTotal.newBuilder().taxes(null).build());
   }
 }

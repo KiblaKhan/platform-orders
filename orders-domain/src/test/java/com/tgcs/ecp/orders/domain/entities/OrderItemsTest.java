@@ -88,7 +88,7 @@ public class OrderItemsTest
   }
 
   @Test
-  public void getNetAmountTest()
+  public void getAmountTest()
   {
     var orderItemId = new OrderItemId("123");
     var orderItem = OrderItem.newBuilder()
@@ -110,8 +110,8 @@ public class OrderItemsTest
 
     assertNotNull(items);
 
-    assertEquals(BigDecimal.valueOf(15), items.getNetAmount());
-    assertEquals(BigDecimal.valueOf(15), items.getGrossAmount());
+    assertEquals(BigDecimal.valueOf(15), items.getAmount());
+    assertEquals(BigDecimal.valueOf(15), items.getAmountWithoutTax());
   }
 
 }
