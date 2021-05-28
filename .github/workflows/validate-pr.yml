@@ -36,10 +36,32 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.CROSS_REPO_TOKEN }}
 
+      # get the container image name from pom.xml, this only works for the container.name property defined in the top level project
+      - name: Get container image name
+        id: get-image-name
+        run: echo "::set-output name=image_name::$(mvn help:evaluate -Dexpression=container.name -q -DforceStdout)"
+        shell: bash
+
+      - name: Run Trivy vulnerability scanner for image
+        id: image-scan
+        if:  ${{ steps.get-image-name.outputs.image_name }}
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ steps.get-image-name.outputs.image_name }}
+          format: 'template'
+          template: '@.github/workflows/templates/trivy-junit.tpl'
+          output: 'trivy-report.xml'
+
+      - name: Publish vulnerability scan report
+        if: ${{ always() }}
+        uses: mikepenz/action-junit-report@v2
+        with:
+          check_name: 'Vulnerability scan'
+          report_paths: 'trivy-report.xml'
+
       # running this step always helps with test report consistency
       - name: Publish Test Report
         if: ${{ always() }}
         uses: mikepenz/action-junit-report@v2
         with:
           report_paths: '**/surefire-reports/TEST-*.xml'
-          github_token: ${{ secrets.CROSS_REPO_TOKEN }}

@@ -15,6 +15,12 @@ jobs:
         with:
           java-version: 11
 
+      # install Trivy vulnerability scanner that's used by the Maven build in the deploy phase
+      - name: Install Trivy
+        run: |
+          wget https://github.com/aquasecurity/trivy/releases/download/v0.18.3/trivy_0.18.3_Linux-64bit.deb
+          sudo dpkg -i trivy_0.18.3_Linux-64bit.deb
+
       # cache the local Maven repository, excluding tgcs dependencies
       - name: Cache Maven packages
         uses: actions/cache@v2
@@ -39,7 +45,7 @@ jobs:
         shell: bash
 
       - name: Publish packages
-        run: mvn deploy --batch-mode --no-transfer-progress -Drelease.number=${GITHUB_REF##*/} -Drelease.build=$BUILD_ID -T 1C
+        run: mvn deploy --batch-mode --no-transfer-progress -Drelease.number=${GITHUB_REF##*/} -Drelease.build=$BUILD_ID -P vulnerability-scan -T 1C
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUBPAT }}
           GITHUB_REF: ${{ github.ref }}
