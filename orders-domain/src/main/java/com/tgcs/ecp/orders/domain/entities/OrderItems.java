@@ -70,18 +70,18 @@ public class OrderItems
             .anyMatch(i -> i.getId().equals(Objects.requireNonNull(orderItemId)));
   }
 
-  public BigDecimal getNetAmount()
+  public BigDecimal getAmount()
   {
     return getActiveItems().stream()
-            .map(OrderItem::getNetAmount)
+            .map(OrderItem::getAmount)
             .map(CurrencyAmount::getAmount)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
   }
 
-  public BigDecimal getGrossAmount()
+  public BigDecimal getAmountWithoutTax()
   {
     return getActiveItems().stream()
-            .map(OrderItem::getGrossAmount)
+            .map(OrderItem::getAmountWithoutTax)
             .map(CurrencyAmount::getAmount)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
   }
