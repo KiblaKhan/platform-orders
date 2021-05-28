@@ -42,8 +42,10 @@ import static org.testcontainers.containers.Network.newNetwork;
 public class OrdersServiceApplicationIT
 {
   private static final String mongoContainer = "mongodb";
+
   @Rule
   public static Network network = newNetwork();
+
   @Container()
   public static final MongoDBContainer mongo = new MongoDBContainer(MONGO.getDockerImageName())
           .withNetwork(network)

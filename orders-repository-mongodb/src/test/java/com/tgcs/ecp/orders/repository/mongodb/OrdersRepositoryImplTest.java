@@ -6,6 +6,7 @@ import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
+import com.tgcs.ecp.spring.mongodb.MongoStringIdGeneratorImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,12 +57,6 @@ public class OrdersRepositoryImplTest
 
     registry.add("spring.data.mongodb.host", mongo::getHost);
     registry.add("spring.data.mongodb.port", mongo.getMappedPort(27017)::intValue);
-  }
-
-  @Test
-  public void generateIdTest()
-  {
-    assertThrows(UnsupportedOperationException.class, () -> repository.generateId());
   }
 
   @Test

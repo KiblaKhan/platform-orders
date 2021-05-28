@@ -168,8 +168,8 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     // TODO: take into account the currency of the authorized payment
     totals = totals.newBuilderFromInstance()
             .itemCount(items.getActiveItemsCount())
-            .netAmount(new CurrencyAmount(Currency.getInstance("EUR"), items.getNetAmount()))
-            .grossAmount(new CurrencyAmount(Currency.getInstance("EUR"), items.getGrossAmount()))
+            .amount(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmount()))
+            .amountWithoutTax(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmountWithoutTax()))
             .build();
 
   }
@@ -207,7 +207,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       throw new RuntimeException(String.format("Impossible to submit the order, Order is in state %s", orderState));
     }
 
-    if (!payments.isEqualOrOverAmount(totals.getNetAmount().getAmount()))
+    if (!payments.isEqualOrOverAmount(totals.getAmount().getAmount()))
     {
       throw new RuntimeException("Impossible to submit order, Order is not paid off.");
     }

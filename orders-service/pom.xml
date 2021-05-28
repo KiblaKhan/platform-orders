@@ -190,4 +190,39 @@
     </plugins>
   </build>
 
+  <profiles>
+    <profile>
+      <id>vulnerability-scan</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>trivy-scan</id> <!-- this step assumes that the Trivy image scanning tool is available in the enviroment -->
+                <phase>verify</phase>
+                <goals>
+                  <goal>exec</goal>
+                </goals>
+                <configuration>
+                  <executable>trivy</executable>
+                  <workingDirectory>${project.basedir}</workingDirectory>
+                  <arguments>
+                    <argument>image</argument>
+                    <argument>--exit-code</argument>
+                    <argument>1</argument>
+                    <argument>--severity</argument>
+                    <argument>HIGH,CRITICAL</argument>
+                    <argument>${container.name}:${revision}</argument>
+                  </arguments>
+                </configuration>
+               </execution>
+            </executions>
+          </plugin>
+        </plugins>
+       </build>
+    </profile>
+  </profiles>
+
 </project>

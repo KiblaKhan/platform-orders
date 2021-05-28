@@ -1,11 +1,11 @@
 package com.tgcs.ecp.orders.repository.mongodb.config;
 
-import com.tgcs.ecp.orders.domain.ids.StringIdGenerator;
+import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
-import com.tgcs.ecp.orders.repository.mongodb.MongoStringIdGeneratorImpl;
 import com.tgcs.ecp.orders.repository.mongodb.OrdersRepositoryImpl;
 import com.tgcs.ecp.orders.repository.mongodb.SpringDataOrdersRepository;
+import com.tgcs.ecp.spring.mongodb.MongoStringIdGeneratorImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
