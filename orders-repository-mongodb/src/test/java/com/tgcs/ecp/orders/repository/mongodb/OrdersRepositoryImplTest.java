@@ -21,6 +21,7 @@ import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
 
+import static com.tgcs.ecp.testing.EcpDockerImage.MONGO;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -40,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class OrdersRepositoryImplTest
 {
   @Container
-  public static final MongoDBContainer mongo = new MongoDBContainer("mongo:4.4-bionic");
+  public static final MongoDBContainer mongo = new MongoDBContainer(MONGO.getDockerImageName());
 
   @Autowired
   OrdersRepository repository;
