@@ -52,6 +52,7 @@ public class OrdersRepositoryImpl implements OrdersRepository
   @Override
   public Order save(@NonNull Order order)
   {
+    // TODO: Record versioning needs to be reviewed (see Story B-62783)
     findById(order.getId()).ifPresent((repoOrder) -> {
       if (repoOrder.getMetadata().getEntityVersion() != order.getMetadata().getEntityVersion())
       {
