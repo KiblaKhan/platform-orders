@@ -73,12 +73,6 @@ public class OrdersRepositoryImplTest
   }
 
   @Test
-  public void saveNullTest()
-  {
-    assertNull(repository.save(null));
-  }
-
-  @Test
   public void saveIncrementVersionTest()
   {
     var orderId = new OrderId(stringIdGenerator.generateId());

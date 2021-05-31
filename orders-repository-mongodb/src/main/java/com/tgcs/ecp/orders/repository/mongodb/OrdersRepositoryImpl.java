@@ -9,6 +9,8 @@ import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Example;
+import org.springframework.lang.NonNull;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -48,27 +50,18 @@ public class OrdersRepositoryImpl implements OrdersRepository
   }
 
   @Override
-  public Order save(Order order)
+  public Order save(@NonNull Order order)
   {
-    if (order == null)
-    {
-      return null;
-    }
-
-    var repoOrder = findById(order.getId());
-    if (repoOrder.isPresent())
-    {
-      if (repoOrder.get().getMetadata().getEntityVersion() == order.getMetadata().getEntityVersion())
-      {
-        order.updateMetadata();
-      }
-      else
+    findById(order.getId()).ifPresent((repoOrder) -> {
+      if (repoOrder.getMetadata().getEntityVersion() != order.getMetadata().getEntityVersion())
       {
         String error = "Idempotency error, order is at a different version";
         logger.error(error);
         throw new RuntimeException(error);
       }
-    }
+
+      order.updateMetadata();
+    });
 
     var dto = mapper.convertToDto(order);
     return mapper.convertToEntity(repository.save(dto));
