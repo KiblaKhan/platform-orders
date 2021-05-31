@@ -1,6 +1,10 @@
 package com.tgcs.ecp.orders.application.handler;
 
 import com.tgcs.ecp.framework.common.exception.NotFoundException;
+import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.domain.common.valueobjects.Metadata;
+import com.tgcs.ecp.domain.common.valueobjects.NLSText;
+import com.tgcs.ecp.domain.common.valueobjects.TranslationText;
 import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
@@ -9,11 +13,8 @@ import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.factory.OrderPaymentFactory;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
-import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
-import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
-import com.tgcs.ecp.orders.domain.valueobjects.NLSText;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
-import com.tgcs.ecp.orders.domain.valueobjects.TranslationText;
+import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.model.CurrencyAmountDto;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.junit.jupiter.api.Test;

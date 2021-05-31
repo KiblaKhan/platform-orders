@@ -1,7 +1,7 @@
 package com.tgcs.ecp.orders.domain.entities;
 
+import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
-import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;

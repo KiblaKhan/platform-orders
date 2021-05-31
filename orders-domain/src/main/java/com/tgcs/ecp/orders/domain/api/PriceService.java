@@ -1,6 +1,6 @@
 package com.tgcs.ecp.orders.domain.api;
 
-import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 
 public interface PriceService
 {

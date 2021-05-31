@@ -1,5 +1,8 @@
 package com.tgcs.ecp.orders.mapper;
 
+import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.domain.common.valueobjects.Metadata;
+import com.tgcs.ecp.domain.common.valueobjects.NLSText;
 import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.api.ItemService;
@@ -12,9 +15,6 @@ import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
-import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
-import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
-import com.tgcs.ecp.orders.domain.valueobjects.NLSText;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;

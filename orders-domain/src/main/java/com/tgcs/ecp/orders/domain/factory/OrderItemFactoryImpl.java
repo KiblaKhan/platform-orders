@@ -1,11 +1,11 @@
 package com.tgcs.ecp.orders.domain.factory;
 
+import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
-import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 
 import java.math.BigDecimal;
 import java.util.Objects;

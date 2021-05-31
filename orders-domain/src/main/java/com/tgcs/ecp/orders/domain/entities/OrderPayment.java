@@ -1,8 +1,8 @@
 package com.tgcs.ecp.orders.domain.entities;
 
+import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.domain.core.AbstractEntity;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
-import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 
 import java.math.BigDecimal;

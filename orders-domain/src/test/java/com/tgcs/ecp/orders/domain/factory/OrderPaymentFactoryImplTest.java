@@ -1,11 +1,12 @@
 package com.tgcs.ecp.orders.domain.factory;
 
 
+import com.tgcs.ecp.domain.common.valueobjects.NLSText;
+import com.tgcs.ecp.domain.common.valueobjects.TranslationText;
 import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.valueobjects.NLSText;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
-import com.tgcs.ecp.orders.domain.valueobjects.TranslationText;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,5 +1,6 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
+import com.tgcs.ecp.domain.common.valueobjects.NLSText;
 import com.tgcs.ecp.orders.domain.ids.TenderId;
 
 import java.util.Collections;

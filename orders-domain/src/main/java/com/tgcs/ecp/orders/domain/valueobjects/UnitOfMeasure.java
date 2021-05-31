@@ -1,5 +1,7 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
+import com.tgcs.ecp.domain.common.valueobjects.NLSText;
+
 import java.util.Objects;
 
 public final class UnitOfMeasure

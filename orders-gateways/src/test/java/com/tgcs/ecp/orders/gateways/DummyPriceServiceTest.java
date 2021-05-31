@@ -1,8 +1,8 @@
 package com.tgcs.ecp.orders.gateways;
 
+import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.api.PriceService;
-import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;

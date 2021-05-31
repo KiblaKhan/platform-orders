@@ -1,5 +1,7 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
+import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.domain.common.valueobjects.NLSText;
 import com.tgcs.ecp.orders.domain.ids.CatalogId;
 import com.tgcs.ecp.orders.domain.ids.ItemId;
 

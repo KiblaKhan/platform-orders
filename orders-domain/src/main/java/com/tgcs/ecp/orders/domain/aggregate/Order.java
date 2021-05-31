@@ -1,5 +1,7 @@
 package com.tgcs.ecp.orders.domain.aggregate;
 
+import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.domain.common.valueobjects.Metadata;
 import com.tgcs.ecp.domain.core.AbstractEntity;
 import com.tgcs.ecp.domain.core.AggregateRoot;
 import com.tgcs.ecp.framework.common.exception.EcpException;
@@ -8,8 +10,6 @@ import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
-import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
-import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.text.OrdersText;

@@ -1,5 +1,7 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
+import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
