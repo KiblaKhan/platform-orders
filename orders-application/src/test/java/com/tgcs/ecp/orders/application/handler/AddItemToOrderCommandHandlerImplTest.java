@@ -38,9 +38,6 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
   @Autowired
   private AddItemToOrderCommandHandlerImpl handler;
 
-  @Mock
-  private static Order order;
-
   @Test
   public void addItemToOrderFailedOrderNotFoundTest()
   {
