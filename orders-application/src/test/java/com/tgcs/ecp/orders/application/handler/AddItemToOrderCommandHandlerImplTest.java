@@ -73,7 +73,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     OrderItems orderItemList = new OrderItems();
     orderItemList.addOrderItem(orderItem);
 
-    when(repository.findByIdAndEntityVersion(any(), any())).thenReturn(Optional.of(Order.newBuilder().orderId(new OrderId(orderId)).build()));
+    when(repository.findById(any(), any())).thenReturn(Optional.of(Order.newBuilder().orderId(new OrderId(orderId)).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = AddItemToOrderCommand

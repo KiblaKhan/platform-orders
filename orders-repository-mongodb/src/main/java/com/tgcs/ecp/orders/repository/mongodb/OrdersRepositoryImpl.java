@@ -10,7 +10,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Example;
 import org.springframework.lang.NonNull;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -35,7 +34,7 @@ public class OrdersRepositoryImpl implements OrdersRepository
   }
 
   @Override
-  public Optional<Order> findByIdAndEntityVersion(OrderId id, Integer entityVersion)
+  public Optional<Order> findById(OrderId id, Integer entityVersion)
   {
     MetadataDto metadata = MetadataDto.builder().entityVersion(entityVersion).build();
     OrderDto order = OrderDto.builder().orderId(id.getValue()).metadata(metadata).build();

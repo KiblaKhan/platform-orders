@@ -116,7 +116,7 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
             .payments(orderPayments)
             .build();
 
-    when(repository.findByIdAndEntityVersion(any(), any())).thenReturn(Optional.of(order));
+    when(repository.findById(any(), any())).thenReturn(Optional.of(order));
     when(factory.create(anyString(), any())).thenReturn(orderPayment);
     when(repository.save(any())).then(returnsFirstArg());
 

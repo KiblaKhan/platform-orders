@@ -174,13 +174,13 @@ public class OrdersRepositoryImplTest
 
     assertNotNull(result);
     assertEquals(order, result);
-    assertTrue(repository.findByIdAndEntityVersion(orderId, 1).isPresent());
+    assertTrue(repository.findById(orderId, 1).isPresent());
   }
 
   @Test
   public void findByIdAndEntityVersionNotFoundTest()
   {
-    var result = repository.findByIdAndEntityVersion(new OrderId("does not exist"), 0);
+    var result = repository.findById(new OrderId("does not exist"), 0);
 
     assertNotNull(result);
     assertFalse(result.isPresent());
@@ -189,7 +189,7 @@ public class OrdersRepositoryImplTest
   @Test
   public void findByIdAndEntityVersionNullTest()
   {
-    assertThrows(NullPointerException.class, () -> repository.findByIdAndEntityVersion(null, null));
+    assertThrows(NullPointerException.class, () -> repository.findById(null, null));
   }
 }
 

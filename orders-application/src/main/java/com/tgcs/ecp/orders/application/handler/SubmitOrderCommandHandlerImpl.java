@@ -26,7 +26,7 @@ public class SubmitOrderCommandHandlerImpl implements SubmitOrderCommandHandler
   public SubmitOrderCommandResponse execute(SubmitOrderCommand command)
   {
     var order = repository
-            .findByIdAndEntityVersion(new OrderId(command.getOrderId()), command.getEntityVersion())
+            .findById(new OrderId(command.getOrderId()), command.getEntityVersion())
             .orElseThrow(() -> {
               logger.error(String.format("Order %s not found.", command.getOrderId()));
               throw new RuntimeException(String.format("Order %s not found.", command.getOrderId()));
