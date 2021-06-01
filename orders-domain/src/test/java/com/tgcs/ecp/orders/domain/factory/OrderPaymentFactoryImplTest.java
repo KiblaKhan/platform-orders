@@ -1,7 +1,7 @@
 package com.tgcs.ecp.orders.domain.factory;
 
 
-import com.tgcs.ecp.domain.common.valueobjects.NLSText;
+import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
 import com.tgcs.ecp.domain.common.valueobjects.TranslationText;
 import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.api.TenderService;
@@ -50,7 +50,7 @@ public class OrderPaymentFactoryImplTest
     var tender = Tender.newBuilder()
             .tenderId(tenderId)
             .currencyCode("EUR")
-            .description(NLSText.newBuilder()
+            .description(MultilingualText.newBuilder()
                     .translations(translationsMap)
                     .build())
             .build();

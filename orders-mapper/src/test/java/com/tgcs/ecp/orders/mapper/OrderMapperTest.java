@@ -2,7 +2,7 @@ package com.tgcs.ecp.orders.mapper;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.domain.common.valueobjects.Metadata;
-import com.tgcs.ecp.domain.common.valueobjects.NLSText;
+import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
 import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.api.ItemService;
@@ -109,7 +109,7 @@ public class OrderMapperTest
     CatalogItem catalogItem = CatalogItem.newBuilder()
         .catalogId(catalogId)
         .itemId(itemId)
-        .description((NLSText.newBuilder().build().addTranslation(enLocale, itemDescription)))
+        .description((MultilingualText.newBuilder().build().addTranslation(enLocale, itemDescription)))
         .depositItem(false)
         .blockedForSale(false)
         .quantityAllowed(true)
@@ -142,7 +142,7 @@ public class OrderMapperTest
     orderItems.addOrderItem(orderItem);
 
     Tender tender = Tender.newBuilder()
-        .description((NLSText.newBuilder().build().addTranslation(enLocale, tenderDescription)))
+        .description((MultilingualText.newBuilder().build().addTranslation(enLocale, tenderDescription)))
         .tenderId(tenderId)
         .currencyCode(currencyCode)
         .attributes(additional)
@@ -268,7 +268,7 @@ public class OrderMapperTest
     var itemDto = ItemDto.builder()
         .catalogId(catalogId)
         .itemId(itemId)
-        .description(Map.of(enLocale, com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(enLocale).text(itemDescription).build()))
+        .description(Map.of(enLocale, com.tgcs.ecp.orders.model.MultilingualTextDto.builder().languageCode(enLocale).text(itemDescription).build()))
         .depositItem(false)
         .blockedForSale(false)
         .quantityAllowed(true)
@@ -305,7 +305,7 @@ public class OrderMapperTest
 
     var tenderDto = TenderDto.builder()
         .tenderId(tenderId)
-        .description(Map.of(enLocale, com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(enLocale).text(tenderDescription).build()))
+        .description(Map.of(enLocale, com.tgcs.ecp.orders.model.MultilingualTextDto.builder().languageCode(enLocale).text(tenderDescription).build()))
         .currencyCode(currencyCode)
         .attributes(additional)
         .build();

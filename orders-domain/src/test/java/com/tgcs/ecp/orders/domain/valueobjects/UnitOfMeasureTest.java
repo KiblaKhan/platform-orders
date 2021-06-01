@@ -1,6 +1,6 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
-import com.tgcs.ecp.domain.common.valueobjects.NLSText;
+import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -19,7 +19,7 @@ public class UnitOfMeasureTest
   public void unitOfMeasureTest()
   {
     var uom = UnitOfMeasure.newBuilder().build();
-    var nls = NLSText.newBuilder().build();
+    var nls = MultilingualText.newBuilder().build();
 
     assertNotNull(uom);
     assertEquals("", uom.getUom());

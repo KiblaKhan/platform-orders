@@ -1,6 +1,6 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
-import com.tgcs.ecp.domain.common.valueobjects.NLSText;
+import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
 import com.tgcs.ecp.orders.domain.ids.TenderId;
 
 import java.util.Collections;
@@ -11,7 +11,7 @@ import java.util.Objects;
 public final class Tender
 {
   private final TenderId tenderId;
-  private final NLSText description;
+  private final MultilingualText description;
   private final String currencyCode;
   private final Map<String, Object> attributes;
 
@@ -33,7 +33,7 @@ public final class Tender
     return tenderId;
   }
 
-  public NLSText getDescription()
+  public MultilingualText getDescription()
   {
     return description;
   }
@@ -76,14 +76,14 @@ public final class Tender
   public static final class Builder
   {
     private TenderId tenderId;
-    private NLSText description;
+    private MultilingualText description;
     private String currencyCode;
     private Map<String, Object> attributes;
 
     private Builder()
     {
       this.tenderId = null;
-      this.description = NLSText.newBuilder().build();
+      this.description = MultilingualText.newBuilder().build();
       this.currencyCode = "";
       this.attributes = new HashMap<>();
     }
@@ -94,7 +94,7 @@ public final class Tender
       return this;
     }
 
-    public Builder description(NLSText description)
+    public Builder description(MultilingualText description)
     {
       this.description = Objects.requireNonNull(description);
       return this;

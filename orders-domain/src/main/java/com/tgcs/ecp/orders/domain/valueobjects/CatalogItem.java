@@ -1,7 +1,7 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
-import com.tgcs.ecp.domain.common.valueobjects.NLSText;
+import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
 import com.tgcs.ecp.orders.domain.ids.CatalogId;
 import com.tgcs.ecp.orders.domain.ids.ItemId;
 
@@ -18,7 +18,7 @@ public final class CatalogItem
 {
   private final CatalogId catalogId;
   private final ItemId itemId;
-  private final NLSText description;
+  private final MultilingualText description;
   private final List<String> aliases;
   private final boolean quantityRequired;
   private final boolean quantityAllowed;
@@ -76,7 +76,7 @@ public final class CatalogItem
     return itemId;
   }
 
-  public NLSText getDescription()
+  public MultilingualText getDescription()
   {
     return description;
   }
@@ -214,7 +214,7 @@ public final class CatalogItem
   {
     private CatalogId catalogId;
     private ItemId itemId;
-    private NLSText description;
+    private MultilingualText description;
     private List<String> aliases;
     private boolean quantityRequired;
     private boolean quantityAllowed;
@@ -237,7 +237,7 @@ public final class CatalogItem
     {
       this.catalogId = null;
       this.itemId = null;
-      this.description = NLSText.newBuilder().build();
+      this.description = MultilingualText.newBuilder().build();
       this.aliases = new ArrayList<>();
       this.quantityRequired = false;
       this.quantityAllowed = false;
@@ -269,7 +269,7 @@ public final class CatalogItem
       return this;
     }
 
-    public Builder description(NLSText description)
+    public Builder description(MultilingualText description)
     {
       this.description = Objects.requireNonNull(description);
       return this;

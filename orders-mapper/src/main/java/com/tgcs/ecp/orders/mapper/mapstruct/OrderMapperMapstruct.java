@@ -1,7 +1,7 @@
 package com.tgcs.ecp.orders.mapper.mapstruct;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
-import com.tgcs.ecp.domain.common.valueobjects.NLSText;
+import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
@@ -11,7 +11,7 @@ import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.model.CurrencyAmountDto;
 import com.tgcs.ecp.orders.model.ItemDto;
-import com.tgcs.ecp.orders.model.NLSTextDto;
+import com.tgcs.ecp.orders.model.MultilingualTextDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.orders.model.OrderItemDto;
 import com.tgcs.ecp.orders.model.OrderPaymentDto;
@@ -157,24 +157,24 @@ public interface OrderMapperMapstruct extends OrderMapper
 
   //endregion
 
-  // region NLSText
+  // region MultilingualText
 
-  default Map<String, NLSTextDto> mapNlsToDto(NLSText value)
+  default Map<String, MultilingualTextDto> mapNlsToDto(MultilingualText value)
   {
-    var map =  new HashMap<String, NLSTextDto>();
+    var map =  new HashMap<String, MultilingualTextDto>();
 
     if (value != null)
     {
       value.getTranslations()
-              .forEach((k, v) -> map.put(k, NLSTextDto.builder().text(v.getText()).languageCode(v.getLocale()).build()));
+              .forEach((k, v) -> map.put(k, MultilingualTextDto.builder().text(v.getText()).languageCode(v.getLocale()).build()));
     }
 
     return map;
   }
 
-  default NLSText mapNlsDtoToNls(Map<String, NLSTextDto> value)
+  default MultilingualText mapNlsDtoToNls(Map<String, MultilingualTextDto> value)
   {
-    var response = NLSText.newBuilder().build();
+    var response = MultilingualText.newBuilder().build();
 
     value.forEach((k, v) -> response.addTranslation(v.getLanguageCode(), v.getText()));
 

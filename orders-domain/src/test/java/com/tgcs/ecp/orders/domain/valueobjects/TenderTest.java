@@ -1,6 +1,6 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
-import com.tgcs.ecp.domain.common.valueobjects.NLSText;
+import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
 import com.tgcs.ecp.domain.common.valueobjects.TranslationText;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,7 +29,7 @@ public class TenderTest
 
     Map<String, TranslationText> tenderDescriptions = new HashMap<>();
     tenderDescriptions.put(locale, TranslationText.newBuilder().locale(locale).text(singleTenderDescription).build());
-    NLSText tenderDescription = NLSText.newBuilder().translations(tenderDescriptions).build();
+    MultilingualText tenderDescription = MultilingualText.newBuilder().translations(tenderDescriptions).build();
 
     String currencyCode = "USD";
     HashMap<String, Object> attributes = new HashMap<>();
@@ -39,7 +39,7 @@ public class TenderTest
 
     assertNotNull(tender);
     assertNull(tender.getTenderId());
-    assertEquals(NLSText.class, tender.getDescription().getClass());
+    assertEquals(MultilingualText.class, tender.getDescription().getClass());
     assertEquals("", tender.getCurrencyCode());
     assertNotNull(tender.getAttributes());
 
@@ -52,7 +52,7 @@ public class TenderTest
 
     assertNotNull(tender);
     assertEquals(tenderId, tender.getTenderId().toString());
-    assertEquals(NLSText.class, tender.getDescription().getClass());
+    assertEquals(MultilingualText.class, tender.getDescription().getClass());
     assertEquals(singleTenderDescription, tender.getDescription().getText(locale));
     assertEquals(currencyCode, tender.getCurrencyCode());
     assertNotNull(tender.getAttributes());

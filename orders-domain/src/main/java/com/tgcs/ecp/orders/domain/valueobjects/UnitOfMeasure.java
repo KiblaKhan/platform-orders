@@ -1,13 +1,13 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
-import com.tgcs.ecp.domain.common.valueobjects.NLSText;
+import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
 
 import java.util.Objects;
 
 public final class UnitOfMeasure
 {
   private final String uom;
-  private final NLSText description;
+  private final MultilingualText description;
 
   private UnitOfMeasure(Builder builder)
   {
@@ -25,7 +25,7 @@ public final class UnitOfMeasure
     return uom;
   }
 
-  public NLSText getDescription()
+  public MultilingualText getDescription()
   {
     return description;
   }
@@ -33,12 +33,12 @@ public final class UnitOfMeasure
   public static final class Builder
   {
     private String uom;
-    private NLSText description;
+    private MultilingualText description;
 
     private Builder()
     {
       this.uom = "";
-      this.description = NLSText.newBuilder().build();
+      this.description = MultilingualText.newBuilder().build();
     }
 
     public Builder uom(String uom)
@@ -47,7 +47,7 @@ public final class UnitOfMeasure
       return this;
     }
 
-    public Builder description(NLSText description)
+    public Builder description(MultilingualText description)
     {
       this.description = Objects.requireNonNull(description);
       return this;
