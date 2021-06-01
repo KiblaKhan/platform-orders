@@ -2,8 +2,6 @@ package com.tgcs.ecp.orders.application.handler;
 
 import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
-import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
-import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
@@ -21,7 +19,6 @@ import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
 import com.tgcs.ecp.orders.domain.valueobjects.NLSText;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 import com.tgcs.ecp.orders.domain.valueobjects.TranslationText;
-import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.model.CurrencyAmountDto;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.junit.jupiter.api.Test;
@@ -46,19 +43,10 @@ import static org.mockito.Mockito.when;
 public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
 {
   @MockBean
-  private OrdersDomainService service;
-
-  @MockBean
   private OrdersRepository repository;
 
   @MockBean
-  private TenderService tenderService;
-
-  @MockBean
   private OrderPaymentFactory factory;
-
-  @Autowired
-  private OrderMapper mapper;
 
   @Autowired
   private AddPaymentToOrderCommandHandlerImpl handler;
@@ -129,9 +117,8 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
             .payments(orderPayments)
             .build();
 
-    when(repository.findById(any())).thenReturn(Optional.of(order));
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(order));
     when(factory.create(anyString(), any())).thenReturn(orderPayment);
-    when(service.addPaymentToOrder(any(), anyInt(),any())).thenReturn(order2);
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = AddPaymentToOrderCommand.builder()
@@ -169,5 +156,4 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
     when(repository.findById(any())).thenReturn(Optional.empty());
     assertThrows(RuntimeException.class, () -> handler.execute(request));
   }
-
 }

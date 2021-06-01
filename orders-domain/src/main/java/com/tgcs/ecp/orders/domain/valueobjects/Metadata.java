@@ -50,13 +50,14 @@ public final class Metadata
     return lastModificationUser;
   }
 
-  public Metadata incrementVersion()
+  public Metadata modified()
   {
     return Metadata.newBuilder()
             .modelVersion(this.modelVersion)
             .creationTimestamp(this.creationTimestamp)
             .lastModificationTimestamp(OffsetDateTime.now())
             .entityVersion(this.getEntityVersion() + 1)
+            .lastModificationUser(this.lastModificationUser)
             .build();
   }
 

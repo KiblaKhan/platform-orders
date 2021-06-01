@@ -2,7 +2,6 @@ package com.tgcs.ecp.orders.application.handler;
 
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
-import com.tgcs.ecp.orders.domain.api.OrdersDomainService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
@@ -11,9 +10,9 @@ import com.tgcs.ecp.orders.domain.ids.ItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
-import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
@@ -32,16 +31,10 @@ import static org.mockito.Mockito.when;
 public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
 {
   @MockBean
-  private OrdersDomainService service;
-
-  @MockBean
   private OrdersRepository repository;
 
   @MockBean
   private OrderItemFactory orderItemFactory;
-
-  @Autowired
-  private OrderMapper mapper;
 
   @Autowired
   private AddItemToOrderCommandHandlerImpl handler;
@@ -76,13 +69,12 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
             .catalogItem(catalogItem)
             .build();
 
-    when(orderItemFactory.create(anyString())).thenReturn(orderItem);
+    when(orderItemFactory.create(anyString(),any())).thenReturn(orderItem);
 
     OrderItems orderItemList = new OrderItems();
     orderItemList.addOrderItem(orderItem);
 
-    when(repository.findById(any())).thenReturn(Optional.of(Order.newBuilder().orderId(new OrderId(orderId)).build()));
-    when(service.addItemToOrder(any(), anyInt(), any())).thenReturn(Order.newBuilder().orderId(new OrderId(orderId)).items(orderItemList).build());
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(new OrderId(orderId)).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = AddItemToOrderCommand

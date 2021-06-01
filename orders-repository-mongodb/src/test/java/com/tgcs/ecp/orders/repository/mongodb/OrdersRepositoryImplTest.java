@@ -5,10 +5,12 @@ import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
+import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import com.tgcs.ecp.spring.mongodb.MongoStringIdGeneratorImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.function.Executable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -28,7 +30,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
 
 @ExtendWith(SpringExtension.class)
 @EnableAutoConfiguration
@@ -75,7 +76,47 @@ public class OrdersRepositoryImplTest
   @Test
   public void saveNullTest()
   {
-    assertNull(repository.save(null));
+    assertThrows(NullPointerException.class, () -> repository.save(null));
+  }
+
+  @Test
+  public void saveIncrementVersionTest()
+  {
+    var orderId = new OrderId(stringIdGenerator.generateId());
+    var order = Order.newBuilder()
+            .orderId(orderId)
+            .build();
+
+    var result = repository.save(order);
+    assertNotNull(result);
+    assertEquals(order, result);
+    assertEquals(1, result.getMetadata().getEntityVersion());
+
+    result = repository.save(order);
+    assertEquals(2, result.getMetadata().getEntityVersion());
+  }
+
+  @Test
+  public void saveInvalidEntityVersionTest()
+  {
+    var orderId = new OrderId(stringIdGenerator.generateId());
+
+    var order = Order.newBuilder()
+            .orderId(orderId)
+            .metadata(Metadata.newBuilder().entityVersion(1).build())
+            .build();
+
+    var result = repository.save(order);
+    assertNotNull(result);
+    assertEquals(order, result);
+    assertEquals(1, result.getMetadata().getEntityVersion());
+
+    Order finalOrder = Order.newBuilder()
+            .orderId(orderId)
+            .metadata(Metadata.newBuilder().entityVersion(999).build())
+            .build();
+
+    assertThrows(RuntimeException.class, () -> repository.save(finalOrder));
   }
 
   @Test
@@ -128,6 +169,35 @@ public class OrdersRepositoryImplTest
     assertThrows(NullPointerException.class, () -> repository.findById(null));
   }
 
+  @Test
+  public void findByIdAndEntityVersionTest()
+  {
+    var orderId = new OrderId(stringIdGenerator.generateId());
+    var order = Order.newBuilder()
+            .orderId(orderId)
+            .build();
+
+    var result = repository.save(order);
+
+    assertNotNull(result);
+    assertEquals(order, result);
+    assertTrue(repository.findById(orderId, 1).isPresent());
+  }
+
+  @Test
+  public void findByIdAndEntityVersionNotFoundTest()
+  {
+    var result = repository.findById(new OrderId("does not exist"), 0);
+
+    assertNotNull(result);
+    assertFalse(result.isPresent());
+  }
+
+  @Test
+  public void findByIdAndEntityVersionNullTest()
+  {
+    assertThrows(NullPointerException.class, () -> repository.findById(null, 0));
+  }
 }
 
 
