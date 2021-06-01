@@ -10,6 +10,7 @@ import com.tgcs.ecp.orders.repository.OrdersRepository;
 import com.tgcs.ecp.spring.mongodb.MongoStringIdGeneratorImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.function.Executable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -70,6 +71,12 @@ public class OrdersRepositoryImplTest
 
     assertNotNull(result);
     assertEquals(order, result);
+  }
+
+  @Test
+  public void saveNullTest()
+  {
+    assertThrows(NullPointerException.class, () -> repository.save(null));
   }
 
   @Test
@@ -189,7 +196,7 @@ public class OrdersRepositoryImplTest
   @Test
   public void findByIdAndEntityVersionNullTest()
   {
-    assertThrows(NullPointerException.class, () -> repository.findById(null, null));
+    assertThrows(NullPointerException.class, () -> repository.findById(null, 0));
   }
 }
 

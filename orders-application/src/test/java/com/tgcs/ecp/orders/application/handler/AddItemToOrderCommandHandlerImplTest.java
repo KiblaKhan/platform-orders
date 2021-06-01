@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
@@ -73,7 +74,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     OrderItems orderItemList = new OrderItems();
     orderItemList.addOrderItem(orderItem);
 
-    when(repository.findById(any(), any())).thenReturn(Optional.of(Order.newBuilder().orderId(new OrderId(orderId)).build()));
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(new OrderId(orderId)).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = AddItemToOrderCommand

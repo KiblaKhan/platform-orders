@@ -50,7 +50,7 @@ public final class Metadata
     return lastModificationUser;
   }
 
-  public Metadata incrementVersion()
+  public Metadata modified()
   {
     return Metadata.newBuilder()
             .modelVersion(this.modelVersion)

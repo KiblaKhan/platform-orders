@@ -9,7 +9,6 @@ import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Example;
-import org.springframework.lang.NonNull;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -34,8 +33,10 @@ public class OrdersRepositoryImpl implements OrdersRepository
   }
 
   @Override
-  public Optional<Order> findById(OrderId id, Integer entityVersion)
+  public Optional<Order> findById(OrderId id, int entityVersion)
   {
+    Objects.requireNonNull(id);
+
     MetadataDto metadata = MetadataDto.builder().entityVersion(entityVersion).build();
     OrderDto order = OrderDto.builder().orderId(id.getValue()).metadata(metadata).build();
 
@@ -49,8 +50,10 @@ public class OrdersRepositoryImpl implements OrdersRepository
   }
 
   @Override
-  public Order save(@NonNull Order order)
+  public Order save(Order order)
   {
+    Objects.requireNonNull(order);
+
     // TODO: Record versioning needs to be reviewed (see Story B-62783)
     findById(order.getId()).ifPresent((repoOrder) -> {
       if (repoOrder.getMetadata().getEntityVersion() != order.getMetadata().getEntityVersion())

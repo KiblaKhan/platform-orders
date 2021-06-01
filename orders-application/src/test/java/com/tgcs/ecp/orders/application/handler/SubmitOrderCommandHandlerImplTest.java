@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
 public class SubmitOrderCommandHandlerImplTest extends BaseHandlerTest
@@ -43,7 +44,7 @@ public class SubmitOrderCommandHandlerImplTest extends BaseHandlerTest
   {
     String orderId = "123";
 
-    when(repository.findById(any(), any())).thenReturn(Optional.of(Order.newBuilder().orderId(new OrderId(orderId)).build()));
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(new OrderId(orderId)).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = SubmitOrderCommand.builder()

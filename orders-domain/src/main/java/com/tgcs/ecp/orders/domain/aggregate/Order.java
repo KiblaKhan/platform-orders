@@ -217,7 +217,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   public void updateMetadata()
   {
-    this.metadata = metadata.incrementVersion();
+    this.metadata = metadata.modified();
   }
 
   private void updateState(OrderStateEnum state)
