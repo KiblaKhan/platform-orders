@@ -27,7 +27,6 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   private OrderTotal totals;
   private OrderStateEnum orderState;
   private Map<String, Object> attributes;
-  private Metadata metadata;
 
   private Order(Builder builder)
   {
@@ -37,7 +36,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     this.totals = builder.totals;
     this.orderState = builder.orderState;
     this.attributes = builder.attributes;
-    this.metadata = builder.metadata;
+    this.setMetadata(builder.metadata);
   }
 
   public static Builder newBuilder()
