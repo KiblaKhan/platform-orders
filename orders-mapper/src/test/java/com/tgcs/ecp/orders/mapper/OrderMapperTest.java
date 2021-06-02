@@ -9,12 +9,8 @@ import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
-import com.tgcs.ecp.orders.domain.ids.CatalogId;
-import com.tgcs.ecp.orders.domain.ids.ItemId;
-import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
-import com.tgcs.ecp.orders.domain.ids.TenderId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
@@ -111,8 +107,8 @@ public class OrderMapperTest
   public void convertToDtoTest()
   {
     CatalogItem catalogItem = CatalogItem.newBuilder()
-        .catalogId(new CatalogId(catalogId))
-        .itemId(new ItemId(itemId))
+        .catalogId(catalogId)
+        .itemId(itemId)
         .description((NLSText.newBuilder().build().addTranslation(enLocale, itemDescription)))
         .depositItem(false)
         .blockedForSale(false)
@@ -134,7 +130,7 @@ public class OrderMapperTest
         .build();
 
     OrderItem orderItem = OrderItem.newBuilder()
-            .orderItemId(new OrderItemId(orderItemId))
+            .orderItemId(orderItemId)
             .catalogItem(catalogItem)
             .taxes(Arrays.asList(tax))
             .quantity(BigDecimal.valueOf(2))
@@ -147,13 +143,13 @@ public class OrderMapperTest
 
     Tender tender = Tender.newBuilder()
         .description((NLSText.newBuilder().build().addTranslation(enLocale, tenderDescription)))
-        .tenderId(new TenderId(tenderId))
+        .tenderId(tenderId)
         .currencyCode(currencyCode)
         .attributes(additional)
         .build();
 
     OrderPayment orderPayment = OrderPayment.newBuilder()
-            .orderPaymentId(new OrderPaymentId(paymentId))
+            .orderPaymentId(paymentId)
             .tender(tender)
             .voided(false)
             .authorizedAmount(new CurrencyAmount(Currency.getInstance(currencyCode), BigDecimal.valueOf(6)))
@@ -179,7 +175,7 @@ public class OrderMapperTest
         .build();
 
     var order = Order.newBuilder()
-            .orderId(new OrderId(orderId))
+            .orderId(orderId)
             .orderState(OrderStateEnum.BASKET)
             .items(orderItems)
             .payments(orderPayments)
@@ -226,7 +222,7 @@ public class OrderMapperTest
     assertNotNull(itemDto.getDescription().get(enLocale));
     assertEquals(enLocale, itemDto.getDescription().get(enLocale).getLanguageCode());
     assertEquals(itemDescription, itemDto.getDescription().get(enLocale).getText());
-    assertFalse(itemDto.getIsDepositItem());
+    assertFalse(itemDto.getDepositItem());
     assertFalse(itemDto.getBlockedForSale());
     assertTrue(itemDto.getQuantityAllowed());
     assertEquals(BigDecimal.ONE, itemDto.getMinimumQuantity());
@@ -273,7 +269,7 @@ public class OrderMapperTest
         .catalogId(catalogId)
         .itemId(itemId)
         .description(Map.of(enLocale, com.tgcs.ecp.orders.model.NLSTextDto.builder().languageCode(enLocale).text(itemDescription).build()))
-        .isDepositItem(false)
+        .depositItem(false)
         .blockedForSale(false)
         .quantityAllowed(true)
         .minimumQuantity(BigDecimal.ONE)
@@ -433,7 +429,7 @@ public class OrderMapperTest
   public void mapperEnumToDtoTest()
   {
     var order = Order.newBuilder()
-            .orderId(new OrderId(orderId))
+            .orderId(orderId)
             .orderState(OrderStateEnum.SUBMITTED)
             .build();
 
@@ -442,7 +438,7 @@ public class OrderMapperTest
     assertEquals(OrderDto.OrderStateEnum.SUBMITTED, orderDto.getOrderState());
 
     order = Order.newBuilder()
-            .orderId(new OrderId(orderId))
+            .orderId(orderId)
             .orderState(OrderStateEnum.CANCELLED)
             .build();
 
@@ -450,7 +446,7 @@ public class OrderMapperTest
     assertEquals(OrderDto.OrderStateEnum.CANCELLED, orderDto.getOrderState());
 
     order = Order.newBuilder()
-            .orderId(new OrderId(orderId))
+            .orderId(orderId)
             .orderState(OrderStateEnum.CHECKOUT)
             .build();
 
@@ -458,7 +454,7 @@ public class OrderMapperTest
     assertEquals(OrderDto.OrderStateEnum.CHECKOUT, orderDto.getOrderState());
 
     order = Order.newBuilder()
-            .orderId(new OrderId(orderId))
+            .orderId(orderId)
             .orderState(OrderStateEnum.EXPIRED)
             .build();
 
@@ -466,7 +462,7 @@ public class OrderMapperTest
     assertEquals(OrderDto.OrderStateEnum.EXPIRED, orderDto.getOrderState());
 
     order = Order.newBuilder()
-            .orderId(new OrderId(orderId))
+            .orderId(orderId)
             .orderState(OrderStateEnum.COMPLETED)
             .build();
 

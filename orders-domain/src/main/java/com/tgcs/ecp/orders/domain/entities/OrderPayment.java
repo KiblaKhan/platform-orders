@@ -53,7 +53,6 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
     return Collections.unmodifiableMap(attributes);
   }
 
-
   public static final class Builder
   {
     private OrderPaymentId orderPaymentId;
@@ -71,9 +70,9 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
       this.attributes = new HashMap<>();
     }
 
-    public Builder orderPaymentId(OrderPaymentId orderPaymentId)
+    public Builder orderPaymentId(String orderPaymentId)
     {
-      this.orderPaymentId = orderPaymentId;
+      this.orderPaymentId = new OrderPaymentId(Objects.requireNonNull(orderPaymentId));
       return this;
     }
 

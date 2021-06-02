@@ -1,8 +1,6 @@
 package com.tgcs.ecp.orders.gateways.service;
 
 import com.tgcs.ecp.orders.domain.api.ItemService;
-import com.tgcs.ecp.orders.domain.ids.CatalogId;
-import com.tgcs.ecp.orders.domain.ids.ItemId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.NLSText;
 
@@ -23,8 +21,8 @@ public class DummyItemServiceImpl implements ItemService
 
 
     return CatalogItem.newBuilder()
-            .catalogId(new CatalogId(UUID.randomUUID().toString()))
-            .itemId(new ItemId(itemId))
+            .catalogId(UUID.randomUUID().toString())
+            .itemId(itemId)
             .description(text)
             .build();
   }

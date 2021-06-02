@@ -1,7 +1,5 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
-import com.tgcs.ecp.orders.domain.ids.CatalogId;
-import com.tgcs.ecp.orders.domain.ids.ItemId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -27,8 +25,8 @@ public class CatalogItemTest
   @Test
   public void catalogItemTest()
   {
-    ItemId catalogItemId = new ItemId("123");
-    CatalogId catalogId = new CatalogId("66");
+    String catalogItemId = "123";
+    String catalogId = "66";
     String enLocale = "en";
     String itemUnitDescription = "item description test";
     String uomUnitDescription = "one piece of item";
@@ -102,8 +100,8 @@ public class CatalogItemTest
         .build();
 
     assertNotNull(catalogItem);
-    assertEquals(catalogItemId, catalogItem.getItemId());
-    assertEquals(catalogId, catalogItem.getCatalogId());
+    assertEquals(catalogItemId, catalogItem.getItemId().toString());
+    assertEquals(catalogId, catalogItem.getCatalogId().toString());
     assertEquals(itemDescription, catalogItem.getDescription());
     assertEquals(itemUnitDescription, catalogItem.getDescription().getText(enLocale));
     assertTrue(catalogItem.isBlockedForSale());
@@ -129,7 +127,7 @@ public class CatalogItemTest
   @Test
   public void catalogItemEqualsTest()
   {
-    var itemId = new ItemId("123");
+    var itemId = "123";
     var item1 = CatalogItem.newBuilder().build();
     var item2 = CatalogItem.newBuilder().build();
 

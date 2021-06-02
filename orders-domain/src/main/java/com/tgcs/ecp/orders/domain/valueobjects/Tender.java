@@ -87,9 +87,9 @@ public final class Tender
       this.attributes = new HashMap<>();
     }
 
-    public Builder tenderId(TenderId tenderId)
+    public Builder tenderId(String tenderId)
     {
-      this.tenderId = Objects.requireNonNull(tenderId);
+      this.tenderId = new TenderId(Objects.requireNonNull(tenderId));
       return this;
     }
 

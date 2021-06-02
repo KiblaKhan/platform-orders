@@ -10,7 +10,6 @@ import com.tgcs.ecp.orders.repository.OrdersRepository;
 import com.tgcs.ecp.spring.mongodb.MongoStringIdGeneratorImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.function.Executable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,7 +26,6 @@ import static com.tgcs.ecp.testing.EcpDockerImage.MONGO;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -63,7 +61,7 @@ public class OrdersRepositoryImplTest
   @Test
   public void saveTest()
   {
-    var orderId = new OrderId(stringIdGenerator.generateId());
+    var orderId = stringIdGenerator.generateId();
     var order = Order.newBuilder()
             .orderId(orderId)
             .build();
@@ -82,7 +80,7 @@ public class OrdersRepositoryImplTest
   @Test
   public void saveIncrementVersionTest()
   {
-    var orderId = new OrderId(stringIdGenerator.generateId());
+    var orderId = stringIdGenerator.generateId();
     var order = Order.newBuilder()
             .orderId(orderId)
             .build();
@@ -99,7 +97,7 @@ public class OrdersRepositoryImplTest
   @Test
   public void saveInvalidEntityVersionTest()
   {
-    var orderId = new OrderId(stringIdGenerator.generateId());
+    var orderId = stringIdGenerator.generateId();
 
     var order = Order.newBuilder()
             .orderId(orderId)
@@ -122,16 +120,16 @@ public class OrdersRepositoryImplTest
   @Test
   public void deleteByIdTest()
   {
-    var orderId = new OrderId(stringIdGenerator.generateId());
+    var orderId = stringIdGenerator.generateId();
     var order = Order.newBuilder()
             .orderId(orderId)
             .build();
 
     repository.save(order);
-    assertTrue(repository.findById(orderId).isPresent());
+    assertTrue(repository.findById(new OrderId(orderId)).isPresent());
 
-    repository.deleteById(orderId);
-    assertFalse(repository.findById(orderId).isPresent());
+    repository.deleteById(new OrderId(orderId));
+    assertFalse(repository.findById(new OrderId(orderId)).isPresent());
   }
 
   @Test
@@ -143,7 +141,7 @@ public class OrdersRepositoryImplTest
   @Test
   public void findByIdTest()
   {
-    var orderId = new OrderId(stringIdGenerator.generateId());
+    var orderId = stringIdGenerator.generateId();
     var order = Order.newBuilder()
             .orderId(orderId)
             .build();
@@ -151,7 +149,7 @@ public class OrdersRepositoryImplTest
 
     assertNotNull(result);
     assertEquals(order, result);
-    assertTrue(repository.findById(orderId).isPresent());
+    assertTrue(repository.findById(new OrderId(orderId)).isPresent());
   }
 
   @Test
@@ -172,7 +170,7 @@ public class OrdersRepositoryImplTest
   @Test
   public void findByIdAndEntityVersionTest()
   {
-    var orderId = new OrderId(stringIdGenerator.generateId());
+    var orderId = stringIdGenerator.generateId();
     var order = Order.newBuilder()
             .orderId(orderId)
             .build();
@@ -181,7 +179,7 @@ public class OrdersRepositoryImplTest
 
     assertNotNull(result);
     assertEquals(order, result);
-    assertTrue(repository.findById(orderId, 1).isPresent());
+    assertTrue(repository.findById(new OrderId(orderId), 1).isPresent());
   }
 
   @Test

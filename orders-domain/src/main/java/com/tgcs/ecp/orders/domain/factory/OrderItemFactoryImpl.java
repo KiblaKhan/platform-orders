@@ -4,7 +4,6 @@ import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
-import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 
@@ -34,7 +33,7 @@ public class OrderItemFactoryImpl implements OrderItemFactory
   {
     CatalogItem item = itemService.getItem(itemId);
     CurrencyAmount amount = priceService.getUnitPrice(itemId);
-    OrderItemId orderItemId = new OrderItemId(this.stringIdGenerator.generateId());
+    var orderItemId = this.stringIdGenerator.generateId();
 
     OrderItem orderItem = OrderItem.newBuilder()
             .orderItemId(orderItemId)

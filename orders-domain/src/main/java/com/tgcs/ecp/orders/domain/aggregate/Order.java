@@ -94,9 +94,9 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       this.metadata = Metadata.newBuilder().build();
     }
 
-    public Builder orderId(OrderId orderId)
+    public Builder orderId(String orderId)
     {
-      this.orderId = Objects.requireNonNull(orderId);
+      this.orderId = new OrderId(Objects.requireNonNull(orderId));
       return this;
     }
 

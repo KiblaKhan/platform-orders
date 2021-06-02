@@ -5,14 +5,9 @@ import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
-import com.tgcs.ecp.orders.domain.ids.CatalogId;
-import com.tgcs.ecp.orders.domain.ids.ItemId;
-import com.tgcs.ecp.orders.domain.ids.OrderId;
-import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
@@ -60,12 +55,12 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
 
     CatalogItem catalogItem = CatalogItem
             .newBuilder()
-            .catalogId(new CatalogId(catalogId))
-            .itemId(new ItemId(itemId))
+            .catalogId(catalogId)
+            .itemId(itemId)
             .build();
 
     OrderItem orderItem = OrderItem.newBuilder()
-            .orderItemId(new OrderItemId("1"))
+            .orderItemId("1")
             .catalogItem(catalogItem)
             .build();
 
@@ -74,7 +69,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     OrderItems orderItemList = new OrderItems();
     orderItemList.addOrderItem(orderItem);
 
-    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(new OrderId(orderId)).build()));
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = AddItemToOrderCommand

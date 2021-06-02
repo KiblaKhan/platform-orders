@@ -3,7 +3,6 @@ package com.tgcs.ecp.orders.domain.factory;
 import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
-import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 
@@ -28,7 +27,7 @@ public class OrderPaymentFactoryImpl implements OrderPaymentFactory
     Tender tender = tenderService.getTender(Objects.requireNonNull(tenderId));
 
     return OrderPayment.newBuilder()
-            .orderPaymentId(new OrderPaymentId(stringIdGenerator.generateId()))
+            .orderPaymentId(stringIdGenerator.generateId())
             .tender(Objects.requireNonNull(tender))
             .authorizedAmount(new CurrencyAmount(Currency.getInstance(tender.getCurrencyCode()), Objects.requireNonNull(authorizedAmount)))
             .build();

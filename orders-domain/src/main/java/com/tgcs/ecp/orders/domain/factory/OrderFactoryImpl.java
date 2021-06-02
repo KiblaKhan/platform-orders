@@ -2,7 +2,6 @@ package com.tgcs.ecp.orders.domain.factory;
 
 import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
-import com.tgcs.ecp.orders.domain.ids.OrderId;
 
 
 public class OrderFactoryImpl implements OrderFactory
@@ -16,7 +15,7 @@ public class OrderFactoryImpl implements OrderFactory
 
   public Order create()
   {
-    return Order.newBuilder().orderId(new OrderId(this.stringIdGenerator.generateId())).build();
+    return Order.newBuilder().orderId(this.stringIdGenerator.generateId()).build();
   }
 
 }

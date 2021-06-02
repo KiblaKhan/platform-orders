@@ -2,7 +2,6 @@ package com.tgcs.ecp.orders.application.handler;
 
 import com.tgcs.ecp.orders.api.command.CreateOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
-import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +23,7 @@ public class CreateOrderCommandHandlerImplTest extends BaseHandlerTest
   @Test
   public void createOrderTest()
   {
-    Order order = Order.newBuilder().orderId(new OrderId("123")).build();
+    Order order = Order.newBuilder().orderId("123").build();
     when(repository.save(any())).thenReturn(order);
 
     var request = CreateOrderCommand

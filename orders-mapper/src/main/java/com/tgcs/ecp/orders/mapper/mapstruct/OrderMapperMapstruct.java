@@ -5,12 +5,6 @@ import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
-import com.tgcs.ecp.orders.domain.ids.CatalogId;
-import com.tgcs.ecp.orders.domain.ids.ItemId;
-import com.tgcs.ecp.orders.domain.ids.OrderId;
-import com.tgcs.ecp.orders.domain.ids.OrderItemId;
-import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
-import com.tgcs.ecp.orders.domain.ids.TenderId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.NLSText;
@@ -36,13 +30,14 @@ import java.util.Objects;
 @Mapper(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
 public interface OrderMapperMapstruct extends OrderMapper
 {
-  @Mapping(target = "orderId", source = "id")
+  @Mapping(target = "orderId", source = "id.value")
   OrderDto convertToDto(Order order);
 
-  @Mapping(target = "orderItemId", source = "id")
+  @Mapping(target = "orderItemId", source = "id.value")
   OrderItemDto convertToDto(OrderItem item);
 
-  @Mapping(target = "orderPaymentId", source = "id")
+  @Mapping(target = "orderPaymentId", source = "id.value")
+  @Mapping(target = "tender.tenderId", source = "tender.tenderId.value")
   OrderPaymentDto convertToDto(OrderPayment payment);
 
   @Mapping(target = "orderId", source = "orderId")
@@ -53,92 +48,18 @@ public interface OrderMapperMapstruct extends OrderMapper
   OrderItem convertToEntity(OrderItemDto item);
 
   @Mapping(target = "orderPaymentId", source = "orderPaymentId")
+  @Mapping(target = "tender.tenderId", source = "tender.tenderId")
   OrderPayment convertToEntity(OrderPaymentDto payment);
 
-  @Mapping(target = "isDepositItem", source = "depositItem")
   @Mapping(target = "salesUnitOfMeasure", source = "salesUnitOfMeasure.uom")
+  @Mapping(target = "itemId", source = "itemId.value")
+  @Mapping(target = "catalogId", source = "catalogId.value")
   ItemDto itemToItemDto(CatalogItem catalogItem);
 
-  @Mapping(target = "depositItem", source = "isDepositItem")
   @Mapping(target = "salesUnitOfMeasure.uom", source = "salesUnitOfMeasure")
   CatalogItem itemDtoToItem(ItemDto itemDto);
 
-  //region utility methods for IDs
-  @Mapping(target = "value", source = ".")
-  default OrderId convertStringToOrderId(String value)
-  {
-    return new OrderId(value);
-  }
-
-  @Mapping(target = ".", source = "value")
-  default String convertOrderIdToString(OrderId value)
-  {
-    return value.getValue();
-  }
-
-  @Mapping(target = "value", source = ".")
-  default OrderItemId convertStringToOrderItemId(String value)
-  {
-    return new OrderItemId(value);
-  }
-
-  @Mapping(target = ".", source = "value")
-  default String convertOrderItemIdToString(OrderItemId value)
-  {
-    return value.getValue();
-  }
-
-  @Mapping(target = "value", source = ".")
-  default OrderPaymentId convertStringToOrderPaymentId(String value)
-  {
-    return new OrderPaymentId(value);
-  }
-
-  @Mapping(target = "value", source = ".")
-  default String convertOrderPaymentIdToString(OrderPaymentId value)
-  {
-    return value.getValue();
-  }
-
-  @Mapping(target = "value", source = ".")
-  default TenderId convertStringToTenderId(String value)
-  {
-    return new TenderId(value);
-  }
-
-  @Mapping(target = ".", source = "value")
-  default String convertTenderIdToString(TenderId value)
-  {
-    return value.getValue();
-  }
-
-  @Mapping(target = "value", source = ".")
-  default ItemId convertStringToItemId(String value)
-  {
-    return new ItemId(value);
-  }
-
-  @Mapping(target = ".", source = "value")
-  default String convertItemIdToString(ItemId value)
-  {
-    return value.getValue();
-  }
-
-  @Mapping(target = "value", source = ".")
-  default CatalogId convertStringToCatalogId(String value)
-  {
-    return new CatalogId(value);
-  }
-
-  @Mapping(target = ".", source = "value")
-  default String convertCatalogIdToString(CatalogId value)
-  {
-    return value.getValue();
-  }
-
-  //endregion
-
-  // region for OrderPayments
+  // region OrderPayments
 
   default List<OrderPaymentDto> mapPaymentsToDto(OrderPayments payments)
   {
@@ -174,7 +95,7 @@ public interface OrderMapperMapstruct extends OrderMapper
 
   // endregion
 
-  // region for OrderItems
+  // region OrderItems
 
   default List<OrderItemDto> mapItemsToDto(OrderItems items)
   {

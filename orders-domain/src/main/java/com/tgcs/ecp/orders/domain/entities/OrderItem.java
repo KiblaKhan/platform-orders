@@ -110,9 +110,9 @@ public class OrderItem extends AbstractEntity<OrderItemId>
       this.attributes = new HashMap<>();
     }
 
-    public Builder orderItemId(OrderItemId orderItemId)
+    public Builder orderItemId(String orderItemId)
     {
-      this.orderItemId = Objects.requireNonNull(orderItemId);
+      this.orderItemId = new OrderItemId(Objects.requireNonNull(orderItemId));
       return this;
     }
 

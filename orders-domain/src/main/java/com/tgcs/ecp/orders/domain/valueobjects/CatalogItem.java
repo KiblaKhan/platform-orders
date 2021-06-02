@@ -255,15 +255,15 @@ public final class CatalogItem
       this.attributes = new HashMap<>();
     }
 
-    public Builder catalogId(CatalogId catalogId)
+    public Builder catalogId(String catalogId)
     {
-      this.catalogId = Objects.requireNonNull(catalogId);
+      this.catalogId = new CatalogId(Objects.requireNonNull(catalogId));
       return this;
     }
 
-    public Builder itemId(ItemId itemId)
+    public Builder itemId(String itemId)
     {
-      this.itemId = Objects.requireNonNull(itemId);
+      this.itemId = new ItemId(Objects.requireNonNull(itemId));
       return this;
     }
 

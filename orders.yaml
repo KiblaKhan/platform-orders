@@ -650,7 +650,7 @@ components:
           items:
             type: string
           description: Array of linked items
-        isDepositItem:
+        depositItem:
           type: boolean
           description:
         attributes:

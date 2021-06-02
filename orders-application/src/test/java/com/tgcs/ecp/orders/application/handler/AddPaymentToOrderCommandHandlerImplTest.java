@@ -7,12 +7,6 @@ import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.factory.OrderPaymentFactory;
-import com.tgcs.ecp.orders.domain.ids.CatalogId;
-import com.tgcs.ecp.orders.domain.ids.ItemId;
-import com.tgcs.ecp.orders.domain.ids.OrderId;
-import com.tgcs.ecp.orders.domain.ids.OrderItemId;
-import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
-import com.tgcs.ecp.orders.domain.ids.TenderId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
@@ -67,12 +61,12 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
 
     var catalogItem = CatalogItem
             .newBuilder()
-            .catalogId(new CatalogId(catalogId))
-            .itemId(new ItemId(itemId))
+            .catalogId(catalogId)
+            .itemId(itemId)
             .build();
 
     var orderItem = OrderItem.newBuilder()
-            .orderItemId(new OrderItemId("1"))
+            .orderItemId("1")
             .catalogItem(catalogItem)
             .build();
 
@@ -81,13 +75,13 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
     orderItems.addOrderItem(orderItem);
 
     var order = Order.newBuilder()
-                            .orderId(new OrderId(orderId))
+                            .orderId(orderId)
                             .items(orderItems)
                             .metadata(Metadata.newBuilder().build())
                             .build();
 
     var tender = Tender.newBuilder()
-            .tenderId(new TenderId(tenderId))
+            .tenderId(tenderId)
             .currencyCode(currencyCode)
             .description(NLSText.newBuilder()
                     .translations(mapTranslationText)
@@ -102,7 +96,7 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
             .build();
 
     var orderPayment = OrderPayment.newBuilder()
-            .orderPaymentId(new OrderPaymentId(paymentId))
+            .orderPaymentId(paymentId)
             .tender(tender)
             .authorizedAmount(authorizedAmount)
             .build();
@@ -111,7 +105,7 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
     orderPayments.addPayment(orderPayment);
 
     var order2 = Order.newBuilder()
-            .orderId(new OrderId(orderId))
+            .orderId(orderId)
             .items(orderItems)
             .metadata(Metadata.newBuilder().entityVersion(2).build())
             .payments(orderPayments)

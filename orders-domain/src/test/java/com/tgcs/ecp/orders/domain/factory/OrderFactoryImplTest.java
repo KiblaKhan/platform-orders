@@ -1,7 +1,6 @@
 package com.tgcs.ecp.orders.domain.factory;
 
 import com.tgcs.ecp.framework.common.StringIdGenerator;
-import com.tgcs.ecp.orders.domain.ids.OrderId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,12 +25,12 @@ public class OrderFactoryImplTest
   @Test
   public void createOrderTest()
   {
-    var id = new OrderId("123");
+    var id = "123";
     when(stringIdGenerator.generateId()).thenReturn("123");
 
     var order = factory.create();
 
     assertNotNull(order);
-    assertEquals(id, order.getId());
+    assertEquals(id, order.getId().toString());
   }
 }

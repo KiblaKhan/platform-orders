@@ -1,6 +1,5 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
-import com.tgcs.ecp.orders.domain.ids.TenderId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -22,7 +21,7 @@ public class TenderTest
   @Test
   public void tenderTest()
   {
-    TenderId tenderId = new TenderId("123");
+    String tenderId = "123";
     String locale = "it";
     String singleTenderDescription = "Italian Lira";
 
@@ -50,7 +49,7 @@ public class TenderTest
         .build();
 
     assertNotNull(tender);
-    assertEquals(tenderId, tender.getTenderId());
+    assertEquals(tenderId, tender.getTenderId().toString());
     assertEquals(NLSText.class, tender.getDescription().getClass());
     assertEquals(singleTenderDescription, tender.getDescription().getText(locale));
     assertEquals(currencyCode, tender.getCurrencyCode());
@@ -61,7 +60,7 @@ public class TenderTest
   @Test
   public void tenderEqualsTest()
   {
-    var tenderId = new TenderId("123");
+    var tenderId = "123";
     var tender1 = Tender.newBuilder().build();
     var tender2 = Tender.newBuilder().build();
 

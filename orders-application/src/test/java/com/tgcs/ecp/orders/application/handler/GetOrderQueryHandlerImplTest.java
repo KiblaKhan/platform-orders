@@ -28,7 +28,7 @@ public class GetOrderQueryHandlerImplTest extends BaseHandlerTest
   public void orderFoundTest()
   {
     when(repository.findById(any())).thenReturn(
-        Optional.of(Order.newBuilder().orderId(new OrderId("123")).build()));
+        Optional.of(Order.newBuilder().orderId("123").build()));
 
     var request = new GetOrderQuery
         .GetOrderQueryBuilder()

@@ -30,7 +30,7 @@ public class OrderPaymentsTest
     var paymentEmpty = new OrderPayments();
 
     var payment = OrderPayment.newBuilder()
-            .orderPaymentId(new OrderPaymentId(paymentId))
+            .orderPaymentId(paymentId)
             .authorizedAmount(authAmount)
             .build();
 
@@ -50,7 +50,7 @@ public class OrderPaymentsTest
     var authAmount = new CurrencyAmount(Currency.getInstance("EUR"), amount);
 
     var payment = OrderPayment.newBuilder()
-            .orderPaymentId(new OrderPaymentId(paymentId))
+            .orderPaymentId(paymentId)
             .authorizedAmount(authAmount)
             .build();
 
@@ -76,8 +76,8 @@ public class OrderPaymentsTest
   @Test
   public void containsPaymentTest()
   {
-    var paymentId = new OrderPaymentId("123");
-    var fakePaymentId = new OrderPaymentId("456");
+    var paymentId = "123";
+    var fakePaymentId = "456";
     var amount = BigDecimal.valueOf(66);
     var authAmount = new CurrencyAmount(Currency.getInstance("EUR"), amount);
 
@@ -90,15 +90,15 @@ public class OrderPaymentsTest
 
     payments.addPayment(payment);
 
-    assertTrue(payments.containsPayment(paymentId));
+    assertTrue(payments.containsPayment(new OrderPaymentId(paymentId)));
 
-    assertFalse(payments.containsPayment(fakePaymentId));
+    assertFalse(payments.containsPayment(new OrderPaymentId(fakePaymentId)));
   }
 
   @Test
   public void getPaymentsListTest()
   {
-    var paymentId = new OrderPaymentId("123");
+    var paymentId = "123";
     var amount = BigDecimal.valueOf(66);
     var authAmount = new CurrencyAmount(Currency.getInstance("EUR"), amount);
 
@@ -119,15 +119,15 @@ public class OrderPaymentsTest
   @Test
   public void getPaidAmountAndActiveCountTest()
   {
-    var paymentId = new OrderPaymentId("123");
+    var paymentId = "123";
     var amount = BigDecimal.valueOf(66);
     var authAmount = new CurrencyAmount(Currency.getInstance("EUR"), amount);
 
-    var secondPaymentId = new OrderPaymentId("456");
+    var secondPaymentId = "456";
     var secondAmount = BigDecimal.valueOf(34);
     var secondAuthAmount = new CurrencyAmount(Currency.getInstance("EUR"), secondAmount);
 
-    var thirdPaymentId = new OrderPaymentId("789");
+    var thirdPaymentId = "789";
     var thirdAmount = BigDecimal.TEN;
     var thidAuthAmount = new CurrencyAmount(Currency.getInstance("EUR"), thirdAmount);
 

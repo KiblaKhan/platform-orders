@@ -1,6 +1,5 @@
 package com.tgcs.ecp.orders.domain.entities;
 
-import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
@@ -27,7 +26,7 @@ public class OrderItemTest
   {
     String itemId = "66";
     var orderItem = OrderItem.newBuilder()
-            .orderItemId(new OrderItemId(itemId))
+            .orderItemId(itemId)
             .build();
 
     var catalogItem = CatalogItem.newBuilder().build();
@@ -42,7 +41,7 @@ public class OrderItemTest
     assertNotNull(orderItem);
 
     orderItem = OrderItem.newBuilder()
-            .orderItemId(new OrderItemId(itemId))
+            .orderItemId(itemId)
             .catalogItem(catalogItem)
             .quantity(quantity)
             .voided(true)
@@ -72,16 +71,16 @@ public class OrderItemTest
     String itemId = "123";
     String itemDiffId = "66";
     var orderItem1 = OrderItem.newBuilder()
-            .orderItemId(new OrderItemId(itemId))
+            .orderItemId(itemId)
             .build();
 
     var orderItem2 = OrderItem.newBuilder()
-            .orderItemId(new OrderItemId(itemId))
+            .orderItemId(itemId)
             .voided(true)
             .build();
 
     var orderItem3 = OrderItem.newBuilder()
-            .orderItemId(new OrderItemId(itemDiffId))
+            .orderItemId(itemDiffId)
             .build();
 
     assertTrue(orderItem1.equals(orderItem2));
@@ -91,8 +90,7 @@ public class OrderItemTest
   @Test
   public void orderItemExceptionTest()
   {
-    String itemId = "123";
-    var orderItemId = new OrderItemId(itemId);
+    String orderItemId = "123";
 
     assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).catalogItem(null).build());
     assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).unitPrice(null).build());

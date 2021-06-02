@@ -19,7 +19,7 @@ public class OrderItemsTest
   @Test
   public void getItemsListTest()
   {
-    var itemId = new OrderItemId("123");
+    var itemId = "123";
     var items = new OrderItems();
 
     var orderItem = OrderItem.newBuilder()
@@ -37,8 +37,8 @@ public class OrderItemsTest
   @Test
   public void getCountsTest()
   {
-    var orderItemId1 = new OrderItemId("123");
-    var orderItemId2 = new OrderItemId("456");
+    var orderItemId1 = "123";
+    var orderItemId2 = "456";
 
     var orderItem1 = OrderItem.newBuilder().orderItemId(orderItemId1).quantity(BigDecimal.ONE).build();
     var orderItem2 = OrderItem.newBuilder().orderItemId(orderItemId2).quantity(BigDecimal.valueOf(2)).voided(true).build();
@@ -56,8 +56,8 @@ public class OrderItemsTest
   @Test
   public void getItemByIdTest()
   {
-    var orderItemId1 = new OrderItemId("123");
-    var orderItemId2 = new OrderItemId("456");
+    var orderItemId1 = "123";
+    var orderItemId2 = "456";
 
     var orderItem1 = OrderItem.newBuilder().orderItemId(orderItemId1).build();
     var orderItem2 = OrderItem.newBuilder().orderItemId(orderItemId2).voided(true).build();
@@ -68,21 +68,21 @@ public class OrderItemsTest
     items.addOrderItem(orderItem2);
 
     assertNotNull(items);
-    assertEquals(orderItem1, items.getItemById(orderItemId1));
-    assertNotEquals(orderItem2, items.getItemById(orderItemId1));
+    assertEquals(orderItem1, items.getItemById(new OrderItemId(orderItemId1)));
+    assertNotEquals(orderItem2, items.getItemById(new OrderItemId(orderItemId1)));
 
   }
 
   @Test
   public void containsOrderItemTest()
   {
-    var orderItemId = new OrderItemId("123");
+    var orderItemId = "123";
     var orderItem = OrderItem.newBuilder().orderItemId(orderItemId).build();
     var items = new OrderItems();
     items.addOrderItem(orderItem);
 
     assertNotNull(items);
-    assertTrue(items.containsOrderItem(orderItemId));
+    assertTrue(items.containsOrderItem(new OrderItemId(orderItemId)));
 
     assertThrows(NullPointerException.class, () -> items.addOrderItem(null));
   }
@@ -90,14 +90,14 @@ public class OrderItemsTest
   @Test
   public void getAmountTest()
   {
-    var orderItemId = new OrderItemId("123");
+    var orderItemId = "123";
     var orderItem = OrderItem.newBuilder()
             .orderItemId(orderItemId)
             .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
             .quantity(BigDecimal.ONE)
             .build();
 
-    var orderItemId2 = new OrderItemId("123");
+    var orderItemId2 = "123";
     var orderItem2 = OrderItem.newBuilder()
             .orderItemId(orderItemId2)
             .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(5)))

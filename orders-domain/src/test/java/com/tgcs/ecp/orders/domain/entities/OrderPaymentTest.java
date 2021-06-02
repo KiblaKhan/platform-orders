@@ -1,7 +1,5 @@
 package com.tgcs.ecp.orders.domain.entities;
 
-import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
-import com.tgcs.ecp.orders.domain.ids.TenderId;
 import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 import org.junit.jupiter.api.Test;
@@ -24,8 +22,8 @@ public class OrderPaymentTest
   @Test
   public void orderPaymentTest()
   {
-    OrderPaymentId paymentId = new OrderPaymentId("123");
-    TenderId tenderId = new TenderId("66");
+    var paymentId = "123";
+    var tenderId = "66";
     var tender = Tender.newBuilder().tenderId(tenderId).build();
     var authorizedAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN);
     HashMap<String, Object> attributes = new HashMap<>();
@@ -60,9 +58,9 @@ public class OrderPaymentTest
     String paymentId = "123";
     String paymentDiffId = "66";
 
-    var orderPayment1 = OrderPayment.newBuilder().orderPaymentId(new OrderPaymentId(paymentId)).build();
-    var orderPayment2 = OrderPayment.newBuilder().orderPaymentId(new OrderPaymentId(paymentId)).voided(true).build();
-    var orderPayment3 = OrderPayment.newBuilder().orderPaymentId(new OrderPaymentId(paymentDiffId)).build();
+    var orderPayment1 = OrderPayment.newBuilder().orderPaymentId(paymentId).build();
+    var orderPayment2 = OrderPayment.newBuilder().orderPaymentId(paymentId).voided(true).build();
+    var orderPayment3 = OrderPayment.newBuilder().orderPaymentId(paymentDiffId).build();
 
     assertTrue(orderPayment1.equals(orderPayment2));
     assertFalse(orderPayment2.equals(orderPayment3));
@@ -73,8 +71,8 @@ public class OrderPaymentTest
   public void orderPaymentExceptionTest()
   {
     String paymentId = "123";
-    assertThrows(NullPointerException.class, () -> OrderPayment.newBuilder().orderPaymentId(new OrderPaymentId(paymentId)).authorizedAmount(null).build());
-    assertThrows(NullPointerException.class, () -> OrderPayment.newBuilder().orderPaymentId(new OrderPaymentId(paymentId)).tender(null).build());
-    assertThrows(NullPointerException.class, () -> OrderPayment.newBuilder().orderPaymentId(new OrderPaymentId(paymentId)).attributes(null).build());
+    assertThrows(NullPointerException.class, () -> OrderPayment.newBuilder().orderPaymentId(paymentId).authorizedAmount(null).build());
+    assertThrows(NullPointerException.class, () -> OrderPayment.newBuilder().orderPaymentId(paymentId).tender(null).build());
+    assertThrows(NullPointerException.class, () -> OrderPayment.newBuilder().orderPaymentId(paymentId).attributes(null).build());
   }
 }
