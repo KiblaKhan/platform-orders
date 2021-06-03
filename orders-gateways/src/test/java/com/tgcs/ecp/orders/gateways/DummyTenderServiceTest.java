@@ -1,6 +1,8 @@
 package com.tgcs.ecp.orders.gateways;
 
 import com.tgcs.ecp.framework.common.StringIdGenerator;
+import com.tgcs.ecp.framework.common.exception.EcpException;
+import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,7 +36,7 @@ public class DummyTenderServiceTest
   @Test
   public void getTenderExceptionTest()
   {
-    assertThrows(RuntimeException.class, () -> tenderService.getTender("999"));
+    assertThrows(NotFoundException.class, () -> tenderService.getTender("999"));
   }
 
 }

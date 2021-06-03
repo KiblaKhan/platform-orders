@@ -2,6 +2,7 @@ package com.tgcs.ecp.orders.domain.aggregate;
 
 import com.tgcs.ecp.domain.core.AbstractEntity;
 import com.tgcs.ecp.domain.core.AggregateRoot;
+import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
@@ -11,6 +12,7 @@ import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
+import com.tgcs.ecp.orders.text.OrdersText;
 
 import java.util.Collections;
 import java.util.Currency;
@@ -71,6 +73,87 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   public Metadata getMetadata()
   {
     return metadata;
+  }
+
+  protected boolean isOrderFinalized()
+  {
+    return orderState == OrderStateEnum.COMPLETED;
+  }
+
+  public void addOrderItem(OrderItem orderItem)
+  {
+    Objects.requireNonNull(orderItem);
+
+    if (isOrderFinalized())
+    {
+      throw new EcpException(OrdersText.addItemOrderInOtherState(orderItem.getId(), getId(), orderState));
+    }
+
+    if (items.containsOrderItem(orderItem.getId()))
+    {
+      throw new EcpException(OrdersText.duplicateOrderItem(orderItem.getId(), getId()));
+    }
+
+    items.addOrderItem(orderItem);
+
+    // TODO: take into account the currency of the authorized payment
+    totals = totals.newBuilderFromInstance()
+        .itemCount(items.getActiveItemsCount())
+        .amount(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmount()))
+        .amountWithoutTax(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmountWithoutTax()))
+        .build();
+
+  }
+
+  public void addOrderPayment(OrderPayment orderPayment)
+  {
+    Objects.requireNonNull(orderPayment);
+
+    if (isOrderFinalized())
+    {
+      throw new EcpException(OrdersText.addPaymentOrderInOtherState(orderPayment.getId(), getId(), orderState));
+    }
+
+    if (payments.containsPayment(orderPayment.getId()))
+    {
+      throw new EcpException(OrdersText.duplicateOrderPayment(orderPayment.getId(), getId()));
+    }
+
+    payments.addPayment(orderPayment);
+
+    // TODO: take into account the currency of the authorized payment
+    totals = totals.newBuilderFromInstance()
+        .paidAmount(new CurrencyAmount(Currency.getInstance("EUR"), payments.getPaidAmount()))
+        .build();
+  }
+
+  public void submitOrder()
+  {
+    if (isOrderFinalized())
+    {
+      throw new EcpException(OrdersText.submitOrderInOtherState(getId(), orderState));
+    }
+
+    if (!payments.isEqualOrOverAmount(totals.getAmount().getAmount()))
+    {
+      throw new EcpException(OrdersText.orderNotFullyPaid(getId()));
+    }
+
+    updateState(OrderStateEnum.SUBMITTED);
+
+    // TODO: Perform additional logic (e.g. order preparation, delivery, etc.). For the time being, we just move the order to completed state here.
+    updateState(OrderStateEnum.COMPLETED);
+
+  }
+
+  public void updateMetadata()
+  {
+    this.metadata = metadata.modified();
+  }
+
+  private void updateState(OrderStateEnum state)
+  {
+    this.orderState = state;
   }
 
   public static final class Builder
@@ -140,88 +223,5 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     {
       return new Order(this);
     }
-  }
-
-  protected boolean isOrderFinalized()
-  {
-    return orderState == OrderStateEnum.COMPLETED;
-  }
-
-  public void addOrderItem(OrderItem orderItem)
-  {
-    // TODO: replace these RuntimeExceptions with actual domain exceptions later on. See B-58976.
-
-    if (items.containsOrderItem(Objects.requireNonNull(orderItem).getId()))
-    {
-      throw new RuntimeException(String.format("OrderItem with id %s already exists in order %s", orderItem.getId(), getId()));
-    }
-
-    if (isOrderFinalized())
-    {
-      throw new RuntimeException(String.format("Can not add OrderItem, Order is in state %s", orderState));
-    }
-
-    items.addOrderItem(Objects.requireNonNull(orderItem));
-
-    // TODO: take into account the currency of the authorized payment
-    totals = totals.newBuilderFromInstance()
-            .itemCount(items.getActiveItemsCount())
-            .amount(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmount()))
-            .amountWithoutTax(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmountWithoutTax()))
-            .build();
-
-  }
-
-  public void addOrderPayment(OrderPayment orderPayment)
-  {
-    if (isOrderFinalized())
-    {
-      throw new RuntimeException(String.format("Impossible to add OrderPayment, Order is in state %s", orderState));
-    }
-
-    // TODO: replace these RuntimeExceptions with actual domain exceptions later on. See B-58976.
-
-    if (payments.containsPayment(orderPayment.getId()))
-    {
-      throw new RuntimeException(String.format("OrderPayment with id %s already exists in order %s", orderPayment.getId(), getId()));
-    }
-
-    payments.addPayment(orderPayment);
-
-    // TODO: take into account the currency of the authorized payment
-    totals = totals.newBuilderFromInstance()
-            .paidAmount(new CurrencyAmount(Currency.getInstance("EUR"), payments.getPaidAmount()))
-            .build();
-  }
-
-  public void submitOrder()
-  {
-    // TODO: replace these RuntimeExceptions with actual domain exceptions later on. See B-58976.
-
-    if (isOrderFinalized())
-    {
-      throw new RuntimeException(String.format("Impossible to submit the order, Order is in state %s", orderState));
-    }
-
-    if (!payments.isEqualOrOverAmount(totals.getAmount().getAmount()))
-    {
-      throw new RuntimeException("Impossible to submit order, Order is not paid off.");
-    }
-
-    updateState(OrderStateEnum.SUBMITTED);
-
-    // TODO: Perform additional logic (e.g. order preparation, delivery, etc.). For the time being, we just move the order to completed state here.
-    updateState(OrderStateEnum.COMPLETED);
-
-  }
-
-  public void updateMetadata()
-  {
-    this.metadata = metadata.modified();
-  }
-
-  private void updateState(OrderStateEnum state)
-  {
-    this.orderState = state;
   }
 }

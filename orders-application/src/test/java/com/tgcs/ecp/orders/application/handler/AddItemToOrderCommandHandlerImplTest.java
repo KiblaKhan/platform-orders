@@ -1,5 +1,6 @@
 package com.tgcs.ecp.orders.application.handler;
 
+import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
@@ -43,7 +44,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
         .builder().orderId("123").entityVersion(1).itemId("item1").quantity(BigDecimal.ONE)
         .build();
 
-    assertThrows(RuntimeException.class, () -> handler.execute(request));
+    assertThrows(EcpException.class, () -> handler.execute(request));
   }
 
   @Test

@@ -1,5 +1,6 @@
 package com.tgcs.ecp.orders.application.handler;
 
+import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.orders.api.query.GetOrderQuery;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
@@ -56,7 +57,7 @@ public class GetOrderQueryHandlerImplTest extends BaseHandlerTest
         .orderId("123")
         .build();
 
-    assertThrows(RuntimeException.class, () -> handler.execute(request));
+    assertThrows(NotFoundException.class, () -> handler.execute(request));
   }
 
 }

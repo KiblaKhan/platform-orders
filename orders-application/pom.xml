@@ -45,6 +45,12 @@
       <artifactId>framework-testing</artifactId>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>com.tgcs.ecp.service</groupId>
+      <artifactId>orders-text</artifactId>
+      <version>${project.version}</version>
+      <scope>compile</scope>
+    </dependency>
     <!-- #endregion -->
   </dependencies>
 

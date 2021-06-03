@@ -31,7 +31,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+                $ref: 'common-openapi.yaml#/components/schemas/EcpError'
 
   /orders/{orderId}:
     get:
@@ -60,7 +60,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+                $ref: 'common-openapi.yaml#/components/schemas/EcpError'
 
   /orders/{orderId}/{entityVersion}/cancellation:
     post:
@@ -95,7 +95,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+                $ref: 'common-openapi.yaml#/components/schemas/EcpError'
 
   /orders/{orderId}/{entityVersion}/items:
     post:
@@ -138,7 +138,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+                $ref: 'common-openapi.yaml#/components/schemas/EcpError'
 
   /orders/{orderId}/{entityVersion}/items/{orderItemId}/void:
     post:
@@ -180,7 +180,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+                $ref: 'common-openapi.yaml#/components/schemas/EcpError'
 
   /orders/{orderId}/{entityVersion}/items/{orderItemId}/quantity:
     post:
@@ -228,7 +228,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+                $ref: 'common-openapi.yaml#/components/schemas/EcpError'
 
   /orders/{orderId}/{entityVersion}/items/{orderItemId}/unit-price:
     post:
@@ -276,7 +276,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+                $ref: 'common-openapi.yaml#/components/schemas/EcpError'
 
   /orders/{orderId}/{entityVersion}/payments:
     post:
@@ -318,7 +318,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+                $ref: 'common-openapi.yaml#/components/schemas/EcpError'
 
   /orders/{orderId}/{entityVersion}/payments/{orderPaymentId}/void:
     post:
@@ -359,7 +359,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+                $ref: 'common-openapi.yaml#/components/schemas/EcpError'
 
   /orders/{orderId}/{entityVersion}/submit:
     post:
@@ -394,7 +394,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: 'common-openapi.yaml#/components/schemas/ErrorContainer'
+                $ref: 'common-openapi.yaml#/components/schemas/EcpError'
 
 components:
   securitySchemes:

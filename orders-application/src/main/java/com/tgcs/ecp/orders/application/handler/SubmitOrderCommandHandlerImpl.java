@@ -1,11 +1,13 @@
 package com.tgcs.ecp.orders.application.handler;
 
+import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.orders.api.command.SubmitOrderCommand;
 import com.tgcs.ecp.orders.api.command.SubmitOrderCommandResponse;
 import com.tgcs.ecp.orders.api.handler.SubmitOrderCommandHandler;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
+import com.tgcs.ecp.orders.text.OrdersText;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,18 +28,15 @@ public class SubmitOrderCommandHandlerImpl implements SubmitOrderCommandHandler
   public SubmitOrderCommandResponse execute(SubmitOrderCommand command)
   {
     var order = repository
-            .findById(new OrderId(command.getOrderId()), command.getEntityVersion())
-            .orElseThrow(() -> {
-              logger.error(String.format("Order %s not found.", command.getOrderId()));
-              throw new RuntimeException(String.format("Order %s not found.", command.getOrderId()));
-            });
+        .findById(new OrderId(command.getOrderId()), command.getEntityVersion())
+        .orElseThrow(() -> new NotFoundException(OrdersText.orderNotFound(command.getOrderId())));
 
     order.submitOrder();
 
     var persistedOrder = repository.save(order);
 
     return SubmitOrderCommandResponse.builder()
-            .orderDto(mapper.convertToDto(persistedOrder))
-            .build();
+        .orderDto(mapper.convertToDto(persistedOrder))
+        .build();
   }
 }

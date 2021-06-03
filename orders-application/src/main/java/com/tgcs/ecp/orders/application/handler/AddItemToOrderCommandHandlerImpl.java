@@ -1,5 +1,6 @@
 package com.tgcs.ecp.orders.application.handler;
 
+import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommandResponse;
 import com.tgcs.ecp.orders.api.handler.AddItemToOrderCommandHandler;
@@ -7,6 +8,7 @@ import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
+import com.tgcs.ecp.orders.text.OrdersText;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,11 +31,8 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
   public AddItemToOrderCommandResponse execute(AddItemToOrderCommand command)
   {
     var order = repository
-            .findById(new OrderId(command.getOrderId()), command.getEntityVersion())
-            .orElseThrow(() -> {
-              logger.error(String.format("Order %s not found.", command.getOrderId()));
-              throw new RuntimeException(String.format("Order %s not found.", command.getOrderId()));
-            });
+        .findById(new OrderId(command.getOrderId()), command.getEntityVersion())
+        .orElseThrow(() -> new NotFoundException(OrdersText.orderNotFound(command.getOrderId())));
 
     var orderItem = orderItemFactory.create(command.getItemId(), command.getQuantity());
 

@@ -1,9 +1,11 @@
 package com.tgcs.ecp.orders.gateways.service;
 
+import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.valueobjects.NLSText;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 import com.tgcs.ecp.orders.domain.valueobjects.TranslationText;
+import com.tgcs.ecp.orders.text.OrdersText;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -16,7 +18,7 @@ public class DummyTenderServiceImpl implements TenderService
   {
     if (tenderId.equals("999"))
     {
-      throw new RuntimeException("Tender not found!");
+      throw new NotFoundException(OrdersText.tenderNotFound(tenderId));
     }
 
     Map<String, TranslationText> defaultText = new HashMap<>();

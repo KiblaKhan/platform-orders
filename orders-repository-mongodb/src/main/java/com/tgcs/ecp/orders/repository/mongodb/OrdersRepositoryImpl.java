@@ -1,5 +1,6 @@
 package com.tgcs.ecp.orders.repository.mongodb;
 
+import com.tgcs.ecp.framework.common.exception.IdempotencyException;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
@@ -60,7 +61,7 @@ public class OrdersRepositoryImpl implements OrdersRepository
       {
         String error = "Idempotency error, order is at a different version";
         logger.error(error);
-        throw new RuntimeException(error);
+        throw new IdempotencyException();
       }
 
       order.updateMetadata();

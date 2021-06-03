@@ -1,5 +1,6 @@
 package com.tgcs.ecp.orders.domain.aggregate;
 
+import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
@@ -54,7 +55,7 @@ public class OrderTest
 
     var od = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
 
-    assertThrows(RuntimeException.class, () -> order.addOrderItem(od));
+    assertThrows(EcpException.class, () -> order.addOrderItem(od));
   }
 
   @Test
@@ -104,7 +105,7 @@ public class OrderTest
     var od2 = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
 
     order.addOrderItem(od1);
-    assertThrows(RuntimeException.class, () -> order.addOrderItem(od2));
+    assertThrows(EcpException.class, () -> order.addOrderItem(od2));
   }
 
   @Test
@@ -124,7 +125,7 @@ public class OrderTest
 
     var od = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
 
-    assertThrows(RuntimeException.class, () -> order.addOrderPayment(od));
+    assertThrows(EcpException.class, () -> order.addOrderPayment(od));
   }
 
   @Test
@@ -168,7 +169,7 @@ public class OrderTest
     var od2 = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
 
     order.addOrderPayment(od1);
-    assertThrows(RuntimeException.class, () -> order.addOrderPayment(od2));
+    assertThrows(EcpException.class, () -> order.addOrderPayment(od2));
   }
 
   @Test
@@ -202,21 +203,14 @@ public class OrderTest
                     .build())
             .build();
 
-    assertThrows(RuntimeException.class, () -> order.submitOrder());
+    assertThrows(EcpException.class, () -> order.submitOrder());
   }
 
   @Test
   public void submitOrderAlreadyFinalized()
   {
     var order = Order.newBuilder().orderId("123").orderState(OrderStateEnum.COMPLETED).build();
-    assertThrows(RuntimeException.class, () -> order.submitOrder());
-  }
-
-  @Test
-  public void submitNullOrder()
-  {
-    Order order = null;
-    assertThrows(RuntimeException.class, () -> order.submitOrder());
+    assertThrows(EcpException.class, () -> order.submitOrder());
   }
 
   @Test

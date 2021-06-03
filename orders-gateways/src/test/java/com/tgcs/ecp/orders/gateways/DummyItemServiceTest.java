@@ -1,8 +1,10 @@
 package com.tgcs.ecp.orders.gateways;
 
 import com.tgcs.ecp.framework.common.StringIdGenerator;
+import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
+import com.tgcs.ecp.orders.text.OrdersText;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -39,9 +41,9 @@ public class DummyItemServiceTest
     {
       CatalogItem item = itemService.getItem("999");
       Assertions.fail("Exception was not thrown");
-    } catch (Exception ex)
+    } catch (NotFoundException ex)
     {
-      assertEquals("Item not found!", ex.getMessage());
+      assertEquals(OrdersText.itemNotFound("999").toString(), ex.getMessage());
     }
   }
 }

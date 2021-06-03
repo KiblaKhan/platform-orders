@@ -1,5 +1,6 @@
 package com.tgcs.ecp.orders.application.handler;
 
+import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.orders.api.command.SubmitOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
@@ -35,7 +36,7 @@ public class SubmitOrderCommandHandlerImplTest extends BaseHandlerTest
             .entityVersion(1)
             .build();
 
-    assertThrows(RuntimeException.class, () -> handler.execute(request));
+    assertThrows(NotFoundException.class, () -> handler.execute(request));
   }
 
   @Test

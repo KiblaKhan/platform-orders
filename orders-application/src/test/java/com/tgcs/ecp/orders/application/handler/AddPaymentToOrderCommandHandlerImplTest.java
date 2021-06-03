@@ -1,5 +1,6 @@
 package com.tgcs.ecp.orders.application.handler;
 
+import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
@@ -148,6 +149,6 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
             .build();
 
     when(repository.findById(any())).thenReturn(Optional.empty());
-    assertThrows(RuntimeException.class, () -> handler.execute(request));
+    assertThrows(NotFoundException.class, () -> handler.execute(request));
   }
 }

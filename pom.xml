@@ -63,6 +63,7 @@
     <module>orders-service</module>
     <module>orders-mapper</module>
     <module>orders-gateways</module>
+    <module>orders-text</module>
   </modules>
 
 </project>

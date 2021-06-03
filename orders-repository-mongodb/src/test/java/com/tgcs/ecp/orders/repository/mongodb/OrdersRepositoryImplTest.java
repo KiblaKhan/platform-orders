@@ -1,5 +1,6 @@
 package com.tgcs.ecp.orders.repository.mongodb;
 
+import com.tgcs.ecp.framework.common.exception.IdempotencyException;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.PriceService;
@@ -114,7 +115,7 @@ public class OrdersRepositoryImplTest
             .metadata(Metadata.newBuilder().entityVersion(999).build())
             .build();
 
-    assertThrows(RuntimeException.class, () -> repository.save(finalOrder));
+    assertThrows(IdempotencyException.class, () -> repository.save(finalOrder));
   }
 
   @Test

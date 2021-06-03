@@ -34,6 +34,8 @@ import java.math.BigDecimal;
 import static com.tgcs.ecp.testing.EcpDockerImage.MONGO;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.testcontainers.containers.Network.newNetwork;
 
 @Testcontainers
@@ -48,8 +50,8 @@ public class OrdersServiceApplicationIT
 
   @Container()
   public static final MongoDBContainer mongo = new MongoDBContainer(MONGO.getDockerImageName())
-          .withNetwork(network)
-          .withNetworkAliases(mongoContainer);
+      .withNetwork(network)
+      .withNetworkAliases(mongoContainer);
 
   @Rule
   public static final GenericContainer appContainer = new GenericContainer("orders:latest")
@@ -94,6 +96,19 @@ public class OrdersServiceApplicationIT
     assertNotNull(orderSubmitted);
   }
 
+  @Test
+  public void orderInteractionFailuresIT() throws Exception
+  {
+    getOrderThatDoesNotExist();
+
+    var newOrder = createNewOrder();
+
+    addItemIdempotencyFailure(newOrder);
+
+    var submittedOrder = submitOrder(newOrder);
+    orderDoubleSubmitFailure(submittedOrder);
+  }
+
   private OrderDto createNewOrder() throws Exception
   {
     var createCommand = CreateOrderCommand.builder().build();
@@ -106,6 +121,45 @@ public class OrdersServiceApplicationIT
     assertNotNull(orderDto.getMetadata());
 
     return orderDto;
+  }
+
+  @Test
+  private void orderDoubleSubmitFailure(OrderDto orderDto) throws Exception
+  {
+    var submitOrderCommand = SubmitOrderCommand.builder()
+        .orderId(orderDto.getOrderId())
+        .entityVersion(orderDto.getMetadata().getEntityVersion())
+        .build();
+
+    try
+    {
+      var submitOrderCommandResponse = (SubmitOrderCommandResponse) client.dispatch(submitOrderCommand).get();
+      fail("Should have failed");
+    } catch (Exception exception)
+    {
+      assertTrue(exception.getMessage().contains("400"));
+    }
+
+  }
+
+  private void addItemIdempotencyFailure(OrderDto orderDto) throws Exception
+  {
+    var addItemCommand = AddItemToOrderCommand.builder()
+        .orderId(orderDto.getOrderId())
+        .itemId("123")
+        .entityVersion(orderDto.getMetadata().getEntityVersion() + 123)
+        .quantity(BigDecimal.ONE)
+        .build();
+
+    try
+    {
+      var addResponse = (AddItemToOrderCommandResponse) client.dispatch(addItemCommand).get();
+      fail("Should have failed");
+    } catch (Exception exception)
+    {
+      // TODO: this should actually return a 409 (Conflict), will be addressed in story B-62882.
+      assertTrue(exception.getMessage().contains("404"));
+    }
   }
 
   private OrderDto addItem(OrderDto orderDto, String itemId, BigDecimal quantity) throws Exception
@@ -137,14 +191,14 @@ public class OrdersServiceApplicationIT
   private OrderDto addPayment(OrderDto orderDto, String tenderId, BigDecimal authorizedAmount) throws Exception
   {
     var addPaymentCommand = AddPaymentToOrderCommand.builder()
-            .orderId(orderDto.getOrderId())
-            .tenderId(tenderId)
-            .authorizedAmount(CurrencyAmountDto.builder()
-                    .currencyCode("EUR")
-                    .amount(authorizedAmount)
-                    .build())
-            .entityVersion(orderDto.getMetadata().getEntityVersion())
-            .build();
+        .orderId(orderDto.getOrderId())
+        .tenderId(tenderId)
+        .authorizedAmount(CurrencyAmountDto.builder()
+            .currencyCode("EUR")
+            .amount(authorizedAmount)
+            .build())
+        .entityVersion(orderDto.getMetadata().getEntityVersion())
+        .build();
 
     var addResponse = (AddPaymentToOrderCommandResponse) client.dispatch(addPaymentCommand).get();
 
@@ -174,17 +228,34 @@ public class OrdersServiceApplicationIT
     return getOrderResponse.getOrderDto();
   }
 
+  private void getOrderThatDoesNotExist() throws Exception
+  {
+    var getOrderQuery = GetOrderQuery.builder()
+        .orderId("does-not-exist")
+        .build();
+
+    try
+    {
+      var getOrderResponse = (GetOrderQueryResponse) client.dispatch(getOrderQuery).get();
+      fail("Should have failed");
+    } catch (Exception exception)
+    {
+      assertTrue(exception.getMessage().contains("404"));
+    }
+
+  }
+
   private OrderDto submitOrder(OrderDto orderDto) throws Exception
   {
     var submitOrderCommand = SubmitOrderCommand.builder()
-            .orderId(orderDto.getOrderId())
-            .entityVersion(orderDto.getMetadata().getEntityVersion())
-            .build();
+        .orderId(orderDto.getOrderId())
+        .entityVersion(orderDto.getMetadata().getEntityVersion())
+        .build();
 
     var submitOrderCommandResponse = (SubmitOrderCommandResponse) client.dispatch(submitOrderCommand).get();
     assertNotNull(submitOrderCommandResponse);
 
-    return  submitOrderCommandResponse.getOrderDto();
+    return submitOrderCommandResponse.getOrderDto();
 
   }
 
