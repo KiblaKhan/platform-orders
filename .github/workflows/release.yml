@@ -56,7 +56,7 @@ jobs:
         id: github_release
         uses: mikepenz/release-changelog-builder-action@v1
         with:
-          configuration: ".github/workflows/changelog/release-changelog-config.json"
+          configuration: ".github/workflows/templates/release-changelog-config.json"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
