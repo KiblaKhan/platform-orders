@@ -11,4 +11,4 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          public-key-location: classpath:tgcs-ecp-sigin.pub
+          public-key-location: classpath:tgcs-ecp-signing.pub
