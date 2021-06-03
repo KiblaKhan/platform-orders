@@ -1,10 +1,8 @@
 package com.tgcs.ecp.orders.application.handler;
 
 import com.tgcs.ecp.framework.common.exception.NotFoundException;
-import com.tgcs.ecp.domain.common.valueobjects.Metadata;
 import com.tgcs.ecp.orders.api.command.SubmitOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
-import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
