@@ -55,6 +55,7 @@ public class OrdersServiceApplicationIT
 
   @Rule
   public static final GenericContainer appContainer = new GenericContainer("orders:latest")
+      .withEnv("JAVA_OPTIONS", "-Dspring.profiles.active=noAuthentication")
       .withNetwork(network);
 
   @Autowired
