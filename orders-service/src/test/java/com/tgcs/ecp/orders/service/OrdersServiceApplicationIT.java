@@ -55,7 +55,6 @@ public class OrdersServiceApplicationIT
 
   @Rule
   public static final GenericContainer appContainer = new GenericContainer("orders:latest")
-      .withEnv("JAVA_OPTIONS", "-Dspring.profiles.active=noAuthentication")
       .withNetwork(network);
 
   @Autowired
@@ -68,6 +67,7 @@ public class OrdersServiceApplicationIT
     mongo.start();
 
     appContainer.addEnv("spring.data.mongodb.host", mongoContainer);
+    appContainer.addEnv("spring.profiles.active", "noAuthentication");
     appContainer.waitingFor(Wait.forHealthcheck());
     appContainer.start();
     registry.add("ecp.orders.client.port", appContainer.getMappedPort(8080)::intValue);
