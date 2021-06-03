@@ -1,5 +1,8 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
+import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
+import com.tgcs.ecp.domain.common.valueobjects.TranslationText;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -36,11 +39,11 @@ public class CatalogItemTest
 
     Map<String, TranslationText> itemDescriptions = new HashMap<>();
     itemDescriptions.put(enLocale, TranslationText.newBuilder().locale(enLocale).text(itemUnitDescription).build());
-    NLSText itemDescription = NLSText.newBuilder().translations(itemDescriptions).build();
+    MultilingualText itemDescription = MultilingualText.newBuilder().translations(itemDescriptions).build();
 
     Map<String, TranslationText> uomDescriptions = new HashMap<>();
     uomDescriptions.put(enLocale, TranslationText.newBuilder().locale(enLocale).text(uomUnitDescription).build());
-    NLSText uomDescription = NLSText.newBuilder().translations(uomDescriptions).build();
+    MultilingualText uomDescription = MultilingualText.newBuilder().translations(uomDescriptions).build();
 
     List<String> aliases = List.of("ciao", "pizza", "test");
     var priceChangeMaxAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN);
@@ -52,7 +55,7 @@ public class CatalogItemTest
 
     assertNull(catalogItem.getCatalogId());
     assertNull(catalogItem.getItemId());
-    assertEquals(NLSText.class, catalogItem.getDescription().getClass());
+    assertEquals(MultilingualText.class, catalogItem.getDescription().getClass());
     assertNotNull(catalogItem.getAliases());
     assertFalse(catalogItem.isQuantityRequired());
     assertFalse(catalogItem.isQuantityAllowed());
@@ -60,7 +63,7 @@ public class CatalogItemTest
     assertEquals(BigDecimal.TEN, catalogItem.getMaximumQuantity());
     assertFalse(catalogItem.isQuantityChangeAllowed());
     assertEquals(UnitOfMeasure.class, catalogItem.getSalesUnitOfMeasure().getClass());
-    assertEquals(NLSText.class, catalogItem.getSalesUnitOfMeasure().getDescription().getClass());
+    assertEquals(MultilingualText.class, catalogItem.getSalesUnitOfMeasure().getDescription().getClass());
     assertFalse(catalogItem.isPriceEntryRequired());
     assertFalse(catalogItem.isPriceChangeAllowed());
     assertEquals(CurrencyAmount.class, catalogItem.getPriceChangeMaximumAmount().getClass());

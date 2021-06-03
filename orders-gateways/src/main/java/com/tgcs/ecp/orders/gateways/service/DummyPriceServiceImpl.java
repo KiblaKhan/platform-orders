@@ -1,7 +1,7 @@
 package com.tgcs.ecp.orders.gateways.service;
 
+import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.api.PriceService;
-import com.tgcs.ecp.orders.domain.valueobjects.CurrencyAmount;
 
 import java.math.BigDecimal;
 import java.util.Currency;

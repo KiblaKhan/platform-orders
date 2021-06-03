@@ -599,7 +599,7 @@ components:
         description:
           type: object
           additionalProperties:
-            $ref: 'common-openapi.yaml#/components/schemas/NLSText'
+            $ref: 'common-openapi.yaml#/components/schemas/MultilingualText'
         aliases:
           type: array
           description: >
@@ -667,7 +667,7 @@ components:
         description:
           type: object
           additionalProperties:
-            $ref: 'common-openapi.yaml#/components/schemas/NLSText'
+            $ref: 'common-openapi.yaml#/components/schemas/MultilingualText'
         currencyCode:
           type: string
           description: currency code in ISO 4217

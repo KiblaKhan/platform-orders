@@ -1,10 +1,10 @@
 package com.tgcs.ecp.orders.gateways.service;
 
 import com.tgcs.ecp.framework.common.exception.NotFoundException;
+import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
+import com.tgcs.ecp.domain.common.valueobjects.TranslationText;
 import com.tgcs.ecp.orders.domain.api.TenderService;
-import com.tgcs.ecp.orders.domain.valueobjects.NLSText;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
-import com.tgcs.ecp.orders.domain.valueobjects.TranslationText;
 import com.tgcs.ecp.orders.text.OrdersText;
 
 import java.util.HashMap;
@@ -28,7 +28,7 @@ public class DummyTenderServiceImpl implements TenderService
     return Tender.newBuilder()
             .tenderId(tenderId)
             .currencyCode("EUR")
-            .description(NLSText.newBuilder().translations(defaultText).build())
+            .description(MultilingualText.newBuilder().translations(defaultText).build())
             .build();
   }
 }

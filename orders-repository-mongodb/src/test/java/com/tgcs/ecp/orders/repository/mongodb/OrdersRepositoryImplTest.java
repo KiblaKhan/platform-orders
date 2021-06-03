@@ -6,7 +6,7 @@ import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
-import com.tgcs.ecp.orders.domain.valueobjects.Metadata;
+import com.tgcs.ecp.domain.common.valueobjects.Metadata;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import com.tgcs.ecp.spring.mongodb.MongoStringIdGeneratorImpl;
 import org.junit.jupiter.api.Test;
