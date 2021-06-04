@@ -45,6 +45,11 @@
       <groupId>com.tgcs.ecp.platform</groupId>
       <artifactId>framework-openapi</artifactId>
     </dependency>
+    <dependency>
+      <groupId>com.tgcs.ecp.platform</groupId>
+      <artifactId>common-openapi</artifactId>
+      <version>${ecp-common-openapi.version}</version>
+    </dependency>
   </dependencies>
 
   <build>

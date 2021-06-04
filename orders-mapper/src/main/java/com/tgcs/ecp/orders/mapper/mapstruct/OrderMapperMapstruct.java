@@ -2,6 +2,8 @@ package com.tgcs.ecp.orders.mapper.mapstruct;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
+import com.tgcs.ecp.model.common.CurrencyAmountDto;
+import com.tgcs.ecp.model.common.MultilingualTextDto;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
@@ -9,9 +11,7 @@ import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
-import com.tgcs.ecp.orders.model.CurrencyAmountDto;
 import com.tgcs.ecp.orders.model.ItemDto;
-import com.tgcs.ecp.orders.model.MultilingualTextDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.orders.model.OrderItemDto;
 import com.tgcs.ecp.orders.model.OrderPaymentDto;
