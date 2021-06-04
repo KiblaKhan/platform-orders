@@ -1,3 +1,14 @@
 logging:
   level:
     root: info
+ecp:
+  security:
+    jwt:
+      resource: ecp-service
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          public-key-location: classpath:tgcs-ecp-signing.pub

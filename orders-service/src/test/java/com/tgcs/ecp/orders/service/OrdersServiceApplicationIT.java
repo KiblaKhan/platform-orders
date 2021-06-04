@@ -67,6 +67,7 @@ public class OrdersServiceApplicationIT
     mongo.start();
 
     appContainer.addEnv("spring.data.mongodb.host", mongoContainer);
+    appContainer.addEnv("spring.profiles.active", "noAuthentication");
     appContainer.waitingFor(Wait.forHealthcheck());
     appContainer.start();
     registry.add("ecp.orders.client.port", appContainer.getMappedPort(8080)::intValue);
