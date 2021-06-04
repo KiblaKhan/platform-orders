@@ -1,10 +1,10 @@
 package com.tgcs.ecp.orders.repository.mongodb;
 
 import com.tgcs.ecp.framework.common.exception.IdempotencyException;
+import com.tgcs.ecp.model.common.MetadataDto;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
-import com.tgcs.ecp.orders.model.MetadataDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.slf4j.Logger;

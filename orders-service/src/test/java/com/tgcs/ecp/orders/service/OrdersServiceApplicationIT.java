@@ -1,5 +1,6 @@
 package com.tgcs.ecp.orders.service;
 
+import com.tgcs.ecp.model.common.CurrencyAmountDto;
 import com.tgcs.ecp.orders.api.client.http.config.OrdersClientGeneratedAutoConfig;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommandResponse;
@@ -12,7 +13,6 @@ import com.tgcs.ecp.orders.api.command.SubmitOrderCommandResponse;
 import com.tgcs.ecp.orders.api.query.GetOrderQuery;
 import com.tgcs.ecp.orders.api.query.GetOrderQueryResponse;
 import com.tgcs.ecp.orders.client.OrdersClient;
-import com.tgcs.ecp.orders.model.CurrencyAmountDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import org.junit.Rule;
 import org.junit.jupiter.api.Test;

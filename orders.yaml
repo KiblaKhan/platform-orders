@@ -8,6 +8,7 @@ info:
   version: 1.0.0
   title: Orders Service
   x-ecp-application-service: Orders
+  x-ecp-model-package: com.tgcs.orders.model
   x-ecp-root-aggregates:
     - Order
 paths:
