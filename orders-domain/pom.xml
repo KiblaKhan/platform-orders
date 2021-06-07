@@ -42,7 +42,8 @@
     <dependency>
       <groupId>com.tgcs.ecp.service</groupId>
       <artifactId>orders-text</artifactId>
-      <version>${project.version}</version>
+      <!-- todo move version to parent -->
+      <version>${revision}</version>
       <scope>compile</scope>
     </dependency>
       <!--#endregion-->

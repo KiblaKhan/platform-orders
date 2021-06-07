@@ -19,4 +19,48 @@
         </dependency>
     </dependencies>
 
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>com.tgcs.ecp.tools</groupId>
+                <artifactId>errorcodes-generator-maven-plugin</artifactId>
+                <version>0.0.1-SNAPSHOT</version>
+                <configuration>
+                    <outputDir>orders-text/target/generated-sources</outputDir>
+                    <ecpPackage>com.tgcs.ecp.orders.text</ecpPackage>
+                    <ecpServiceName>Orders</ecpServiceName>
+                    <inputFile>${project.basedir}/../errorcodes.yaml</inputFile>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>generate-error-codes</id>
+                        <goals>
+                            <goal>generate-error-codes</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <!-- todo move version to parent, or even better, do this in our plugin! -->
+                <version>3.2.0</version>
+                <executions>
+                    <execution>
+                        <id>add-source</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${project.build.directory}/generated-sources/</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
 </project>
