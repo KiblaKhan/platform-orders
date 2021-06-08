@@ -22,13 +22,13 @@
     <build>
         <plugins>
             <plugin>
-                <groupId>com.tgcs.ecp.tools</groupId>
-                <artifactId>errorcodes-generator-maven-plugin</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
+                <groupId>com.tgcs.ecp.platform</groupId>
+                <artifactId>framework-text-generator-maven-plugin</artifactId>
+                <version>${ecp-framework.version}</version>
                 <configuration>
                     <outputDir>orders-text/target/generated-sources</outputDir>
                     <ecpPackage>com.tgcs.ecp.orders.text</ecpPackage>
-                    <ecpServiceName>Orders</ecpServiceName>
+                    <ecpServiceName>orders</ecpServiceName>
                     <inputFile>${project.basedir}/../errorcodes.yaml</inputFile>
                 </configuration>
                 <executions>
@@ -44,7 +44,7 @@
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>build-helper-maven-plugin</artifactId>
                 <!-- todo move version to parent, or even better, do this in our plugin! -->
-                <version>3.2.0</version>
+                <version>${plugin.build-helper-maven.version}</version>
                 <executions>
                     <execution>
                         <id>add-source</id>
