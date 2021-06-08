@@ -16,6 +16,7 @@ public class OrdersMapperAutoConfig
   @Bean
   CommonMapper commonMapper()
   {
+    logger.debug("Create Common Mapper");
     return new CommonMapper();
   }
 
