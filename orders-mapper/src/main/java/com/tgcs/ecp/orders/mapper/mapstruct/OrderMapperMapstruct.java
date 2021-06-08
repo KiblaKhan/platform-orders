@@ -14,17 +14,13 @@ import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.orders.model.OrderItemDto;
 import com.tgcs.ecp.orders.model.OrderPaymentDto;
+import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.NullValueMappingStrategy;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Currency;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 
 @Mapper(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT, uses = CatalogItemMapper.class)
 public interface OrderMapperMapstruct extends OrderMapper
@@ -164,61 +160,6 @@ public interface OrderMapperMapstruct extends OrderMapper
 
   // endregion
 
-  //region utility methods for CurrencyAmount
-  default CurrencyAmount mapFromDto(CurrencyAmountDto amountDto)
-  {
-    return new CurrencyAmount(Currency.getInstance(!Objects.isNull(amountDto.getCurrencyCode()) ? amountDto.getCurrencyCode() : "EUR"),
-            amountDto.getAmount());
-  }
 
-  default CurrencyAmountDto mapToDto(CurrencyAmount amount)
-  {
-    return CurrencyAmountDto.builder()
-            .currencyCode(amount.getCurrency().getCurrencyCode())
-            .amount(amount.getAmount())
-            .build();
-  }
-
-  @Mapping(target = "scale", ignore = true)
-  default BigDecimal map(CurrencyAmount value)
-  {
-    return (value != null) ? value.getAmount() : null;
-  }
-
-
-  default CurrencyAmount map(BigDecimal value)
-  {
-    return (value != null) ? new CurrencyAmount(Currency.getInstance("EUR"), value) : new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
-  }
-
-
-  //endregion
-
-  // region MultilingualText
-
-  default Map<String, MultilingualTextDto> mapNlsToDto(MultilingualText value)
-  {
-    var map =  new HashMap<String, MultilingualTextDto>();
-
-    if (value != null)
-    {
-      value.getTranslations()
-              .forEach((k, v) -> map.put(k, MultilingualTextDto.builder().text(v.getText()).languageCode(v.getLocale()).build()));
-    }
-
-    return map;
-  }
-
-  default MultilingualText mapNlsDtoToNls(Map<String, MultilingualTextDto> value)
-  {
-    var response = MultilingualText.newBuilder().build();
-
-    value.forEach((k, v) -> response.addTranslation(v.getLanguageCode(), v.getText()));
-
-    return response;
-  }
-
-
-  //endregion
 
 }
