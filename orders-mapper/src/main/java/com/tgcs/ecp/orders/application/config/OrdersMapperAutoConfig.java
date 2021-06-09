@@ -14,13 +14,6 @@ public class OrdersMapperAutoConfig
   private static final Logger logger = LoggerFactory.getLogger(OrdersMapperAutoConfig.class);
 
   @Bean
-  CommonMapper commonMapper()
-  {
-    logger.debug("Create Common Mapper");
-    return new CommonMapper();
-  }
-
-  @Bean
   OrderMapper orderMapper(CommonMapper commonMapper)
   {
     logger.debug("Create Order Mapper");
