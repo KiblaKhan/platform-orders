@@ -2,8 +2,8 @@ package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.domain.core.AbstractEntity;
+import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
-import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 
 import java.math.BigDecimal;
@@ -99,7 +99,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     private Builder()
     {
       this.orderItemId = null;
-      this.catalogItem = CatalogItem.newBuilder().build();
+      this.catalogItem = null;
       this.unitPrice = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
       // Shouldn't we init this with ONE?
       this.quantity = BigDecimal.ZERO;

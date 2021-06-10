@@ -20,6 +20,16 @@
       <artifactId>orders-api</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <dependency>
+      <groupId>com.tgcs.ecp.service</groupId>
+      <artifactId>items-api</artifactId>
+      <version>${ecp-items.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.tgcs.ecp.service</groupId>
+      <artifactId>items-mapper</artifactId>
+      <version>${ecp-items.version}</version>
+    </dependency>
     <!--#endregion-->
     <!-- #region ECP Framework-->
     <dependency>

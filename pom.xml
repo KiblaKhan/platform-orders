@@ -25,6 +25,7 @@
     <openapi.build.directory>${project.build.directory}/generated-openapi</openapi.build.directory>
     <ecp-dependencies-bom.version>${revision}</ecp-dependencies-bom.version>
     <ecp-framework.version>${revision}</ecp-framework.version>
+    <ecp-items.version>${revision}</ecp-items.version>
     <ecp-common-openapi.version>${revision}</ecp-common-openapi.version>
   </properties>
 

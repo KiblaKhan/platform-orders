@@ -1,6 +1,6 @@
 package com.tgcs.ecp.orders.domain.api;
 
-import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
+import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 
 public interface ItemService
 {

@@ -2,25 +2,26 @@ package com.tgcs.ecp.orders.domain.factory;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.framework.common.StringIdGenerator;
+import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.api.ItemService;
-import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
-import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
 import java.util.Objects;
 
 public class OrderItemFactoryImpl implements OrderItemFactory
 {
+  private static final Logger logger = LoggerFactory.getLogger(OrderItemFactoryImpl.class);
+
   private final StringIdGenerator stringIdGenerator;
   private final ItemService itemService;
-  private final PriceService priceService;
 
-  public OrderItemFactoryImpl(StringIdGenerator stringIdGenerator, ItemService itemService, PriceService priceService)
+  public OrderItemFactoryImpl(StringIdGenerator stringIdGenerator, ItemService itemService)
   {
     this.stringIdGenerator = stringIdGenerator;
     this.itemService = itemService;
-    this.priceService = priceService;
   }
 
   public OrderItem create(String itemId)
@@ -32,14 +33,13 @@ public class OrderItemFactoryImpl implements OrderItemFactory
   public OrderItem create(String itemId, BigDecimal quantity)
   {
     CatalogItem item = itemService.getItem(itemId);
-    CurrencyAmount amount = priceService.getUnitPrice(itemId);
     var orderItemId = this.stringIdGenerator.generateId();
 
     OrderItem orderItem = OrderItem.newBuilder()
             .orderItemId(orderItemId)
             .catalogItem(item)
             .quantity(Objects.requireNonNull(quantity))
-            .unitPrice(amount)
+            .unitPrice(item.getUnitPrice())
             .build();
 
     return orderItem;

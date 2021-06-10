@@ -2,6 +2,7 @@ package com.tgcs.ecp.orders.mapper.mapstruct;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
+import com.tgcs.ecp.items.mapper.CatalogItemMapper;
 import com.tgcs.ecp.model.common.CurrencyAmountDto;
 import com.tgcs.ecp.model.common.MultilingualTextDto;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
@@ -9,9 +10,7 @@ import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
-import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
-import com.tgcs.ecp.orders.model.ItemDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.orders.model.OrderItemDto;
 import com.tgcs.ecp.orders.model.OrderPaymentDto;
@@ -27,7 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-@Mapper(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
+@Mapper(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT, uses = CatalogItemMapper.class)
 public interface OrderMapperMapstruct extends OrderMapper
 {
   @Mapping(target = "orderId", source = "id.value")
@@ -51,13 +50,51 @@ public interface OrderMapperMapstruct extends OrderMapper
   @Mapping(target = "tender.tenderId", source = "tender.tenderId")
   OrderPayment convertToEntity(OrderPaymentDto payment);
 
-  @Mapping(target = "salesUnitOfMeasure", source = "salesUnitOfMeasure.uom")
-  @Mapping(target = "itemId", source = "itemId.value")
-  @Mapping(target = "catalogId", source = "catalogId.value")
-  ItemDto itemToItemDto(CatalogItem catalogItem);
+  //  @Mapping(target = "salesUnitOfMeasure", source = "salesUnitOfMeasure.uom")
+  //  @Mapping(target = "itemId", source = "id.value")
+  //  @Mapping(target = "catalogId", source = "catalogId.value")
+  //  CatalogItemDto convertToCatalogItemDto(CatalogItem entity);
+  //
+  //  @Mapping(target = "catalogItemId", source = "itemId")
+  //  @Mapping(target = "salesUnitOfMeasure.uom", source = "salesUnitOfMeasure")
+  //  CatalogItem catalogItemDtoToCatalogItem(CatalogItemDto itemDto);
 
-  @Mapping(target = "salesUnitOfMeasure.uom", source = "salesUnitOfMeasure")
-  CatalogItem itemDtoToItem(ItemDto itemDto);
+  //  @Mapping(target = "description", ignore = true)
+  //  UnitOfMeasure stringToUnitOfMeasure(String uom);
+
+  // region linked items
+
+  //  default List<String> mapLinkedItemsToDto(List<ItemLink> linkedItems)
+  //  {
+  //    List<String> linkedItemsDto = new ArrayList<>();
+  //
+  //    if (linkedItems != null)
+  //    {
+  //      for (ItemLink itemLink : linkedItems)
+  //      {
+  //        linkedItemsDto.add(itemLink.getCatalogItemId().getValue());
+  //      }
+  //    }
+  //
+  //    return linkedItemsDto;
+  //  }
+
+
+  //  default List<ItemLink>  mapLinkedItemsFromDto(List<String> linkedItemsDto)
+  //  {
+  //    var linkedItems = new ArrayList<ItemLink>();
+  //
+  //    if (linkedItemsDto != null)
+  //    {
+  //      for (String linkedItem : linkedItemsDto)
+  //      {
+  //        linkedItems.add(ItemLink.newBuilder().catalogItemId(linkedItem).build());
+  //      }
+  //    }
+  //
+  //    return linkedItems;
+  //
+  //  }
 
   // region OrderPayments
 

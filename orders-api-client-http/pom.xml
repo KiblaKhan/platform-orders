@@ -28,6 +28,11 @@
       <artifactId>orders-api</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <dependency>
+      <groupId>com.tgcs.ecp.service</groupId>
+      <artifactId>items-api</artifactId>
+      <version>${ecp-items.version}</version>
+    </dependency>
     <!--#endregion-->
     <!--#region ECP Framework -->
     <dependency>
@@ -59,6 +64,12 @@
                   <groupId>com.tgcs.ecp.platform</groupId>
                   <artifactId>common-openapi</artifactId>
                   <version>${ecp-common-openapi.version}</version>
+                  <overWrite>true</overWrite>
+                </artifactItem>
+                <artifactItem>
+                  <groupId>com.tgcs.ecp.service</groupId>
+                  <artifactId>items-api</artifactId>
+                  <version>${ecp-items.version}</version>
                   <overWrite>true</overWrite>
                 </artifactItem>
               </artifactItems>

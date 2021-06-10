@@ -17,6 +17,14 @@
   </properties>
 
   <dependencies>
+    <!--#region ECP item domain -->
+    <dependency>
+      <groupId>com.tgcs.ecp.service</groupId>
+      <artifactId>items-domain</artifactId>
+      <version>${ecp-items.version}</version>
+    </dependency>
+    <!--#endregion-->
+
     <!--#region ECP Framework -->
     <dependency>
       <groupId>com.tgcs.ecp.platform</groupId>
