@@ -29,13 +29,14 @@
                     <outputDir>orders-text/target/generated-sources</outputDir>
                     <ecpPackage>com.tgcs.ecp.orders.text</ecpPackage>
                     <ecpServiceName>orders</ecpServiceName>
-                    <inputFile>${project.basedir}/../errorcodes.yaml</inputFile>
+                    <inputFile>${project.basedir}/orders-text.yaml</inputFile>
                 </configuration>
                 <executions>
                     <execution>
-                        <id>generate-error-codes</id>
+                        <id>generate-text</id>
+                        <phase>generate-sources</phase>
                         <goals>
-                            <goal>generate-error-codes</goal>
+                            <goal>generate-text</goal>
                         </goals>
                     </execution>
                 </executions>
@@ -43,7 +44,6 @@
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>build-helper-maven-plugin</artifactId>
-                <!-- todo move version to parent, or even better, do this in our plugin! -->
                 <version>${plugin.build-helper-maven.version}</version>
                 <executions>
                     <execution>
