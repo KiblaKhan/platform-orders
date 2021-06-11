@@ -4,12 +4,12 @@ import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.domain.common.valueobjects.Metadata;
 import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
 import com.tgcs.ecp.framework.common.StringIdGenerator;
+import com.tgcs.ecp.items.model.CatalogItemDto;
 import com.tgcs.ecp.model.common.CurrencyAmountDto;
 import com.tgcs.ecp.model.common.MetadataDto;
 import com.tgcs.ecp.model.common.MultilingualTextDto;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.api.ItemService;
-import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
@@ -17,13 +17,12 @@ import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
-import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
+import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 import com.tgcs.ecp.orders.mapper.mapstruct.OrderMapperMapstructImpl;
-import com.tgcs.ecp.orders.model.ItemDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.orders.model.OrderItemDto;
 import com.tgcs.ecp.orders.model.OrderPaymentDto;
@@ -60,7 +59,6 @@ import static org.mockito.Mockito.when;
 @EnableAutoConfiguration
 @MockBeans({
     @MockBean(ItemService.class),
-    @MockBean(PriceService.class),
     @MockBean(TenderService.class)
 })
 @ExtendWith(SpringExtension.class)
@@ -110,7 +108,7 @@ public class OrderMapperTest
   {
     CatalogItem catalogItem = CatalogItem.newBuilder()
         .catalogId(catalogId)
-        .itemId(itemId)
+        .catalogItemId(itemId)
         .description((MultilingualText.newBuilder().build().addTranslation(enLocale, itemDescription)))
         .depositItem(false)
         .blockedForSale(false)
@@ -266,10 +264,17 @@ public class OrderMapperTest
   @Test
   public void convertToEntityTest()
   {
+    var metadataDto = MetadataDto.builder()
+        .entityVersion(2)
+        .modelVersion(modelVersion)
+        .creationTimestamp(dateTime)
+        .lastModificationTimestamp(dateTime)
+        .lastModificationUser(user)
+        .build();
 
-    var itemDto = ItemDto.builder()
+    var itemDto = CatalogItemDto.builder()
         .catalogId(catalogId)
-        .itemId(itemId)
+        .catalogItemId(itemId)
         .description(Map.of(enLocale, MultilingualTextDto.builder().languageCode(enLocale).text(itemDescription).build()))
         .depositItem(false)
         .blockedForSale(false)
@@ -283,6 +288,7 @@ public class OrderMapperTest
         .attributes(additional)
         .salesUnitOfMeasure("PIECE")
         .aliases(alias)
+        .metadata(metadataDto)
         .build();
 
     var taxDto = TaxDto.builder()
@@ -318,14 +324,6 @@ public class OrderMapperTest
         .voided(false)
         .authorizedAmount(CurrencyAmountDto.builder().amount(BigDecimal.valueOf(6)).currencyCode(currencyCode).build())
         .attributes(additional)
-        .build();
-
-    var metadataDto = MetadataDto.builder()
-        .entityVersion(2)
-        .modelVersion(modelVersion)
-        .creationTimestamp(dateTime)
-        .lastModificationTimestamp(dateTime)
-        .lastModificationUser(user)
         .build();
 
     var totalsDto = com.tgcs.ecp.orders.model.OrderTotalDto.builder()
@@ -391,7 +389,7 @@ public class OrderMapperTest
 
     var catalogItem = orderItem.getItem();
     assertEquals(catalogId, catalogItem.getCatalogId().getValue());
-    assertEquals(itemId, catalogItem.getItemId().getValue());
+    assertEquals(itemId, catalogItem.getId().getValue());
     assertNotNull(catalogItem.getDescription().getText(enLocale));
     assertEquals(enLocale, catalogItem.getDescription().getTranslations().get(enLocale).getLocale());
     assertEquals(itemDescription, catalogItem.getDescription().getText(enLocale));

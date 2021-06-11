@@ -2,7 +2,6 @@ package com.tgcs.ecp.orders.domain.config;
 
 import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.orders.domain.api.ItemService;
-import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.factory.OrderFactory;
 import com.tgcs.ecp.orders.domain.factory.OrderFactoryImpl;
@@ -21,10 +20,10 @@ public class OrdersDomainAutoConfig
   private static final Logger logger = LoggerFactory.getLogger(OrdersDomainAutoConfig.class);
 
   @Bean
-  OrderItemFactory orderItemFactory(StringIdGenerator stringIdGenerator, ItemService itemService, PriceService priceService)
+  OrderItemFactory orderItemFactory(StringIdGenerator stringIdGenerator, ItemService itemService)
   {
     logger.debug("Create OrderItemFactory");
-    return new OrderItemFactoryImpl(stringIdGenerator, itemService, priceService);
+    return new OrderItemFactoryImpl(stringIdGenerator, itemService);
   }
 
   @Bean

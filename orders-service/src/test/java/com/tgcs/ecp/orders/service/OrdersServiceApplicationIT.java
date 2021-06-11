@@ -1,6 +1,14 @@
 package com.tgcs.ecp.orders.service;
 
+import com.tgcs.ecp.items.api.client.http.config.ItemsClientGeneratedAutoConfig;
+import com.tgcs.ecp.items.api.client.http.config.ItemsClientProperties;
+import com.tgcs.ecp.items.api.command.CreateOrUpdateCatalogItemCommand;
+import com.tgcs.ecp.items.api.command.CreateOrUpdateCatalogItemCommandResponse;
+import com.tgcs.ecp.items.client.ItemsClient;
+import com.tgcs.ecp.items.model.CatalogItemDto;
 import com.tgcs.ecp.model.common.CurrencyAmountDto;
+import com.tgcs.ecp.model.common.MetadataDto;
+import com.tgcs.ecp.model.common.MultilingualTextDto;
 import com.tgcs.ecp.orders.api.client.http.config.OrdersClientGeneratedAutoConfig;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommandResponse;
@@ -30,6 +38,9 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.Map;
+import java.util.concurrent.ExecutionException;
 
 import static com.tgcs.ecp.testing.EcpDockerImage.MONGO;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,10 +51,11 @@ import static org.testcontainers.containers.Network.newNetwork;
 
 @Testcontainers
 @ExtendWith(SpringExtension.class)
-@SpringBootTest(classes = {OrdersClientGeneratedAutoConfig.class}, webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest(classes = {OrdersClientGeneratedAutoConfig.class, ItemsClientGeneratedAutoConfig.class}, webEnvironment = SpringBootTest.WebEnvironment.NONE)
 public class OrdersServiceApplicationIT
 {
   private static final String mongoContainer = "mongodb";
+  private static final String itemsAlias = "items-service";
 
   @Rule
   public static Network network = newNetwork();
@@ -54,11 +66,26 @@ public class OrdersServiceApplicationIT
       .withNetworkAliases(mongoContainer);
 
   @Rule
-  public static final GenericContainer appContainer = new GenericContainer("orders:latest")
+  public static final GenericContainer itemsContainer = new GenericContainer("ghcr.io/tgcs-ecp/items:0.0.1-SNAPSHOT")
+      .withExposedPorts(8080, 5005)
+      .withEnv("JAVA_OPTS", "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=0.0.0.0:5005")
+      .withNetwork(network)
+      .withNetworkAliases(itemsAlias);
+
+  @Rule
+  public static final GenericContainer appContainer = new GenericContainer("ghcr.io/tgcs-ecp/orders:0.0.1-SNAPSHOT")
+      .withExposedPorts(8080, 5005)
+      .withEnv("JAVA_OPTS", "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=0.0.0.0:5005")
       .withNetwork(network);
 
   @Autowired
   private OrdersClient client;
+
+  @Autowired
+  private ItemsClient itemsClient;
+
+  @Autowired
+  private ItemsClientProperties itemProps;
 
   @DynamicPropertySource
   static void setProperties(DynamicPropertyRegistry registry)
@@ -66,22 +93,36 @@ public class OrdersServiceApplicationIT
     mongo.waitingFor(Wait.forListeningPort());
     mongo.start();
 
+    itemsContainer.addEnv("spring.data.mongodb.host", mongoContainer);
+    itemsContainer.addEnv("spring.profiles.active", "noAuthentication");
+    itemsContainer.addEnv("logging.level.root","TRACE");
+    itemsContainer.waitingFor(Wait.forHealthcheck());
+    itemsContainer.start();
+
     appContainer.addEnv("spring.data.mongodb.host", mongoContainer);
     appContainer.addEnv("spring.profiles.active", "noAuthentication");
+    appContainer.addEnv("ecp.items.client.address", itemsAlias);
+    appContainer.addEnv("logging.level.root","TRACE");
     appContainer.waitingFor(Wait.forHealthcheck());
     appContainer.start();
+
     registry.add("ecp.orders.client.port", appContainer.getMappedPort(8080)::intValue);
+    registry.add("ecp.items.client.port", itemsContainer.getMappedPort(8080)::intValue);
   }
 
   @Test
   public void basicOrderInteractionIT() throws Exception
   {
+    var itemId = "111";
+
+    addCatalogItem(itemId);
+
     var newOrder = createNewOrder();
 
-    var itemId = "111";
     var quantity = new BigDecimal(2);
 
     var orderWithItem = addItem(newOrder, itemId, quantity);
+    assertEquals(new BigDecimal("3.00"),orderWithItem.getItems().get(0).getAmount());
 
     var retrievedOrder = getOrder(orderWithItem.getOrderId());
 
@@ -108,6 +149,34 @@ public class OrdersServiceApplicationIT
 
     var submittedOrder = submitOrder(newOrder);
     orderDoubleSubmitFailure(submittedOrder);
+  }
+
+  private void addCatalogItem(final String catalogItemId) throws ExecutionException, InterruptedException
+  {
+    var newCatalogItemDto = CatalogItemDto.builder()
+        .catalogItemId(catalogItemId)
+        .catalogId("CATALOG_1")
+        .minimumQuantity(new BigDecimal("1"))
+        .maximumQuantity(new BigDecimal("10000"))
+        .salesUnitOfMeasure("EACH")
+        .unitPrice(new BigDecimal("1.50"))
+        .metadata(MetadataDto.builder()
+            .creationTimestamp(OffsetDateTime.now())
+            .modelVersion("0.0.1")
+            .lastModificationUser("TOTO")
+            .lastModificationTimestamp(OffsetDateTime.now())
+            .build())
+        .description(Map.of("default", MultilingualTextDto.builder().text("Item " + catalogItemId).languageCode("default").build()))
+        .build();
+    var createCommand = CreateOrUpdateCatalogItemCommand.builder().catalogItemDto(newCatalogItemDto).build();
+
+    var createResponse = (CreateOrUpdateCatalogItemCommandResponse) itemsClient.dispatch(createCommand).get();
+
+    assertNotNull(createResponse);
+    var createdCatalogItemDto = createResponse.getCatalogItemDto();
+    assertNotNull(createdCatalogItemDto);
+    assertNotNull(createdCatalogItemDto.getMetadata());
+
   }
 
   private OrderDto createNewOrder() throws Exception

@@ -1,7 +1,7 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
-import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
+import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,7 +29,7 @@ public class OrderItemTest
             .orderItemId(itemId)
             .build();
 
-    var catalogItem = CatalogItem.newBuilder().build();
+    var catalogItem = CatalogItem.newBuilder().catalogItemId("item").build();
     var quantity = BigDecimal.TEN;
     // var currency = new CurrencyAmount().setAmount(BigDecimal.ONE);
     var unitPrice = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ONE);

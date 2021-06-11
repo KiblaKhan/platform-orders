@@ -3,11 +3,11 @@ package com.tgcs.ecp.orders.domain.aggregate;
 import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.domain.common.valueobjects.Metadata;
+import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
-import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
@@ -337,7 +337,7 @@ public class OrderTest
   {
     return OrderItem.newBuilder()
             .orderItemId(orderItemId)
-            .catalogItem(CatalogItem.newBuilder().itemId("item").build())
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("item").build())
             .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), unitPrice))
             .quantity(quantity)
             .build();

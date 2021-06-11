@@ -3,12 +3,15 @@ package com.tgcs.ecp.orders.gateways;
 import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.framework.common.exception.NotFoundException;
+import com.tgcs.ecp.items.api.handler.GetCatalogItemQueryHandler;
+import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.mock.mockito.MockBeans;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,7 +21,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @EnableAutoConfiguration
 @ExtendWith(SpringExtension.class)
-@MockBean(StringIdGenerator.class)
+@MockBeans({
+    @MockBean(StringIdGenerator.class),
+    @MockBean(ItemService.class),
+    @MockBean(GetCatalogItemQueryHandler.class)
+})
 public class DummyTenderServiceTest
 {
   @Autowired

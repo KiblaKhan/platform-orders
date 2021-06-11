@@ -44,6 +44,11 @@
       <version>${project.version}</version>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>com.tgcs.ecp.service</groupId>
+      <artifactId>items-api-client-http</artifactId>
+      <version>${ecp-items.version}</version>
+    </dependency>
     <!--#endregion-->
     <!--#region ECP Framework -->
     <dependency>
@@ -196,6 +201,43 @@
 
   <profiles>
     <profile>
+      <id>docker-login</id>
+      <activation>
+        <property>
+          <name>env.CONTAINER_REGISTRY_USER</name>
+        </property>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>docker-login</id> <!-- TEMP: do a docker login in the pre-integration-test phase so integration tests can pull images from the container registry -->
+                <phase>pre-integration-test</phase>
+                <goals>
+                  <goal>exec</goal>
+                </goals>
+                <configuration>
+                  <executable>docker</executable>
+                  <workingDirectory>${project.basedir}</workingDirectory>
+                  <arguments>
+                    <argument>login</argument>
+                    <argument>${container.registry}</argument>
+                    <argument>-u</argument>
+                    <argument>${env.CONTAINER_REGISTRY_USER}</argument>
+                    <argument>-p</argument>
+                    <argument>${env.CONTAINER_REGISTRY_PASSWORD}</argument>
+                  </arguments>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+       </build>
+    </profile>
+    <profile>
       <id>vulnerability-scan</id>
       <build>
         <plugins>
@@ -204,7 +246,7 @@
             <artifactId>exec-maven-plugin</artifactId>
             <executions>
               <execution>
-                <id>trivy-scan</id> <!-- this step assumes that the Trivy image scanning tool is available in the enviroment -->
+                <id>trivy-scan</id> <!-- this step assumes that the Trivy image scanning tool is available in the environment -->
                 <phase>verify</phase>
                 <goals>
                   <goal>exec</goal>

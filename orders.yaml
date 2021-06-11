@@ -8,7 +8,7 @@ info:
   version: 1.0.0
   title: Orders Service
   x-ecp-application-service: Orders
-  x-ecp-model-package: com.tgcs.orders.model
+  x-ecp-model-package: com.tgcs.ecp.orders.model
   x-ecp-root-aggregates:
     - Order
 paths:
@@ -490,7 +490,7 @@ components:
           type: string
           description: The unique id of the OrderItem within the order.
         item:
-          $ref: '#/components/schemas/Item'
+          $ref: 'items.yaml#/components/schemas/CatalogItem'
           description: item details from the item catalog
         unitPrice:
           type: number
@@ -581,79 +581,6 @@ components:
         indicator:
           type: string
           description: The tax indicator
-        attributes:
-          type: object
-          additionalProperties: {}
-          description: object to store additional attributes
-
-    Item:
-      type: object
-      properties:
-        itemId:
-          type: string
-          description: >
-            The unique id of the item. The chosen value is retailer dependant.
-            Could be a primary barcode, a SKU id, or some other unique identifier.
-        catalogId:
-          type: string
-          description: The unique id of the catalog to which this item belongs.
-        description:
-          type: object
-          additionalProperties:
-            $ref: 'common-openapi.yaml#/components/schemas/MultilingualText'
-        aliases:
-          type: array
-          description: >
-            A list of additional identifiers for the item. These could be barcodes, PLUs, or other identifiers.
-          items:
-            type: string
-        quantityRequired:
-          type: boolean
-          description: The required quantity
-        quantityAllowed:
-          type: boolean
-          description: Does this item allow quantity to be set
-        minimumQuantity:
-          type: number
-          description: The minimum quantity allowed to be set
-        maximumQuantity:
-          type: number
-          description: The maximum quantity allowed to be set
-        quantityChangeAllowed:
-          type: boolean
-          description: Item change quantity allowed
-        salesUnitOfMeasure:
-          type: string
-          description: The sales unit of measure for this item (per piece, per weight, ...)
-        priceEntryRequired:
-          type: boolean
-          description: Item price entry mandatory
-        priceChangeAllowed:
-          type: boolean
-          description: Allowed to change the price of the item
-        priceChangeMinimumAmount:
-          type: number
-          description: Minimum price allowed during price change
-        priceChangeMaximumAmount:
-          type: number
-          description: Maximum price allowed during price change
-        blockedForSale:
-          type: boolean
-          description: Item blocked for sale
-        customerMinimumAge:
-          type: integer
-          description: Customer minimum age for item sale
-        operatorMinimumAge:
-          type: integer
-          description: Operator minimum age for item sale
-        linkedItems:
-          type: array
-          items:
-            type: string
-          description: Array of linked items
-        depositItem:
-          type: boolean
-          description:
         attributes:
           type: object
           additionalProperties: {}

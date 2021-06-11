@@ -4,10 +4,9 @@
 
 ### Service dependencies
 
-The `Orders` service will depend on other services in the future, like the `Items` service for retrieving items,
-the `Prices` services for retrieving prices, et cetera.
+The `Orders` service will depend on other services in the future, like the `Items` service for retrieving items, et cetera.
 
-The current implementation is using mock-up implementations for the aforementioned services.
+The current implementation of the `ItemService` from the `order domain` is using an implementation which gets a `CatalogItem` via the `items` service API.
 
 We are currently **not using** a messaging framework for intra-services communication, so no dependencies are required on that side.
 
@@ -37,6 +36,8 @@ The only prerequisite at the moment is the existence of a **MongoDB instance** a
 | -Decp.security.cors.headers | "*" | Separated comma string of HTTP Header  |
 | -Decp.security.cors.maxAge | 8000 |  Indicates how long the results of a preflight request |
 | -Decp.security.cors.allowCredentials | true | Authorize to expose credentials in browser |
+| -Decp.items.client.port | 8080 | The port of the items HTTP service |
+| -Decp.items.client.address | http://localhost | The protocol and host of the items HTTP service |
 
 ### Docker Compose
 This is a sample `docker-compose` file to start the `Orders` service and `MongoDB` database.

@@ -1,11 +1,11 @@
 package com.tgcs.ecp.orders.gateways.config;
 
+import com.tgcs.ecp.items.api.handler.GetCatalogItemQueryHandler;
+import com.tgcs.ecp.items.mapper.CatalogItemMapper;
 import com.tgcs.ecp.orders.domain.api.ItemService;
-import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.api.TenderService;
-import com.tgcs.ecp.orders.gateways.service.DummyItemServiceImpl;
-import com.tgcs.ecp.orders.gateways.service.DummyPriceServiceImpl;
 import com.tgcs.ecp.orders.gateways.service.DummyTenderServiceImpl;
+import com.tgcs.ecp.orders.gateways.service.ItemServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
@@ -17,17 +17,10 @@ public class OrdersGatewaysAutoConfig
   private static final Logger logger = LoggerFactory.getLogger(com.tgcs.ecp.orders.gateways.config.OrdersGatewaysAutoConfig.class);
 
   @Bean
-  public ItemService itemService()
+  public ItemService itemService(GetCatalogItemQueryHandler catalogItemQueryHandler, CatalogItemMapper catalogItemMapper)
   {
-    logger.debug("Create DummyItemServiceImpl");
-    return new DummyItemServiceImpl();
-  }
-
-  @Bean
-  public PriceService priceService()
-  {
-    logger.debug("Create DummyPriceServiceImpl");
-    return new DummyPriceServiceImpl();
+    logger.debug("Create EcpItemsService");
+    return new ItemServiceImpl(catalogItemQueryHandler, catalogItemMapper);
   }
 
   @Bean

@@ -2,12 +2,11 @@ package com.tgcs.ecp.orders.domain.factory;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.framework.common.StringIdGenerator;
+import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.api.ItemService;
-import com.tgcs.ecp.orders.domain.api.PriceService;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
-import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,9 +31,6 @@ public class OrderItemFactoryImplTest
   private ItemService itemService;
 
   @MockBean
-  private PriceService priceService;
-
-  @MockBean
   private StringIdGenerator stringIdGenerator;
 
   @MockBean
@@ -48,21 +44,20 @@ public class OrderItemFactoryImplTest
   {
     OrderItemId orderItemId = new OrderItemId("123");
     String itemId = "1";
-
-    CatalogItem catalogItem = CatalogItem.newBuilder()
-            .itemId(itemId)
-            .build();
-
     CurrencyAmount amount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ONE);
 
+    CatalogItem catalogItem = CatalogItem.newBuilder()
+            .catalogItemId(itemId)
+            .unitPrice(amount)
+            .build();
+
     when(itemService.getItem(anyString())).thenReturn(catalogItem);
-    when(priceService.getUnitPrice(anyString())).thenReturn(amount);
     when(stringIdGenerator.generateId()).thenReturn("123");
 
     OrderItem orderItem = orderItemFactory.create(itemId);
     assertNotNull(orderItem);
     assertEquals(orderItemId, orderItem.getId());
-    assertEquals(itemId, orderItem.getItem().getItemId().getValue());
+    assertEquals(itemId, orderItem.getItem().getId().getValue());
     assertEquals("EUR", orderItem.getUnitPrice().getCurrency().getCurrencyCode());
     assertEquals(new BigDecimal(1), orderItem.getUnitPrice().getAmount());
   }

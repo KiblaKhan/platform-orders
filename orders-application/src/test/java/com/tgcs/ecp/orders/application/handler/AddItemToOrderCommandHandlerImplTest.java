@@ -1,12 +1,12 @@
 package com.tgcs.ecp.orders.application.handler;
 
 import com.tgcs.ecp.framework.common.exception.EcpException;
+import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
-import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,7 +57,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     CatalogItem catalogItem = CatalogItem
             .newBuilder()
             .catalogId(catalogId)
-            .itemId(itemId)
+            .catalogItemId(itemId)
             .build();
 
     OrderItem orderItem = OrderItem.newBuilder()

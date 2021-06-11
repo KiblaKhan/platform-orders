@@ -5,6 +5,7 @@ import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.domain.common.valueobjects.Metadata;
 import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
 import com.tgcs.ecp.domain.common.valueobjects.TranslationText;
+import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.model.common.CurrencyAmountDto;
 import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
@@ -13,7 +14,6 @@ import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.factory.OrderPaymentFactory;
-import com.tgcs.ecp.orders.domain.valueobjects.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.junit.jupiter.api.Test;
@@ -63,7 +63,7 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
     var catalogItem = CatalogItem
             .newBuilder()
             .catalogId(catalogId)
-            .itemId(itemId)
+            .catalogItemId(itemId)
             .build();
 
     var orderItem = OrderItem.newBuilder()

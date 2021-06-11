@@ -44,4 +44,4 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.CROSS_REPO_TOKEN }} # needs cross-repo token so Maven can access packages of other repos
           CONTAINER_REGISTRY_USER: ${{ github.repository_owner }}
-          CONTAINER_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }} # GITHUB_TOKEN is sufficient to push images to GitHub's Container Registry
+          CONTAINER_REGISTRY_PASSWORD: ${{ secrets.CROSS_REPO_TOKEN }} # needs cross-repo token so it can pull images from other repos

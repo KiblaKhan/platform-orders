@@ -76,6 +76,12 @@
                   <version>${ecp-common-openapi.version}</version>
                   <overWrite>true</overWrite>
                 </artifactItem>
+                <artifactItem>
+                  <groupId>com.tgcs.ecp.service</groupId>
+                  <artifactId>items-api</artifactId>
+                  <version>${ecp-items.version}</version>
+                  <overWrite>true</overWrite>
+                </artifactItem>
               </artifactItems>
               <includes>**</includes>
               <outputDirectory>${openapi.build.directory}</outputDirectory>

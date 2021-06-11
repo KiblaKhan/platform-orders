@@ -47,9 +47,11 @@ jobs:
       - name: Publish packages
         run: mvn deploy --batch-mode --no-transfer-progress -Drelease.number=${GITHUB_REF##*/} -Drelease.build=$BUILD_ID -P vulnerability-scan -T 1C
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUBPAT }}
+          GITHUB_TOKEN: ${{ secrets.CROSS_REPO_TOKEN }} # needs cross-repo token so Maven can access packages of other repos
           GITHUB_REF: ${{ github.ref }}
           BUILD_ID: ${{ steps.get-artifact-id.outputs.build_id }}
+          CONTAINER_REGISTRY_USER: ${{ github.repository_owner }}
+          CONTAINER_REGISTRY_PASSWORD: ${{ secrets.CROSS_REPO_TOKEN }} # needs cross-repo token so it can pull images from other repos
 
       # build a changelog from the merged pull request names in the latest tag to attach to the release
       - name: Build Changelog
