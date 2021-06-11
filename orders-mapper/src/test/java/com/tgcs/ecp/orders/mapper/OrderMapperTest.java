@@ -332,6 +332,7 @@ public class OrderMapperTest
         .changeDue(BigDecimal.ZERO)
         .discountAmount(BigDecimal.ZERO)
         .itemCount(BigDecimal.valueOf(2))
+        .paidAmount(BigDecimal.ZERO)
         .build();
 
     var orderDto = OrderDto.builder()

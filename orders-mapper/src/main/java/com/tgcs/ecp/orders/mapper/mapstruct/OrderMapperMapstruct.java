@@ -5,6 +5,7 @@ import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
 import com.tgcs.ecp.items.mapper.CatalogItemMapper;
 import com.tgcs.ecp.model.common.CurrencyAmountDto;
 import com.tgcs.ecp.model.common.MultilingualTextDto;
+import com.tgcs.ecp.framework.mapper.mappers.CommonMapperMapStruct;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
@@ -22,7 +23,8 @@ import org.mapstruct.NullValueMappingStrategy;
 import java.util.ArrayList;
 import java.util.List;
 
-@Mapper(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT, uses = CatalogItemMapper.class)
+@Mapper(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT, uses = { CommonMapperMapStruct.class, CatalogItemMapper.class },
+        injectionStrategy = InjectionStrategy.CONSTRUCTOR)
 public interface OrderMapperMapstruct extends OrderMapper
 {
   @Mapping(target = "orderId", source = "id.value")

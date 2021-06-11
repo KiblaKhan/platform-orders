@@ -34,7 +34,8 @@
     <!-- #region ECP Framework-->
     <dependency>
       <groupId>com.tgcs.ecp.platform</groupId>
-      <artifactId>framework-mapper-core</artifactId>
+      <artifactId>framework-mapper-mapstruct</artifactId>
+      <version>${project.version}</version>
     </dependency>
     <dependency>
       <groupId>com.tgcs.ecp.platform</groupId>
