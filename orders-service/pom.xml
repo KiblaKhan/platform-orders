@@ -246,7 +246,7 @@
             <artifactId>exec-maven-plugin</artifactId>
             <executions>
               <execution>
-                <id>trivy-scan</id> <!-- this step assumes that the Trivy image scanning tool is available in the enviroment -->
+                <id>trivy-scan</id> <!-- this step assumes that the Trivy image scanning tool is available in the environment -->
                 <phase>verify</phase>
                 <goals>
                   <goal>exec</goal>
