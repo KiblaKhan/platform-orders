@@ -1,10 +1,6 @@
 package com.tgcs.ecp.orders.mapper.mapstruct;
 
-import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
-import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
 import com.tgcs.ecp.items.mapper.CatalogItemMapper;
-import com.tgcs.ecp.model.common.CurrencyAmountDto;
-import com.tgcs.ecp.model.common.MultilingualTextDto;
 import com.tgcs.ecp.framework.mapper.mappers.CommonMapperMapStruct;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
@@ -15,7 +11,6 @@ import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.orders.model.OrderItemDto;
 import com.tgcs.ecp.orders.model.OrderPaymentDto;
-import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.NullValueMappingStrategy;
@@ -23,8 +18,7 @@ import org.mapstruct.NullValueMappingStrategy;
 import java.util.ArrayList;
 import java.util.List;
 
-@Mapper(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT, uses = { CommonMapperMapStruct.class, CatalogItemMapper.class },
-        injectionStrategy = InjectionStrategy.CONSTRUCTOR)
+@Mapper(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT, uses = { CommonMapperMapStruct.class, CatalogItemMapper.class })
 public interface OrderMapperMapstruct extends OrderMapper
 {
   @Mapping(target = "orderId", source = "id.value")
