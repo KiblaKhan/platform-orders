@@ -26,6 +26,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -78,4 +79,20 @@ public class ItemServiceImplTest
       assertEquals(OrdersText.itemNotFound("999").toString(), ex.getMessage());
     }
   }
+
+  @Test
+  public void OtherExceptionTest()
+  {
+    when(catalogItemQueryHandler.execute(any())).thenThrow(NullPointerException.class);
+    try
+    {
+      itemService.getItem("999");
+      Assertions.fail("Exception was not thrown");
+    }
+    catch (Exception ex)
+    {
+      assertNull(ex.getMessage());
+    }
+  }
+
 }

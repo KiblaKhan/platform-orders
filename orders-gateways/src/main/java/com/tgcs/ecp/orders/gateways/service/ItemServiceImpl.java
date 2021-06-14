@@ -43,7 +43,7 @@ public class ItemServiceImpl implements ItemService
     {
       getCatalogItemResponse = catalogItemQueryHandler.execute(query);
     }
-    catch(Exception e)
+    catch (Exception e)
     {
       logger.trace("exception from catalogItemQuery", e);
       throw e;
