@@ -4,6 +4,7 @@ import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
 import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.items.api.handler.GetCatalogItemQueryHandler;
 import com.tgcs.ecp.items.api.query.GetCatalogItemQuery;
+import com.tgcs.ecp.items.api.query.GetCatalogItemQueryResponse;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.items.mapper.CatalogItemMapper;
 import com.tgcs.ecp.orders.domain.api.ItemService;
@@ -29,18 +30,35 @@ public class ItemServiceImpl implements ItemService
   @Override
   public CatalogItem getItem(String itemId)
   {
+    logger.trace("ItemServiceImpl::getItem");
+
+    logger.trace("build catalogItemQuery");
     var query = GetCatalogItemQuery.builder()
         .catalogItemId(itemId)
         .build();
 
-    var getCatalogItemResponse = catalogItemQueryHandler.execute(query);
+    logger.trace("execute catalogItemQuery");
+    GetCatalogItemQueryResponse getCatalogItemResponse;
+    try
+    {
+      getCatalogItemResponse = catalogItemQueryHandler.execute(query);
+    }
+    catch (Exception e)
+    {
+      logger.trace("exception from catalogItemQuery", e);
+      throw e;
+    }
+
+    logger.trace("get catalogItemDto from catalogItemResponse");
     var catalogItemDto = getCatalogItemResponse.getCatalogItemDto();
 
     if (catalogItemDto == null)
     {
+      logger.trace("Ooops itemNotFound Exception");
       throw new EcpException(OrdersText.itemNotFound(itemId));
     }
 
+    logger.trace("ItemServiceImpl::getItem return catalogItem");
     return catalogItemMapper.convertToEntity(catalogItemDto);
   }
 }

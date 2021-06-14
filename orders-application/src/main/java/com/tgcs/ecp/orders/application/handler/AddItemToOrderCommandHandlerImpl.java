@@ -30,16 +30,23 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
   @Override
   public AddItemToOrderCommandResponse execute(AddItemToOrderCommand command)
   {
+    logger.trace("AddItemToOrderCommandHandlerImpl::execute");
+
+    logger.trace("lookup order");
     var order = repository
         .findById(new OrderId(command.getOrderId()), command.getEntityVersion())
         .orElseThrow(() -> new NotFoundException(OrdersText.orderNotFound(command.getOrderId())));
 
+    logger.trace("lookup item");
     var orderItem = orderItemFactory.create(command.getItemId(), command.getQuantity());
 
+    logger.trace("add item");
     order.addOrderItem(orderItem);
 
+    logger.trace("persist order");
     var persistedOrder = repository.save(order);
 
+    logger.trace("AddItemToOrderCommandHandlerImpl::execute return order response");
     return AddItemToOrderCommandResponse.builder()
         .orderDto(mapper.convertToDto(persistedOrder))
         .build();
