@@ -32,9 +32,15 @@ public class OrderItemFactoryImpl implements OrderItemFactory
   @Override
   public OrderItem create(String itemId, BigDecimal quantity)
   {
+    logger.trace("OrderItemFactoryImpl::create");
+
+    logger.trace("call itemservice");
     CatalogItem item = itemService.getItem(itemId);
+
+    logger.trace("create orderItemId");
     var orderItemId = this.stringIdGenerator.generateId();
 
+    logger.trace("build orderItem");
     OrderItem orderItem = OrderItem.newBuilder()
             .orderItemId(orderItemId)
             .catalogItem(item)
@@ -42,6 +48,7 @@ public class OrderItemFactoryImpl implements OrderItemFactory
             .unitPrice(item.getUnitPrice())
             .build();
 
+    logger.trace("OrderItemFactoryImpl::create return orderItem");
     return orderItem;
   }
 }
