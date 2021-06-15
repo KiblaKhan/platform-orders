@@ -18,5 +18,4 @@ public class OrdersMapperAutoConfig
     logger.debug("Create Order Mapper");
     return new OrderMapperMapstructImpl();
   }
-
 }
