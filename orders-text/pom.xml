@@ -19,4 +19,48 @@
         </dependency>
     </dependencies>
 
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>com.tgcs.ecp.platform</groupId>
+                <artifactId>framework-text-generator-maven-plugin</artifactId>
+                <version>${ecp-framework.version}</version>
+                <configuration>
+                    <outputDir>${project.build.directory}/generated-sources</outputDir>
+                    <ecpPackage>com.tgcs.ecp.${pom.parent.artifactId}.text</ecpPackage>
+                    <ecpServiceName>${pom.parent.artifactId}</ecpServiceName>
+                    <inputFile>${project.basedir}/${project.artifactId}.yaml</inputFile>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>generate-text</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>generate-text</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>${plugin.build-helper-maven.version}</version>
+                <executions>
+                    <execution>
+                        <id>add-source</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${project.build.directory}/generated-sources/</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
 </project>

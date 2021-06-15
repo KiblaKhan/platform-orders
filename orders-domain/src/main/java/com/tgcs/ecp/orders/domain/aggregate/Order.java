@@ -86,7 +86,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
     if (isOrderFinalized())
     {
-      throw new EcpException(OrdersText.addItemOrderInOtherState(orderItem.getId(), getId(), orderState));
+      throw new EcpException(OrdersText.orderAddItemOtherState(orderItem.getId(), getId(), orderState));
     }
 
     if (items.containsOrderItem(orderItem.getId()))
@@ -111,7 +111,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
     if (isOrderFinalized())
     {
-      throw new EcpException(OrdersText.addPaymentOrderInOtherState(orderPayment.getId(), getId(), orderState));
+      throw new EcpException(OrdersText.orderAddPaymentOtherState(orderPayment.getId(), getId(), orderState));
     }
 
     if (payments.containsPayment(orderPayment.getId()))
@@ -131,7 +131,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   {
     if (isOrderFinalized())
     {
-      throw new EcpException(OrdersText.submitOrderInOtherState(getId(), orderState));
+      throw new EcpException(OrdersText.orderSubmitOtherState(getId(), orderState));
     }
 
     if (!payments.isEqualOrOverAmount(totals.getAmount().getAmount()))
