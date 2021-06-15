@@ -26,10 +26,10 @@
                 <artifactId>framework-text-generator-maven-plugin</artifactId>
                 <version>${ecp-framework.version}</version>
                 <configuration>
-                    <outputDir>orders-text/target/generated-sources</outputDir>
+                    <outputDir>${project.build.directory}/generated-sources</outputDir>
                     <ecpPackage>com.tgcs.ecp.orders.text</ecpPackage>
                     <ecpServiceName>orders</ecpServiceName>
-                    <inputFile>${project.basedir}/orders-text.yaml</inputFile>
+                    <inputFile>${project.basedir}/${artifactId}.yaml</inputFile>
                 </configuration>
                 <executions>
                     <execution>
