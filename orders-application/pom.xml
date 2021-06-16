@@ -72,8 +72,8 @@
               <artifactItems>
                 <artifactItem>
                   <groupId>com.tgcs.ecp.platform</groupId>
-                  <artifactId>common-openapi</artifactId>
-                  <version>${ecp-common-openapi.version}</version>
+                  <artifactId>framework-common-openapi</artifactId>
+                  <version>${ecp-framework.version}</version>
                   <overWrite>true</overWrite>
                 </artifactItem>
                 <artifactItem>
