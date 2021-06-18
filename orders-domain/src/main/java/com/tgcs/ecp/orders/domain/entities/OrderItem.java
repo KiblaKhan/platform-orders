@@ -84,6 +84,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     return Collections.unmodifiableMap(attributes);
   }
 
+
   public static final class Builder
   {
     private OrderItemId orderItemId;

@@ -2,6 +2,7 @@ package com.tgcs.ecp.orders.application.config;
 
 import com.tgcs.ecp.orders.api.handler.AddItemToOrderCommandHandler;
 import com.tgcs.ecp.orders.api.handler.AddPaymentToOrderCommandHandler;
+import com.tgcs.ecp.orders.api.handler.ChangeItemQuantityCommandHandler;
 import com.tgcs.ecp.orders.api.handler.CreateOrderCommandHandler;
 import com.tgcs.ecp.orders.api.handler.GetOrderQueryHandler;
 import com.tgcs.ecp.orders.api.handler.OrdersCommandDispatcher;
@@ -9,6 +10,7 @@ import com.tgcs.ecp.orders.api.handler.OrdersQueryDispatcher;
 import com.tgcs.ecp.orders.api.handler.SubmitOrderCommandHandler;
 import com.tgcs.ecp.orders.application.handler.AddItemToOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.AddPaymentToOrderCommandHandlerImpl;
+import com.tgcs.ecp.orders.application.handler.ChangeItemQuantityCommandHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.CreateOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.GetOrderQueryHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.SubmitOrderCommandHandlerImpl;
@@ -91,6 +93,19 @@ public class OrdersApplicationServiceAutoConfig
   {
     logger.debug("Create SubmitOrderCommandHandler");
     var handler = new SubmitOrderCommandHandlerImpl(repository, mapper);
+    dispatcher.registerHandler(handler);
+    return handler;
+  }
+
+  @Bean
+  ChangeItemQuantityCommandHandler changeItemQuantityCommandHandler(
+          OrdersRepository repository,
+          OrdersCommandDispatcher dispatcher,
+          OrderMapper mapper
+  )
+  {
+    logger.debug("Create ChangeItemQuantityCommandHandler");
+    var handler = new ChangeItemQuantityCommandHandlerImpl(repository, mapper);
     dispatcher.registerHandler(handler);
     return handler;
   }
