@@ -437,4 +437,52 @@ public class ChangeItemQuantityCommandHandlerImpl implements ChangeItemQuantityC
 
 ## Service ITs
 
+We also need to extend the Integration Tests to validate this change quantity endpoint. Let's add an utility method in the test class.
 
+```java
+  private OrderDto changeItemQuantity(OrderDto orderDto, String itemId, BigDecimal quantity) throws Exception
+  {
+    var changeItemQuantityCommand = ChangeItemQuantityCommand.builder()
+            .orderId(orderDto.getOrderId())
+            .orderItemId(itemId)
+            .entityVersion(orderDto.getMetadata().getEntityVersion())
+            .quantity(quantity)
+            .build();
+
+    var changeResponse = (ChangeItemQuantityCommandResponse) client.dispatch(changeItemQuantityCommand).get();
+
+    assertNotNull(changeResponse);
+    var responseDto = changeResponse.getOrderDto();
+    assertNotNull(responseDto);
+
+    var lastOrderItem = responseDto.getItems().get(responseDto.getItems().size() - 1);
+
+    assertNotNull(lastOrderItem);
+    assertEquals(itemId, lastOrderItem.getOrderItemId());
+    assertEquals(quantity, lastOrderItem.getQuantity());
+
+    return responseDto;
+  }
+```
+
+And now let's call it from the basic flow test method.
+
+```java
+  @Test
+  public void basicOrderInteractionIT() throws Exception
+  {
+    [...]
+
+    var retrievedOrder = getOrder(orderWithItem.getOrderId());
+
+    var orderItemId = retrievedOrder.getItems().get(0).getOrderItemId();
+
+    var orderWithChangedQuantity = changeItemQuantity(retrievedOrder, orderItemId, BigDecimal.valueOf(5));
+
+    [...]
+        
+  }
+```
+
+We have now reached the end of this Story handling: if we run the `mvn clean install` command we now expect the service to build,
+the code coverage to be satisfied.
