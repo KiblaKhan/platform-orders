@@ -27,8 +27,8 @@
                 <version>${ecp-framework.version}</version>
                 <configuration>
                     <outputDir>${project.build.directory}/generated-sources</outputDir>
-                    <ecpPackage>com.tgcs.ecp.${pom.parent.artifactId}.text</ecpPackage>
-                    <ecpServiceName>${pom.parent.artifactId}</ecpServiceName>
+                    <ecpPackage>com.tgcs.ecp.${project.parent.artifactId}.text</ecpPackage>
+                    <ecpServiceName>${project.parent.artifactId}</ecpServiceName>
                     <inputFile>${project.basedir}/${project.artifactId}.yaml</inputFile>
                 </configuration>
                 <executions>
