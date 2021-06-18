@@ -132,7 +132,9 @@ public class OrdersServiceApplicationIT
 
     var retrievedOrder = getOrder(orderWithItem.getOrderId());
 
-    var orderWithChangedQuantity = changeItemQuantity(retrievedOrder, itemId, BigDecimal.valueOf(5));
+    var orderItemId = retrievedOrder.getItems().get(0).getOrderItemId();
+
+    var orderWithChangedQuantity = changeItemQuantity(retrievedOrder, orderItemId, BigDecimal.valueOf(5));
 
     var voidingItem = "222";
 
@@ -314,12 +316,10 @@ public class OrdersServiceApplicationIT
     var responseDto = changeResponse.getOrderDto();
     assertNotNull(responseDto);
 
-    assertEquals(orderDto.getItems().size() + quantity.intValue(), responseDto.getItems().size());
-
     var lastOrderItem = responseDto.getItems().get(responseDto.getItems().size() - 1);
 
     assertNotNull(lastOrderItem);
-    assertEquals(itemId, lastOrderItem.getItem().getItemId());
+    assertEquals(itemId, lastOrderItem.getOrderItemId());
     assertEquals(quantity, lastOrderItem.getQuantity());
 
     return responseDto;
