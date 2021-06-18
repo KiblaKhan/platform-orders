@@ -14,6 +14,8 @@ import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommandResponse;
+import com.tgcs.ecp.orders.api.command.ChangeItemQuantityCommand;
+import com.tgcs.ecp.orders.api.command.ChangeItemQuantityCommandResponse;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommand;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.SubmitOrderCommand;
@@ -126,10 +128,12 @@ public class OrdersServiceApplicationIT
 
     var retrievedOrder = getOrder(orderWithItem.getOrderId());
 
+    var orderWithChangedQuantity = changeItemQuantity(retrievedOrder, itemId, BigDecimal.valueOf(5));
+
     var tenderId = "EUR";
     var authorizedAmount = BigDecimal.TEN;
 
-    var orderWithPayment = addPayment(retrievedOrder, tenderId, authorizedAmount);
+    var orderWithPayment = addPayment(orderWithChangedQuantity, tenderId, authorizedAmount);
 
     assertNotNull(orderWithPayment);
 
@@ -158,6 +162,7 @@ public class OrdersServiceApplicationIT
         .catalogId("CATALOG_1")
         .minimumQuantity(new BigDecimal("1"))
         .maximumQuantity(new BigDecimal("10000"))
+        .quantityChangeAllowed(true)
         .salesUnitOfMeasure("EACH")
         .unitPrice(new BigDecimal("1.50"))
         .metadata(MetadataDto.builder()
@@ -248,6 +253,32 @@ public class OrdersServiceApplicationIT
     assertNotNull(responseDto);
 
     assertEquals(orderDto.getItems().size() + 1, responseDto.getItems().size());
+
+    var lastOrderItem = responseDto.getItems().get(responseDto.getItems().size() - 1);
+
+    assertNotNull(lastOrderItem);
+    assertEquals(itemId, lastOrderItem.getItem().getItemId());
+    assertEquals(quantity, lastOrderItem.getQuantity());
+
+    return responseDto;
+  }
+
+  private OrderDto changeItemQuantity(OrderDto orderDto, String itemId, BigDecimal quantity) throws Exception
+  {
+    var changeItemQuantityCommand = ChangeItemQuantityCommand.builder()
+            .orderId(orderDto.getOrderId())
+            .orderItemId(itemId)
+            .entityVersion(orderDto.getMetadata().getEntityVersion())
+            .quantity(quantity)
+            .build();
+
+    var changeResponse = (ChangeItemQuantityCommandResponse) client.dispatch(changeItemQuantityCommand).get();
+
+    assertNotNull(changeResponse);
+    var responseDto = changeResponse.getOrderDto();
+    assertNotNull(responseDto);
+
+    assertEquals(orderDto.getItems().size() + quantity.intValue(), responseDto.getItems().size());
 
     var lastOrderItem = responseDto.getItems().get(responseDto.getItems().size() - 1);
 

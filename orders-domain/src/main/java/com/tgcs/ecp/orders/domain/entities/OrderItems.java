@@ -96,6 +96,11 @@ public class OrderItems
       throw new EcpException(OrdersText.orderChangeItemQuantityItemNotPresent(orderItemId.toString()));
     }
 
+    if (!originalOrderItem.getItem().isQuantityChangeAllowed())
+    {
+      throw new EcpException(OrdersText.orderChangeItemQuantityNotAllowed(orderItemId));
+    }
+
     var updatedItem = OrderItem.newBuilder()
             .orderItemId(orderItemId.toString())
             .unitPrice(originalOrderItem.getUnitPrice())
