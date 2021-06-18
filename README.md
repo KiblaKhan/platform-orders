@@ -8,3 +8,4 @@
 * [Project Details](docs/DETAILS.md)
 * [Developer guide](docs/DEVELOPER_GUIDE.md)
 * [Deployment guide](docs/DEPLOYMENT_GUIDE.md)
+* [Quickstart guide](docs/QUICKSTART_GUIDE.md)

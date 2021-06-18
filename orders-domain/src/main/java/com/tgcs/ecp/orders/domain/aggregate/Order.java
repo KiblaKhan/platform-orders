@@ -15,6 +15,7 @@ import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.text.OrdersText;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.Currency;
 import java.util.HashMap;
@@ -157,6 +158,31 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     }
 
     items.voidOrderItem(orderItemId);
+
+    // TODO: take into account the currency of the authorized payment
+    totals = totals.newBuilderFromInstance()
+            .itemCount(items.getActiveItemsCount())
+            .amount(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmount()))
+            .amountWithoutTax(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmountWithoutTax()))
+            .build();
+  }
+
+  public void changeItemQuantity(OrderItemId orderItemId, BigDecimal quantity)
+  {
+    Objects.requireNonNull(orderItemId);
+    Objects.requireNonNull(quantity);
+
+    if (isOrderFinalized())
+    {
+      throw new EcpException(OrdersText.orderChangeItemQuantityOtherState(orderItemId.toString(), getId(), orderState));
+    }
+
+    if (quantity.compareTo(BigDecimal.ZERO) <= 0)
+    {
+      throw new EcpException(OrdersText.orderChangeItemQuantityLessThanZero(orderItemId.toString(), getId()));
+    }
+
+    items.changeItemQuantity(orderItemId, quantity);
 
     // TODO: take into account the currency of the authorized payment
     totals = totals.newBuilderFromInstance()

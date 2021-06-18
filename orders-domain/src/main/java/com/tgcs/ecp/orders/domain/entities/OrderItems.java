@@ -2,6 +2,7 @@ package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.orders.domain.exception.UnknownOrderItemException;
+import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.text.OrdersText;
 
@@ -28,10 +29,9 @@ public class OrderItems
 
   public List<OrderItem> getActiveItems()
   {
-    return Collections.unmodifiableList(
-            itemList.stream()
+    return itemList.stream()
             .filter(i -> !i.isVoided())
-            .collect(Collectors.toList()));
+            .collect(Collectors.toUnmodifiableList());
   }
 
   public int getItemsCount()
@@ -101,6 +101,33 @@ public class OrderItems
             .filter(i -> i.getId().equals(orderItemId))
             .findFirst()
             .ifPresent(OrderItem::voidItem);
+  }
+
+  public void changeItemQuantity(OrderItemId orderItemId, BigDecimal quantity)
+  {
+    var originalOrderItem = getItemById(orderItemId);
+
+    if (originalOrderItem == null)
+    {
+      throw new EcpException(OrdersText.orderChangeItemQuantityItemNotPresent(orderItemId.toString()));
+    }
+
+    var updatedItem = OrderItem.newBuilder()
+            .orderItemId(orderItemId.toString())
+            .unitPrice(originalOrderItem.getUnitPrice())
+            .catalogItem(originalOrderItem.getItem())
+            .taxes(originalOrderItem.getTaxes())
+            .voided(originalOrderItem.isVoided())
+            .attributes(originalOrderItem.getAttributes())
+            .quantity(quantity)
+            .build();
+
+    itemList.stream()
+            .filter(i -> i.getId().equals(Objects.requireNonNull(orderItemId)))
+            .findFirst()
+            .map(i -> itemList.remove(i));
+
+    itemList.add(updatedItem);
   }
 
 }
