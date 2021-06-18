@@ -42,6 +42,51 @@ public interface OrderMapperMapstruct extends OrderMapper
   @Mapping(target = "tender.tenderId", source = "tender.tenderId")
   OrderPayment convertToEntity(OrderPaymentDto payment);
 
+  //  @Mapping(target = "salesUnitOfMeasure", source = "salesUnitOfMeasure.uom")
+  //  @Mapping(target = "itemId", source = "id.value")
+  //  @Mapping(target = "catalogId", source = "catalogId.value")
+  //  CatalogItemDto convertToCatalogItemDto(CatalogItem entity);
+  //
+  //  @Mapping(target = "catalogItemId", source = "itemId")
+  //  @Mapping(target = "salesUnitOfMeasure.uom", source = "salesUnitOfMeasure")
+  //  CatalogItem catalogItemDtoToCatalogItem(CatalogItemDto itemDto);
+
+  //  @Mapping(target = "description", ignore = true)
+  //  UnitOfMeasure stringToUnitOfMeasure(String uom);
+
+  // region linked items
+
+  //  default List<String> mapLinkedItemsToDto(List<ItemLink> linkedItems)
+  //  {
+  //    List<String> linkedItemsDto = new ArrayList<>();
+  //
+  //    if (linkedItems != null)
+  //    {
+  //      for (ItemLink itemLink : linkedItems)
+  //      {
+  //        linkedItemsDto.add(itemLink.getCatalogItemId().getValue());
+  //      }
+  //    }
+  //
+  //    return linkedItemsDto;
+  //  }
+
+
+  //  default List<ItemLink>  mapLinkedItemsFromDto(List<String> linkedItemsDto)
+  //  {
+  //    var linkedItems = new ArrayList<ItemLink>();
+  //
+  //    if (linkedItemsDto != null)
+  //    {
+  //      for (String linkedItem : linkedItemsDto)
+  //      {
+  //        linkedItems.add(ItemLink.newBuilder().catalogItemId(linkedItem).build());
+  //      }
+  //    }
+  //
+  //    return linkedItems;
+  //
+  //  }
 
   // region OrderPayments
 
