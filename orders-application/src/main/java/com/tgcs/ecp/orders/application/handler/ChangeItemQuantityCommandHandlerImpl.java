@@ -35,16 +35,13 @@ public class ChangeItemQuantityCommandHandlerImpl implements ChangeItemQuantityC
             .findById(new OrderId(command.getOrderId()), command.getEntityVersion())
             .orElseThrow(() -> new NotFoundException(OrdersText.orderNotFound(command.getOrderId())));
 
-    logger.trace("lookup item from the order");
-    var orderItem = order.getItems().getItemById(new OrderItemId(command.getOrderItemId()));
-
     logger.trace("update item quantity");
     order.changeItemQuantity(new OrderItemId(command.getOrderItemId()), command.getQuantity());
 
     logger.trace("persist order");
     var persistedOrder = repository.save(order);
 
-    logger.trace("AddItemToOrderCommandHandlerImpl::execute return order response");
+    logger.trace("ChangeItemQuantityCommandHandlerImpl::execute return order response");
     return ChangeItemQuantityCommandResponse.builder()
             .orderDto(mapper.convertToDto(persistedOrder))
             .build();

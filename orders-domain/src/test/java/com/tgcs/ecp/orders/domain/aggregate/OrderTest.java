@@ -396,19 +396,6 @@ public class OrderTest
   }
 
   @Test
-  public void changeItemQuantityItemNotPresent()
-  {
-    var orderItemId = new OrderItemId("444");
-
-    var order = Order.newBuilder()
-            .orderId("123")
-            .orderState(OrderStateEnum.BASKET)
-            .build();
-
-    assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItemId, BigDecimal.ONE));
-  }
-
-  @Test
   public void changeItemQuantityNegativeValue()
   {
     var orderItemId = new OrderItemId("444");
@@ -460,7 +447,7 @@ public class OrderTest
   {
     return OrderItem.newBuilder()
             .orderItemId(orderItemId)
-            .catalogItem(CatalogItem.newBuilder().catalogItemId("item").build())
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("item").quantityChangeAllowed(true).build())
             .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), unitPrice))
             .quantity(quantity)
             .voided(voided)

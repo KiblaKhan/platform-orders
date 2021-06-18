@@ -22,7 +22,7 @@ Let's add a new method in the `Order` class, located in `orders-domain` module, 
 For the moment we will just throw a `NotImplementedException`.
 
 ```java
-public void changeItemQuantity(OrderItem orderItem, String providedOrderItemId, BigDecimal quantity)
+public void changeItemQuantity(OrderItemId orderItemId, BigDecimal quantity)
 {
   throw new NotImplementedException();  
 }
@@ -41,7 +41,7 @@ Then open the `OrderTest` class in the test package of the module, and add a tes
 
     var item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
 
-    assertThrows(NotImplementedException.class, () -> order.changeItemQuantity(item, "n1", BigDecimal.ONE));
+    assertThrows(NotImplementedException.class, () -> order.changeItemQuantity(item.getId(), BigDecimal.ONE));
   }
 ```
 
@@ -73,8 +73,9 @@ For this Story I added the following texts so far:
 textMessages:
   orders:
     order-change-item-quantity-other-state: "Impossible to change quantity for OrderItem ${orderItemId} in Order ${orderId}, Order is in state ${state}."
-    order-change-item-quantity-item-not-present: "OrderItem ${orderItemId} is not present in the Order ${orderId}."
+    order-change-item-quantity-item-not-present: "OrderItem with id ${orderItemId} is not present in the Order."
     order-change-item-quantity-less-than-zero: "Cannot change the quantity for OrderItem ${orderItemId} on Order ${orderId}. Quantity is less than 0."
+    order-change-item-quantity-not-allowed: "Quantity cannot be changed for OrderItem ${orderItemId}."
 ```
 
 Let's quickly breakdown what is the meaning of this yaml file.
@@ -93,43 +94,77 @@ Everything should run successfully. Now let's get back to the `domain` module.
 ### Using those exceptions in the Root Aggregate class
 
 First, let's write the tests for checking those exceptions!
+**Some will be in OrderTest, some in OrderItemsTest**
 
 ```java
   @Test
   public void changeItemQuantityToFinalizedOrder()
   {
+    var orderItemId = new OrderItemId("444");
+
     var order = Order.newBuilder()
         .orderId("123")
         .orderState(OrderStateEnum.COMPLETED)
         .build();
-    
+
     var item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.valueOf(2));
-    
-    assertThrows(EcpException.class, () -> order.changeItemQuantity(item, "n1", BigDecimal.ONE));
+
+    assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItemId, BigDecimal.ONE));
   }
 
   @Test
   public void changeItemQuantityItemNotPresent()
   {
+    var orderItemId = new OrderItemId("444");
+
     var order = Order.newBuilder()
         .orderId("123")
         .orderState(OrderStateEnum.BASKET)
         .build();
 
-    assertThrows(EcpException.class, () -> order.changeItemQuantity(null, "n1", BigDecimal.ONE));
+    assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItemId, BigDecimal.ONE));
+  }
+
+  @Test
+  public void changeItemQuantityItemChangeQuantityNotAllowed()
+  {
+    var itemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+        .orderItemId(itemId)
+        .catalogItem(CatalogItem.newBuilder()
+            .catalogItemId("1")
+            .quantityChangeAllowed(false)
+            .build())
+        .build();
+
+    var items = new OrderItems();
+
+    items.addOrderItem(orderItem);
+
+    var order = Order.newBuilder()
+        .orderId("111")
+        .orderState(OrderStateEnum.BASKET)
+        .items(items)
+        .build();
+
+    assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItem.getId(), BigDecimal.TEN));
+
   }
 
   @Test
   public void changeItemQuantityNegativeValue()
   {
+    var orderItemId = new OrderItemId("444");
+
     var order = Order.newBuilder()
         .orderId("123")
         .orderState(OrderStateEnum.BASKET)
         .build();
 
-    var item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.valueOf(-10));
+    var item = createDummyOrderItem("444", BigDecimal.ONE, BigDecimal.valueOf(-10));
 
-    assertThrows(EcpException.class, () -> order.changeItemQuantity(item, "n1", BigDecimal.valueOf(-10)));
+    assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItemId, BigDecimal.valueOf(-10)));
   }
 ```
 
@@ -138,21 +173,17 @@ Now, implement those exceptions in the Root Aggregate!
 ```java
   public void changeItemQuantity(OrderItem orderItem, String providedOrderItemId, BigDecimal quantity)
   {
+    Objects.requireNonNull(orderItemId);
     Objects.requireNonNull(quantity);
-    
-    if (orderItem == null)
-    {
-      throw new EcpException(OrdersText.orderChangeItemQuantityItemNotPresent(providedOrderItemId, getId()));
-    }
-    
+
     if (isOrderFinalized())
     {
-      throw new EcpException(OrdersText.orderChangeItemQuantityOtherState(orderItem.getId(), getId(), orderState));
+      throw new EcpException(OrdersText.orderChangeItemQuantityOtherState(orderItemId.toString(), getId(), orderState));
     }
-    
-    if (orderItem.getQuantity().compareTo(BigDecimal.ZERO) <= 0)
+
+    if (quantity.compareTo(BigDecimal.ZERO) <= 0)
     {
-      throw new EcpException(OrdersText.orderChangeItemQuantityLessThanZero(orderItem.getId(), getId()));
+      throw new EcpException(OrdersText.orderChangeItemQuantityLessThanZero(orderItemId.toString(), getId()));
     }
     
     // here we will change the quantity
@@ -163,33 +194,34 @@ Now, implement those exceptions in the Root Aggregate!
 
 Perfect! Let's run the tests! We expect all of them to pass.
 
-Now that we handled the exceptions and requirements of the Story, let's implement the `changeItemQuantity` 
+Now that we handled the exceptions and some of the Story requirements, let's implement the `changeItemQuantity` 
 operation on the `OrderItem` Entity. 
 
 ### Keeping integrity: perform the operation in the OrderItems entity class
 
 First, we write the test expecting the quantity for the item to be changed after performing the operation.
 ```java
-  @Test
   public void changeItemQuantity()
   {
+    var orderItemId = new OrderItemId("n1");
+
     var order = Order.newBuilder()
     .orderId("123")
     .orderState(OrderStateEnum.BASKET)
     .build();
-    
+
     var item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
-    
+
     order.addOrderItem(item);
-    
+
     assertNotNull(order);
-    
+
     assertEquals(BigDecimal.ONE, order.getItems().getItemById(item.getId()).getQuantity());
-    
+
     item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.valueOf(2));
-    
-    order.changeItemQuantity(item, item.getId().toString(), BigDecimal.valueOf(2));
-    
+
+    order.changeItemQuantity(orderItemId, BigDecimal.valueOf(2));
+
     assertNotNull(order);
     assertEquals(BigDecimal.valueOf(2), order.getItems().getItemById(item.getId()).getQuantity());
     assertEquals(2, order.getTotals().getItemCount());
@@ -199,24 +231,36 @@ First, we write the test expecting the quantity for the item to be changed after
 Let's add a method to replace the item in the OrderItems list.
 
 ```java
-  public void changeItemQuantity(OrderItem orderItem, BigDecimal quantity)
+  public void changeItemQuantity(OrderItemId orderItemId, BigDecimal quantity)
   {
-    var update = OrderItem.newBuilder()
-        .orderItemId(orderItem.getId().toString())
-        .unitPrice(orderItem.getUnitPrice())
-        .catalogItem(orderItem.getItem())
-        .taxes(orderItem.getTaxes())
-        .voided(orderItem.isVoided())
-        .attributes(orderItem.getAttributes())
+    var originalOrderItem = getItemById(orderItemId);
+
+    if (originalOrderItem == null)
+    {
+      throw new EcpException(OrdersText.orderChangeItemQuantityItemNotPresent(orderItemId.toString()));
+    }
+
+    if (!originalOrderItem.getItem().isQuantityChangeAllowed())
+    {
+      throw new EcpException(OrdersText.orderChangeItemQuantityNotAllowed(orderItemId));
+    }
+
+    var updatedItem = OrderItem.newBuilder()
+        .orderItemId(orderItemId.toString())
+        .unitPrice(originalOrderItem.getUnitPrice())
+        .catalogItem(originalOrderItem.getItem())
+        .taxes(originalOrderItem.getTaxes())
+        .voided(originalOrderItem.isVoided())
+        .attributes(originalOrderItem.getAttributes())
         .quantity(quantity)
         .build();
 
     itemList.stream()
-        .filter(i -> i.getId().equals(Objects.requireNonNull(orderItem.getId())))
+        .filter(i -> i.getId().equals(Objects.requireNonNull(orderItemId)))
         .findFirst()
         .map(i -> itemList.remove(i));
 
-    itemList.add(update);
+    itemList.add(updatedItem);
   }
 ```
 
@@ -225,34 +269,25 @@ And update the Root Aggregate to call this method.
 
 ### Root Aggregate final form
 
-
 The `changeItemQuantity` method should look like this now.
 
 ```java
   public void changeItemQuantity(OrderItem orderItem, String providedOrderItemId, BigDecimal quantity)
   {
+    Objects.requireNonNull(orderItemId);
     Objects.requireNonNull(quantity);
-
-    if (orderItem == null)
-    {
-      throw new EcpException(OrdersText.orderChangeItemQuantityItemNotPresent(providedOrderItemId, getId()));
-    }
 
     if (isOrderFinalized())
     {
-      throw new EcpException(OrdersText.orderChangeItemQuantityOtherState(orderItem.getId(), getId(), orderState));
+      throw new EcpException(OrdersText.orderChangeItemQuantityOtherState(orderItemId.toString(), getId(), orderState));
     }
 
-    if (orderItem.getQuantity().compareTo(BigDecimal.ZERO) <= 0)
+    if (quantity.compareTo(BigDecimal.ZERO) <= 0)
     {
-      throw new EcpException(OrdersText.orderChangeItemQuantityLessThanZero(orderItem.getId(), getId()));
+      throw new EcpException(OrdersText.orderChangeItemQuantityLessThanZero(orderItemId.toString(), getId()));
     }
 
-    // TODO: Check validation rule if item quantity can be changed.
-
-    // TODO: shouldn't we also handle UOM? It's not in the ACs, but I think we should change quantity only for items that are countable (i.e. not weighted).
-
-    items.changeItemQuantity(orderItem, quantity);
+    items.changeItemQuantity(orderItemId, quantity);
 
     // TODO: take into account the currency of the authorized payment
     totals = totals.newBuilderFromInstance()
@@ -275,6 +310,77 @@ and wire it in the AutoConfig class.
 
 We have to perform an operation on the order, so potentially we will have to have access to the repository, to retrieve the order.
 
+Let's write some tests first!
+
+```java
+public class ChangeItemQuantityCommandHandlerImplTest extends BaseHandlerTest
+{
+  @MockBean
+  private OrdersRepository repository;
+
+  @Autowired
+  private ChangeItemQuantityCommandHandlerImpl handler;
+
+  @Test
+  public void changeItemQuantityFailedOrderNotFoundTest()
+  {
+    when(repository.findById(any())).thenReturn(Optional.empty());
+
+    var request = ChangeItemQuantityCommand.builder()
+            .orderId("123")
+            .entityVersion(1)
+            .orderItemId("456")
+            .quantity(BigDecimal.TEN)
+            .build();
+
+    assertThrows(EcpException.class, () -> handler.execute(request));
+  }
+
+  @Test
+  public void changeItemQuantityOkayTest()
+  {
+    String catalogId = "66";
+    String orderId = "123";
+    String itemId = "1";
+
+    CatalogItem catalogItem = CatalogItem
+            .newBuilder()
+            .catalogId(catalogId)
+            .catalogItemId(itemId)
+            .quantityChangeAllowed(true)
+            .build();
+
+    OrderItem orderItem = OrderItem.newBuilder()
+            .orderItemId(itemId)
+            .catalogItem(catalogItem)
+            .quantity(BigDecimal.ONE)
+            .build();
+
+    OrderItems orderItemList = new OrderItems();
+    orderItemList.addOrderItem(orderItem);
+
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).items(orderItemList).build()));
+    when(repository.save(any())).then(returnsFirstArg());
+
+    var request = ChangeItemQuantityCommand.builder()
+            .orderId(orderId)
+            .entityVersion(1)
+            .orderItemId(itemId)
+            .quantity(BigDecimal.TEN)
+            .build();
+
+    var response = handler.execute(request);
+    assertNotNull(response);
+
+    var orderDto = response.getOrderDto();
+    assertNotNull(orderDto);
+    assertEquals(orderId, orderDto.getOrderId());
+    assertEquals(itemId, orderDto.getItems().get(0).getItem().getItemId());
+    assertEquals(BigDecimal.TEN, orderDto.getItems().get(0).getQuantity());
+  }
+
+}
+```
 
 ```java
 public class ChangeItemQuantityCommandHandlerImpl implements ChangeItemQuantityCommandHandler
@@ -300,21 +406,13 @@ public class ChangeItemQuantityCommandHandlerImpl implements ChangeItemQuantityC
             .findById(new OrderId(command.getOrderId()), command.getEntityVersion())
             .orElseThrow(() -> new NotFoundException(OrdersText.orderNotFound(command.getOrderId())));
 
-    logger.trace("lookup item from the order");
-    var orderItem = order.getItems().getItemById(new OrderItemId(command.getOrderItemId()));
-
-    if (orderItem == null)
-    {
-      throw new EcpException(OrdersText.orderChangeItemQuantityItemNotPresent(command.getOrderItemId(), command.getOrderId()));
-    }
-
     logger.trace("update item quantity");
-    order.changeItemQuantity(orderItem, command.getOrderItemId(), command.getQuantity());
+    order.changeItemQuantity(new OrderItemId(command.getOrderItemId()), command.getQuantity());
 
     logger.trace("persist order");
     var persistedOrder = repository.save(order);
 
-    logger.trace("AddItemToOrderCommandHandlerImpl::execute return order response");
+    logger.trace("ChangeItemQuantityCommandHandlerImpl::execute return order response");
     return ChangeItemQuantityCommandResponse.builder()
             .orderDto(mapper.convertToDto(persistedOrder))
             .build();
@@ -328,7 +426,7 @@ public class ChangeItemQuantityCommandHandlerImpl implements ChangeItemQuantityC
           OrdersRepository repository,
           OrdersCommandDispatcher dispatcher,
           OrderMapper mapper
-          )
+  )
   {
     logger.debug("Create ChangeItemQuantityCommandHandler");
     var handler = new ChangeItemQuantityCommandHandlerImpl(repository, mapper);
@@ -336,4 +434,7 @@ public class ChangeItemQuantityCommandHandlerImpl implements ChangeItemQuantityC
     return handler;
   }
 ```
+
+## Service ITs
+
 
