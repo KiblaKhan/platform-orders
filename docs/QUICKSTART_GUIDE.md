@@ -359,7 +359,8 @@ public class ChangeItemQuantityCommandHandlerImplTest extends BaseHandlerTest
     OrderItems orderItemList = new OrderItems();
     orderItemList.addOrderItem(orderItem);
 
-    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).items(orderItemList).build()));
+    when(repository.findById(any(), anyInt()))
+            .thenReturn(Optional.of(Order.newBuilder().orderId(orderId).items(orderItemList).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = ChangeItemQuantityCommand.builder()
