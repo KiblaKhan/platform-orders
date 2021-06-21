@@ -1,10 +1,8 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
-import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.exception.UnknownOrderItemException;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
-import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -118,16 +116,21 @@ public class OrderItemsTest
   }
 
   @Test
-  public void voidItemNotPresent()
+  public void voidItemNullTest()
+  {
+    var items = new OrderItems();
+
+    assertThrows(NullPointerException.class, () -> items.voidOrderItem(null));
+  }
+
+  @Test
+  public void voidItemNotPresentTest()
   {
     var orderItemId = "444";
 
-    var order = Order.newBuilder()
-            .orderId("123")
-            .orderState(OrderStateEnum.BASKET)
-            .build();
+    var items = new OrderItems();
 
-    assertThrows(UnknownOrderItemException.class, () -> order.voidOrderItem(new OrderItemId(orderItemId)));
+    assertThrows(UnknownOrderItemException.class, () -> items.voidOrderItem(new OrderItemId(orderItemId)));
   }
 
   @Test

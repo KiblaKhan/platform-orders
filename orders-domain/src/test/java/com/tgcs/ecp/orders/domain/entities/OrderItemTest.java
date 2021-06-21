@@ -3,9 +3,6 @@ package com.tgcs.ecp.orders.domain.entities;
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
-import com.tgcs.ecp.orders.domain.aggregate.Order;
-import com.tgcs.ecp.orders.domain.ids.OrderItemId;
-import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -106,7 +103,7 @@ public class OrderItemTest
   }
 
   @Test
-  public void voidItemAlreadyVoided()
+  public void voidItemAlreadyVoidedTest()
   {
     var orderItemId = "444";
 
@@ -115,16 +112,20 @@ public class OrderItemTest
             .voided(true)
             .build();
 
-    var orderItems = new OrderItems();
+    assertThrows(EcpException.class, () -> orderItem.voidItem());
+  }
 
-    orderItems.addOrderItem(orderItem);
+  @Test
+  public void voidItemTest()
+  {
+    var orderItemId = "444";
 
-    var order = Order.newBuilder()
-            .orderId("123")
-            .orderState(OrderStateEnum.BASKET)
-            .items(orderItems)
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(orderItemId)
             .build();
 
-    assertThrows(EcpException.class, () -> order.voidOrderItem(new OrderItemId(orderItemId)));
+    assertFalse(orderItem.isVoided());
+    orderItem.voidItem();
+    assertTrue(orderItem.isVoided());
   }
 }
