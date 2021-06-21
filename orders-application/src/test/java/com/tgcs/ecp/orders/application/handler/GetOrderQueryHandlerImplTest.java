@@ -11,6 +11,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 
 import java.util.Optional;
 
+import static org.junit.Assert.assertNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -57,7 +58,7 @@ public class GetOrderQueryHandlerImplTest extends BaseHandlerTest
         .orderId("123")
         .build();
 
-    assertThrows(NotFoundException.class, () -> handler.execute(request));
+    assertNull(handler.execute(request).getOrderDto());
   }
 
 }
