@@ -39,6 +39,11 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     attributes = builder.attributes;
   }
 
+  public void voidItem()
+  {
+    this.voided = true;
+  }
+
   public static Builder newBuilder()
   {
     return new Builder();

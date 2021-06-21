@@ -1,8 +1,8 @@
-import com.tgcs.ecp.framework.common.exception.EcpException;
+package com.tgcs.ecp.orders.application.handler;
+
+import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.api.command.VoidItemOnOrderCommand;
-import com.tgcs.ecp.orders.application.handler.BaseHandlerTest;
-import com.tgcs.ecp.orders.application.handler.VoidItemOnOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
@@ -42,7 +42,7 @@ public class VoidItemOnOrderCommandHandlerImplTest extends BaseHandlerTest
             .orderItemId("456")
             .build();
 
-    assertThrows(EcpException.class, () -> handler.execute(request));
+    assertThrows(NotFoundException.class, () -> handler.execute(request));
   }
 
   @Test

@@ -44,7 +44,7 @@ public class OrderItemTest
             .orderItemId(itemId)
             .catalogItem(catalogItem)
             .quantity(quantity)
-            .voided(true)
+            .voided(false)
             .unitPrice(unitPrice)
             .taxes(Arrays.asList(tax))
             .attributes(attributes)
@@ -58,11 +58,13 @@ public class OrderItemTest
     assertEquals(unitPrice, orderItem.getUnitPrice());
     assertEquals(amount, orderItem.getAmountWithoutTax());
     assertEquals(amount, orderItem.getAmount());
-    assertTrue(orderItem.isVoided());
+    assertFalse(orderItem.isVoided());
     assertNotNull(orderItem.getTaxes().get(0));
     assertEquals(tax, orderItem.getTaxes().get(0));
     assertNotNull(orderItem.getAttributes());
     assertEquals(attributes, orderItem.getAttributes());
+    orderItem.voidItem();
+    assertTrue(orderItem.isVoided());
   }
 
   @Test
