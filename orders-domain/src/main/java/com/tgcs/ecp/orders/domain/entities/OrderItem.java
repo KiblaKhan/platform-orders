@@ -53,7 +53,24 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public void setQuantity(BigDecimal quantity)
   {
-    this.quantity = Objects.requireNonNull(quantity);
+    Objects.requireNonNull(quantity);
+
+    if (isVoided())
+    {
+      throw new EcpException(OrdersText.orderChangeItemAlreadyVoided());
+    }
+
+    if (!catalogItem.isQuantityChangeAllowed())
+    {
+      throw new EcpException(OrdersText.orderChangeItemQuantityNotAllowed());
+    }
+
+    if (quantity.compareTo(BigDecimal.ZERO) <= 0)
+    {
+      throw new EcpException(OrdersText.orderChangeItemQuantityLessThanZero());
+    }
+
+    this.quantity = quantity;
   }
 
   public static Builder newBuilder()

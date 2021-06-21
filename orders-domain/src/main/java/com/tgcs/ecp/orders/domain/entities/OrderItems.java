@@ -28,9 +28,10 @@ public class OrderItems
 
   public List<OrderItem> getActiveItems()
   {
-    return itemList.stream()
+    return Collections.unmodifiableList(
+            itemList.stream()
             .filter(i -> !i.isVoided())
-            .collect(Collectors.toUnmodifiableList());
+            .collect(Collectors.toList()));
   }
 
   public int getItemsCount()
@@ -104,6 +105,14 @@ public class OrderItems
 
   public void changeItemQuantity(OrderItemId orderItemId, BigDecimal quantity)
   {
+    Objects.requireNonNull(orderItemId);
+    Objects.requireNonNull(quantity);
+
+    if (!this.containsOrderItem(orderItemId))
+    {
+      throw new UnknownOrderItemException(OrdersText.orderChangeItemQuantityItemNotPresent());
+    }
+
     itemList.stream()
             .filter(i -> i.getId().equals(Objects.requireNonNull(orderItemId)))
             .findFirst()

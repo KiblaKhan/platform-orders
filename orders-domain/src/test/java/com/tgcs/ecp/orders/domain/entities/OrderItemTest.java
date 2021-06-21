@@ -128,4 +128,57 @@ public class OrderItemTest
     orderItem.voidItem();
     assertTrue(orderItem.isVoided());
   }
+
+  @Test
+  public void changeItemQuantityNegativeValue()
+  {
+    var orderItemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(orderItemId)
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
+            .voided(false)
+            .build();
+
+    var items = new OrderItems();
+    items.addOrderItem(orderItem);
+
+    assertThrows(EcpException.class, () -> items.changeItemQuantity(orderItem.getId(), BigDecimal.valueOf(-10)));
+  }
+
+  @Test
+  public void changeItemQuantityItemAlreadyVoided()
+  {
+    var orderItemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(orderItemId)
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
+            .voided(true)
+            .build();
+
+    var items = new OrderItems();
+    items.addOrderItem(orderItem);
+
+    assertThrows(EcpException.class, () -> items.changeItemQuantity(orderItem.getId(), BigDecimal.TEN));
+
+  }
+
+
+  @Test
+  public void changeItemQuantityItemChangeQuantityNotAllowed()
+  {
+    var itemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(itemId)
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(false).build())
+            .build();
+
+    var items = new OrderItems();
+
+    items.addOrderItem(orderItem);
+
+    assertThrows(EcpException.class, () -> items.changeItemQuantity(orderItem.getId(), BigDecimal.TEN));
+  }
 }
