@@ -39,6 +39,11 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     attributes = builder.attributes;
   }
 
+  public void setQuantity(BigDecimal quantity)
+  {
+    this.quantity = Objects.requireNonNull(quantity);
+  }
+
   public static Builder newBuilder()
   {
     return new Builder();
