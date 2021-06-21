@@ -3,6 +3,7 @@ package com.tgcs.ecp.orders.domain.aggregate;
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.domain.common.valueobjects.Metadata;
 import com.tgcs.ecp.framework.common.exception.EcpException;
+import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
@@ -385,12 +386,20 @@ public class OrderTest
   {
     var orderItemId = new OrderItemId("444");
 
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId("444")
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
+            .voided(false)
+            .build();
+
+    var items = new OrderItems();
+    items.addOrderItem(orderItem);
+
     var order = Order.newBuilder()
             .orderId("123")
             .orderState(OrderStateEnum.COMPLETED)
+            .items(items)
             .build();
-
-    var item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.valueOf(2));
 
     assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItemId, BigDecimal.ONE));
   }
@@ -400,14 +409,84 @@ public class OrderTest
   {
     var orderItemId = new OrderItemId("444");
 
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId("444")
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
+            .voided(false)
+            .build();
+
+    var items = new OrderItems();
+    items.addOrderItem(orderItem);
+
+    var order = Order.newBuilder()
+            .orderId("123")
+            .orderState(OrderStateEnum.BASKET)
+            .items(items)
+            .build();
+
+    assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItemId, BigDecimal.valueOf(-10)));
+  }
+
+  @Test
+  public void changeItemQuantityItemAlreadyVoided()
+  {
+    var orderItemId = new OrderItemId("444");
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId("444")
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").build())
+            .voided(true)
+            .build();
+
+    var items = new OrderItems();
+    items.addOrderItem(orderItem);
+
+    var order = Order.newBuilder()
+            .orderId("123")
+            .orderState(OrderStateEnum.BASKET)
+            .items(items)
+            .build();
+
+    assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItemId, BigDecimal.TEN));
+
+  }
+
+  @Test
+  public void changeItemQuantityItemNotPresent()
+  {
+    var orderItemId = new OrderItemId("444");
+
     var order = Order.newBuilder()
             .orderId("123")
             .orderState(OrderStateEnum.BASKET)
             .build();
 
-    var item = createDummyOrderItem("444", BigDecimal.ONE, BigDecimal.valueOf(-10));
+    assertThrows(NotFoundException.class, () -> order.changeItemQuantity(orderItemId, BigDecimal.TEN));
 
-    assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItemId, BigDecimal.valueOf(-10)));
+  }
+
+  @Test
+  public void changeItemQuantityItemChangeQuantityNotAllowed()
+  {
+    var itemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(itemId)
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(false).build())
+            .build();
+
+    var items = new OrderItems();
+
+    items.addOrderItem(orderItem);
+
+    var order = Order.newBuilder()
+            .orderId("111")
+            .orderState(OrderStateEnum.BASKET)
+            .items(items)
+            .build();
+
+    assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItem.getId(), BigDecimal.TEN));
+
   }
 
 
