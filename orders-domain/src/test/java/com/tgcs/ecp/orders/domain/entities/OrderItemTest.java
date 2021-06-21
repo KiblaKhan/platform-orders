@@ -1,6 +1,7 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 import org.junit.jupiter.api.Test;
@@ -98,4 +99,58 @@ public class OrderItemTest
     assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).attributes(null).build());
     assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).taxes(null).build());
   }
+
+  @Test
+  public void changeItemQuantityNegativeValue()
+  {
+    var orderItemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(orderItemId)
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
+            .voided(false)
+            .build();
+
+    var items = new OrderItems();
+    items.addOrderItem(orderItem);
+
+    assertThrows(EcpException.class, () -> items.changeItemQuantity(orderItem.getId(), BigDecimal.valueOf(-10)));
+  }
+
+  @Test
+  public void changeItemQuantityItemAlreadyVoided()
+  {
+    var orderItemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(orderItemId)
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
+            .voided(true)
+            .build();
+
+    var items = new OrderItems();
+    items.addOrderItem(orderItem);
+
+    assertThrows(EcpException.class, () -> items.changeItemQuantity(orderItem.getId(), BigDecimal.TEN));
+
+  }
+
+
+  @Test
+  public void changeItemQuantityItemChangeQuantityNotAllowed()
+  {
+    var itemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(itemId)
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(false).build())
+            .build();
+
+    var items = new OrderItems();
+
+    items.addOrderItem(orderItem);
+
+    assertThrows(EcpException.class, () -> items.changeItemQuantity(orderItem.getId(), BigDecimal.TEN));
+  }
+
 }

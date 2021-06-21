@@ -2,9 +2,11 @@ package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.domain.core.AbstractEntity;
+import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
+import com.tgcs.ecp.orders.text.OrdersText;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -41,7 +43,24 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public void setQuantity(BigDecimal quantity)
   {
-    this.quantity = Objects.requireNonNull(quantity);
+    Objects.requireNonNull(quantity);
+
+    if (isVoided())
+    {
+      throw new EcpException(OrdersText.orderChangeItemAlreadyVoided());
+    }
+
+    if (!catalogItem.isQuantityChangeAllowed())
+    {
+      throw new EcpException(OrdersText.orderChangeItemQuantityNotAllowed());
+    }
+
+    if (quantity.compareTo(BigDecimal.ZERO) <= 0)
+    {
+      throw new EcpException(OrdersText.orderChangeItemQuantityLessThanZero());
+    }
+
+    this.quantity = quantity;
   }
 
   public static Builder newBuilder()

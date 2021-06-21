@@ -1,7 +1,9 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.orders.domain.exception.UnknownOrderItemException;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.text.OrdersText;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -26,9 +28,10 @@ public class OrderItems
 
   public List<OrderItem> getActiveItems()
   {
-    return itemList.stream()
+    return Collections.unmodifiableList(
+            itemList.stream()
             .filter(i -> !i.isVoided())
-            .collect(Collectors.toUnmodifiableList());
+            .collect(Collectors.toList()));
   }
 
   public int getItemsCount()
@@ -87,6 +90,14 @@ public class OrderItems
 
   public void changeItemQuantity(OrderItemId orderItemId, BigDecimal quantity)
   {
+    Objects.requireNonNull(orderItemId);
+    Objects.requireNonNull(quantity);
+
+    if (!this.containsOrderItem(orderItemId))
+    {
+      throw new UnknownOrderItemException(OrdersText.orderChangeItemQuantityItemNotPresent());
+    }
+
     itemList.stream()
             .filter(i -> i.getId().equals(Objects.requireNonNull(orderItemId)))
             .findFirst()

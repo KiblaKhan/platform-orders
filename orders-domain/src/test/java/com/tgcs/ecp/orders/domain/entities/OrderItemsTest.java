@@ -1,6 +1,7 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.orders.domain.exception.UnknownOrderItemException;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import org.junit.jupiter.api.Test;
 
@@ -112,6 +113,16 @@ public class OrderItemsTest
 
     assertEquals(BigDecimal.valueOf(15), items.getAmount());
     assertEquals(BigDecimal.valueOf(15), items.getAmountWithoutTax());
+  }
+
+  @Test
+  public void changeItemQuantityItemNotPresent()
+  {
+    var orderItemId = new OrderItemId("444");
+
+    var items = new OrderItems();
+
+    assertThrows(UnknownOrderItemException.class, () -> items.changeItemQuantity(orderItemId, BigDecimal.TEN));
   }
 
 }

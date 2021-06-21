@@ -5,7 +5,6 @@ import com.tgcs.ecp.domain.common.valueobjects.Metadata;
 import com.tgcs.ecp.domain.core.AbstractEntity;
 import com.tgcs.ecp.domain.core.AggregateRoot;
 import com.tgcs.ecp.framework.common.exception.EcpException;
-import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
@@ -153,26 +152,6 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   {
     Objects.requireNonNull(orderItemId);
     Objects.requireNonNull(quantity);
-
-    if (!items.containsOrderItem(orderItemId))
-    {
-      throw new NotFoundException(OrdersText.orderChangeItemQuantityItemNotPresent(orderItemId, getId()));
-    }
-
-    if (items.getItemById(orderItemId).isVoided())
-    {
-      throw new EcpException(OrdersText.orderChangeItemAlreadyVoided(orderItemId, getId()));
-    }
-
-    if (!items.getItemById(orderItemId).getItem().isQuantityChangeAllowed())
-    {
-      throw new EcpException(OrdersText.orderChangeItemQuantityNotAllowed(orderItemId, getId()));
-    }
-
-    if (quantity.compareTo(BigDecimal.ZERO) <= 0)
-    {
-      throw new EcpException(OrdersText.orderChangeItemQuantityLessThanZero(orderItemId.toString(), getId()));
-    }
 
     if (isOrderFinalized())
     {
