@@ -16,12 +16,12 @@ public class UnknownOrderItemExceptionTest
     assertNull(ex1.getCause());
     assertNotNull(ex1.getMessage());
 
-    var ex2 = new UnknownOrderItemException(OrdersText.orderVoidItemNotPresent(), new IllegalArgumentException());
+    var ex2 = new UnknownOrderItemException(OrdersText.orderItemNotPresent(), new IllegalArgumentException());
     assertNotNull(ex2.getTextMessage());
     assertNotNull(ex2.getCause());
     assertNotNull(ex2.getMessage());
 
-    var ex3 = new UnknownOrderItemException(OrdersText.orderVoidItemNotPresent());
+    var ex3 = new UnknownOrderItemException(OrdersText.orderItemNotPresent());
     assertNotNull(ex3.getTextMessage());
     assertNull(ex3.getCause());
     assertNotNull(ex3.getMessage());
