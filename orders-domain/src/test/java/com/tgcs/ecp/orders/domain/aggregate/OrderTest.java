@@ -352,36 +352,6 @@ public class OrderTest
   }
 
   @Test
-  public void voidItemNotPresent()
-  {
-    var orderItemId = new OrderItemId("444");
-
-    var order = Order.newBuilder()
-            .orderId("123")
-            .orderState(OrderStateEnum.BASKET)
-            .build();
-
-    var item = createDummyOrderItem("444", BigDecimal.ONE, BigDecimal.valueOf(-10));
-
-    assertThrows(EcpException.class, () -> order.voidOrderItem(orderItemId));
-  }
-
-  @Test
-  public void voidItemAlreadyVoided()
-  {
-    var orderItemId = new OrderItemId("444");
-
-    var order = Order.newBuilder()
-            .orderId("123")
-            .orderState(OrderStateEnum.BASKET)
-            .build();
-
-    var item = createDummyOrderItem("444", BigDecimal.ONE, BigDecimal.valueOf(-10), true);
-
-    assertThrows(EcpException.class, () -> order.voidOrderItem(orderItemId));
-  }
-
-  @Test
   public void voidItem()
   {
     var orderItemId = new OrderItemId("n1");

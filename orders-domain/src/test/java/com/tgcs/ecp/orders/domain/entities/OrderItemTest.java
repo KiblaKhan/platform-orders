@@ -1,7 +1,11 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
+import com.tgcs.ecp.orders.domain.aggregate.Order;
+import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -99,5 +103,28 @@ public class OrderItemTest
     assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).quantity(null).build());
     assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).attributes(null).build());
     assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).taxes(null).build());
+  }
+
+  @Test
+  public void voidItemAlreadyVoided()
+  {
+    var orderItemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(orderItemId)
+            .voided(true)
+            .build();
+
+    var orderItems = new OrderItems();
+
+    orderItems.addOrderItem(orderItem);
+
+    var order = Order.newBuilder()
+            .orderId("123")
+            .orderState(OrderStateEnum.BASKET)
+            .items(orderItems)
+            .build();
+
+    assertThrows(EcpException.class, () -> order.voidOrderItem(new OrderItemId(orderItemId)));
   }
 }

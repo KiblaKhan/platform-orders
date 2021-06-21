@@ -151,16 +151,6 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   {
     Objects.requireNonNull(orderItemId);
 
-    if (!items.containsOrderItem(orderItemId))
-    {
-      throw new EcpException(OrdersText.orderVoidItemNotPresent(orderItemId, getId()));
-    }
-
-    if (items.getItemById(orderItemId).isVoided())
-    {
-      throw new EcpException(OrdersText.orderVoidItemAlreadyVoided(orderItemId, getId()));
-    }
-
     if (isOrderFinalized())
     {
       throw new EcpException(OrdersText.orderVoidItemOtherState(orderItemId, getId(), orderState));

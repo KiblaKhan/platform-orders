@@ -2,9 +2,11 @@ package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.domain.core.AbstractEntity;
+import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
+import com.tgcs.ecp.orders.text.OrdersText;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -41,6 +43,11 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
   public void voidItem()
   {
+    if (this.isVoided())
+    {
+      throw new EcpException(OrdersText.orderVoidItemAlreadyVoided(this.getId()));
+    }
+
     this.voided = true;
   }
 

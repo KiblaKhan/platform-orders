@@ -10,5 +10,5 @@ textMessages:
     order-add-item-other-state: "Impossible to add OrderItem ${orderItemId} to Order ${orderId}, Order is in state ${state}."
     duplicate-order-item: "OrderItem ${orderItemId} already exists in Order ${orderId}."
     order-void-item-other-state: "Impossible to void OrderItem ${orderItemId} to Order ${orderId}, Order is in state ${state}."
-    order-void-item-not-present: "OrderItem with id ${orderItemId} is not present in the Order ${orderId}."
-    order-void-item-already-voided: "OrderItem with id ${orderItemId} in the Order ${orderId} is already voided."
+    order-void-item-not-present: "Impossible to void OrderItem ${orderItemId}, as it is not present."
+    order-void-item-already-voided: "OrderItem with id ${orderItemId} is already voided."

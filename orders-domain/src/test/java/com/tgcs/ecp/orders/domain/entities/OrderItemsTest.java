@@ -1,7 +1,10 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.framework.common.exception.EcpException;
+import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -115,9 +118,36 @@ public class OrderItemsTest
   }
 
   @Test
+  public void voidItemNotPresent()
+  {
+    var orderItemId = "444";
+
+    var order = Order.newBuilder()
+            .orderId("123")
+            .orderState(OrderStateEnum.BASKET)
+            .build();
+
+    assertThrows(EcpException.class, () -> order.voidOrderItem(new OrderItemId(orderItemId)));
+  }
+
+  @Test
   public void voidItemTest()
   {
+    var orderItemId = "444";
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(orderItemId)
+            .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
+            .quantity(BigDecimal.ONE)
+            .build();
 
+    var items = new OrderItems();
+    items.addOrderItem(orderItem);
+
+    assertNotNull(items.getItemById(new OrderItemId(orderItemId)));
+
+    items.voidOrderItem(new OrderItemId(orderItemId));
+
+    assertTrue(items.getItemById(new OrderItemId(orderItemId)).isVoided());
   }
 
 }
