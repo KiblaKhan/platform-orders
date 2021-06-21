@@ -28,14 +28,16 @@ public class GetOrderQueryHandlerImpl implements GetOrderQueryHandler
   public GetOrderQueryResponse execute(GetOrderQuery query)
   {
     var order = repository
-        .findById(new OrderId(query.getOrderId()))
-        // TODO: return a noResult() response instead of exception. See Story B-61832 (https://www6.v1host.com/ToshibaGCS/story.mvc/Summary?oidToken=Story%3A877328)
-        .orElseThrow(() -> new NotFoundException(OrdersText.orderNotFound(query.getOrderId())));
+            .findById(new OrderId(query.getOrderId())).orElse(null);
+
+    if (order == null)
+    {
+      return GetOrderQueryResponse.builder().build();
+    }
 
     return GetOrderQueryResponse
         .builder()
         .orderDto(mapper.convertToDto(order))
         .build();
-
   }
 }
