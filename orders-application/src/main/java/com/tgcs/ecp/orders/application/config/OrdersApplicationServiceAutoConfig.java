@@ -7,11 +7,13 @@ import com.tgcs.ecp.orders.api.handler.GetOrderQueryHandler;
 import com.tgcs.ecp.orders.api.handler.OrdersCommandDispatcher;
 import com.tgcs.ecp.orders.api.handler.OrdersQueryDispatcher;
 import com.tgcs.ecp.orders.api.handler.SubmitOrderCommandHandler;
+import com.tgcs.ecp.orders.api.handler.VoidItemOnOrderCommandHandler;
 import com.tgcs.ecp.orders.application.handler.AddItemToOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.AddPaymentToOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.CreateOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.GetOrderQueryHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.SubmitOrderCommandHandlerImpl;
+import com.tgcs.ecp.orders.application.handler.VoidItemOnOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.domain.factory.OrderFactory;
 import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import com.tgcs.ecp.orders.domain.factory.OrderPaymentFactory;
@@ -91,6 +93,19 @@ public class OrdersApplicationServiceAutoConfig
   {
     logger.debug("Create SubmitOrderCommandHandler");
     var handler = new SubmitOrderCommandHandlerImpl(repository, mapper);
+    dispatcher.registerHandler(handler);
+    return handler;
+  }
+
+  @Bean
+  VoidItemOnOrderCommandHandler voidItemOnOrderCommandHandler(
+          OrdersRepository repository,
+          OrdersCommandDispatcher dispatcher,
+          OrderMapper mapper
+  )
+  {
+    logger.debug("Create VoidItemOnOrderCommandHandler");
+    var handler = new VoidItemOnOrderCommandHandlerImpl(repository, mapper);
     dispatcher.registerHandler(handler);
     return handler;
   }

@@ -1,7 +1,9 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.text.OrdersText;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -84,6 +86,38 @@ public class OrderItems
             .map(OrderItem::getAmountWithoutTax)
             .map(CurrencyAmount::getAmount)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
+  }
+
+  public void voidItem(OrderItemId orderItemId)
+  {
+    var originalOrderItem = getItemById(orderItemId);
+
+    if (originalOrderItem == null)
+    {
+      throw new EcpException(OrdersText.orderVoidItemNotPresent(orderItemId));
+    }
+
+    if (originalOrderItem.isVoided())
+    {
+      throw new EcpException(OrdersText.orderVoidItemAlreadyVoided(orderItemId));
+    }
+
+    var updatedItem = OrderItem.newBuilder()
+            .orderItemId(orderItemId.toString())
+            .unitPrice(originalOrderItem.getUnitPrice())
+            .catalogItem(originalOrderItem.getItem())
+            .taxes(originalOrderItem.getTaxes())
+            .voided(true)
+            .attributes(originalOrderItem.getAttributes())
+            .quantity(originalOrderItem.getQuantity())
+            .build();
+
+    itemList.stream()
+            .filter(i -> i.getId().equals(Objects.requireNonNull(orderItemId)))
+            .findFirst()
+            .map(i -> itemList.remove(i));
+
+    itemList.add(updatedItem);
   }
 
 }

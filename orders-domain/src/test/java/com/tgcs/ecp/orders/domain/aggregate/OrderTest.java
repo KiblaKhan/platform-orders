@@ -1,13 +1,14 @@
 package com.tgcs.ecp.orders.domain.aggregate;
 
-import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.domain.common.valueobjects.Metadata;
+import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
+import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
@@ -18,8 +19,10 @@ import java.util.Currency;
 import java.util.HashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class OrderTest
 {
@@ -333,15 +336,97 @@ public class OrderTest
     assertEquals(OrderStateEnum.SUBMITTED, order.getOrderState());
   }
 
+  @Test
+  public void voidItemToFinalizedOrder()
+  {
+    var orderItemId = new OrderItemId("444");
+
+    var order = Order.newBuilder()
+            .orderId("123")
+            .orderState(OrderStateEnum.COMPLETED)
+            .build();
+
+    var item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.valueOf(2));
+
+    assertThrows(EcpException.class, () -> order.voidOrderItem(orderItemId));
+  }
+
+  @Test
+  public void voidItemNotPresent()
+  {
+    var orderItemId = new OrderItemId("444");
+
+    var order = Order.newBuilder()
+            .orderId("123")
+            .orderState(OrderStateEnum.BASKET)
+            .build();
+
+    var item = createDummyOrderItem("444", BigDecimal.ONE, BigDecimal.valueOf(-10));
+
+    assertThrows(EcpException.class, () -> order.voidOrderItem(orderItemId));
+  }
+
+  @Test
+  public void voidItemAlreadyVoided()
+  {
+    var orderItemId = new OrderItemId("444");
+
+    var order = Order.newBuilder()
+            .orderId("123")
+            .orderState(OrderStateEnum.BASKET)
+            .build();
+
+    var item = createDummyOrderItem("444", BigDecimal.ONE, BigDecimal.valueOf(-10), true);
+
+    assertThrows(EcpException.class, () -> order.voidOrderItem(orderItemId));
+  }
+
+  @Test
+  public void voidItem()
+  {
+    var orderItemId = new OrderItemId("n1");
+
+    var order = Order.newBuilder()
+            .orderId("123")
+            .orderState(OrderStateEnum.BASKET)
+            .build();
+
+    var item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
+
+    order.addOrderItem(item);
+
+    assertNotNull(order);
+
+    assertEquals(BigDecimal.ONE, order.getItems().getItemById(item.getId()).getQuantity());
+
+    item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.valueOf(2));
+
+    assertFalse(item.isVoided());
+
+    order.voidOrderItem(orderItemId);
+
+    assertNotNull(order);
+    assertTrue(order.getItems().getItemById(orderItemId).isVoided());
+  }
+
+
   private OrderItem createDummyOrderItem(String orderItemId, BigDecimal unitPrice, BigDecimal quantity)
+  {
+    return createDummyOrderItem(orderItemId, unitPrice, quantity, false);
+  }
+
+  private OrderItem createDummyOrderItem(String orderItemId, BigDecimal unitPrice, BigDecimal quantity, boolean voided)
   {
     return OrderItem.newBuilder()
             .orderItemId(orderItemId)
             .catalogItem(CatalogItem.newBuilder().catalogItemId("item").build())
             .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), unitPrice))
             .quantity(quantity)
+            .voided(voided)
             .build();
   }
+
+
 
   private OrderPayment createDummyOrderPayment(String orderPaymentId, BigDecimal authorizedAmount, String tenderId)
   {
