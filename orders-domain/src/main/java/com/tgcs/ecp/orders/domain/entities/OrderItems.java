@@ -1,7 +1,7 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
-import com.tgcs.ecp.framework.common.exception.EcpException;
+import com.tgcs.ecp.orders.domain.exception.UnknownOrderItemException;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.text.OrdersText;
 
@@ -94,7 +94,7 @@ public class OrderItems
 
     if (!this.containsOrderItem(orderItemId))
     {
-      throw new EcpException(OrdersText.orderVoidItemNotPresent(orderItemId));
+      throw new UnknownOrderItemException(OrdersText.orderVoidItemNotPresent());
     }
 
     itemList.stream()

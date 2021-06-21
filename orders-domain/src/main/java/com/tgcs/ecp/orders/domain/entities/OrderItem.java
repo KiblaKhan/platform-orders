@@ -45,7 +45,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
   {
     if (this.isVoided())
     {
-      throw new EcpException(OrdersText.orderVoidItemAlreadyVoided(this.getId()));
+      throw new EcpException(OrdersText.orderVoidItemAlreadyVoided());
     }
 
     this.voided = true;
