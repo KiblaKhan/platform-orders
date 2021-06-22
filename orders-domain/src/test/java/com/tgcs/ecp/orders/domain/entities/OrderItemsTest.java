@@ -158,7 +158,19 @@ public class OrderItemsTest
   }
 
   @Test
-  public void changeItemQuantityItemNotPresent()
+  public void changeItemQuantityNullParametersTest()
+  {
+    var items = new OrderItems();
+
+    var orderItemId = new OrderItemId("123");
+
+    assertThrows(NullPointerException.class, () -> items.changeItemQuantity(null, BigDecimal.TEN));
+    assertThrows(NullPointerException.class, () -> items.changeItemQuantity(orderItemId, null));
+    assertThrows(NullPointerException.class, () -> items.changeItemQuantity(null, null));
+  }
+
+  @Test
+  public void changeItemQuantityItemNotPresentTest()
   {
     var orderItemId = new OrderItemId("444");
 
@@ -191,6 +203,27 @@ public class OrderItemsTest
             .build();
 
     assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItem.getId(), BigDecimal.TEN));
-
   }
+
+  @Test
+  public void changeItemQuantityTest()
+  {
+    var orderItemId = "123";
+
+    var orderItem = OrderItem.newBuilder()
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("456").quantityChangeAllowed(true).build())
+            .orderItemId(orderItemId)
+            .quantity(BigDecimal.ONE)
+            .build();
+
+    var items = new OrderItems();
+    items.addOrderItem(orderItem);
+
+    assertNotNull(items);
+    assertEquals(BigDecimal.ONE, items.getItems().get(0).getQuantity());
+
+    items.changeItemQuantity(new OrderItemId(orderItemId), BigDecimal.TEN);
+    assertEquals(BigDecimal.TEN, items.getItems().get(0).getQuantity());
+  }
+
 }

@@ -116,7 +116,7 @@ public class OrderItems
     itemList.stream()
             .filter(i -> i.getId().equals(Objects.requireNonNull(orderItemId)))
             .findFirst()
-            .ifPresent(i -> i.setQuantity(quantity));
+            .ifPresent(orderItem -> orderItem.setQuantity(quantity));
   }
 
 }
