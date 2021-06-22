@@ -1,7 +1,9 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.orders.domain.exception.UnknownOrderItemException;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.text.OrdersText;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -84,6 +86,21 @@ public class OrderItems
             .map(OrderItem::getAmountWithoutTax)
             .map(CurrencyAmount::getAmount)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
+  }
+
+  public void voidOrderItem(OrderItemId orderItemId)
+  {
+    Objects.requireNonNull(orderItemId);
+
+    if (!this.containsOrderItem(orderItemId))
+    {
+      throw new UnknownOrderItemException(OrdersText.orderVoidItemNotPresent());
+    }
+
+    itemList.stream()
+            .filter(i -> i.getId().equals(orderItemId))
+            .findFirst()
+            .ifPresent(OrderItem::voidItem);
   }
 
 }

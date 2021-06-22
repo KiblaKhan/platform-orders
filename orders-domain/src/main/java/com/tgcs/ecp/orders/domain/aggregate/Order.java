@@ -10,6 +10,7 @@ import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
+import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.text.OrdersText;
@@ -144,6 +145,25 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     // TODO: Perform additional logic (e.g. order preparation, delivery, etc.). For the time being, we just move the order to completed state here.
     updateState(OrderStateEnum.COMPLETED);
 
+  }
+
+  public void voidOrderItem(OrderItemId orderItemId)
+  {
+    Objects.requireNonNull(orderItemId);
+
+    if (isOrderFinalized())
+    {
+      throw new EcpException(OrdersText.orderVoidItemOtherState(orderItemId, getId(), orderState));
+    }
+
+    items.voidOrderItem(orderItemId);
+
+    // TODO: take into account the currency of the authorized payment
+    totals = totals.newBuilderFromInstance()
+            .itemCount(items.getActiveItemsCount())
+            .amount(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmount()))
+            .amountWithoutTax(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmountWithoutTax()))
+            .build();
   }
 
   public void updateMetadata()

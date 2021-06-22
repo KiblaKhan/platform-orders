@@ -1,6 +1,7 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 import org.junit.jupiter.api.Test;
@@ -44,7 +45,7 @@ public class OrderItemTest
             .orderItemId(itemId)
             .catalogItem(catalogItem)
             .quantity(quantity)
-            .voided(true)
+            .voided(false)
             .unitPrice(unitPrice)
             .taxes(Arrays.asList(tax))
             .attributes(attributes)
@@ -58,11 +59,13 @@ public class OrderItemTest
     assertEquals(unitPrice, orderItem.getUnitPrice());
     assertEquals(amount, orderItem.getAmountWithoutTax());
     assertEquals(amount, orderItem.getAmount());
-    assertTrue(orderItem.isVoided());
+    assertFalse(orderItem.isVoided());
     assertNotNull(orderItem.getTaxes().get(0));
     assertEquals(tax, orderItem.getTaxes().get(0));
     assertNotNull(orderItem.getAttributes());
     assertEquals(attributes, orderItem.getAttributes());
+    orderItem.voidItem();
+    assertTrue(orderItem.isVoided());
   }
 
   @Test
@@ -97,5 +100,32 @@ public class OrderItemTest
     assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).quantity(null).build());
     assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).attributes(null).build());
     assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).taxes(null).build());
+  }
+
+  @Test
+  public void voidItemAlreadyVoidedTest()
+  {
+    var orderItemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(orderItemId)
+            .voided(true)
+            .build();
+
+    assertThrows(EcpException.class, () -> orderItem.voidItem());
+  }
+
+  @Test
+  public void voidItemTest()
+  {
+    var orderItemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(orderItemId)
+            .build();
+
+    assertFalse(orderItem.isVoided());
+    orderItem.voidItem();
+    assertTrue(orderItem.isVoided());
   }
 }

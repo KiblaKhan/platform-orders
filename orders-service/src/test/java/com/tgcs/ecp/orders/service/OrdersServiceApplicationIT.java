@@ -18,6 +18,8 @@ import com.tgcs.ecp.orders.api.command.CreateOrderCommand;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.SubmitOrderCommand;
 import com.tgcs.ecp.orders.api.command.SubmitOrderCommandResponse;
+import com.tgcs.ecp.orders.api.command.VoidItemOnOrderCommand;
+import com.tgcs.ecp.orders.api.command.VoidItemOnOrderCommandResponse;
 import com.tgcs.ecp.orders.api.query.GetOrderQuery;
 import com.tgcs.ecp.orders.api.query.GetOrderQueryResponse;
 import com.tgcs.ecp.orders.client.OrdersClient;
@@ -126,10 +128,20 @@ public class OrdersServiceApplicationIT
 
     var retrievedOrder = getOrder(orderWithItem.getOrderId());
 
+    var voidingItem = "222";
+
+    addCatalogItem(voidingItem);
+
+    retrievedOrder = addItem(retrievedOrder, voidingItem, quantity);
+
+    var voidedOrderItemId = retrievedOrder.getItems().get(1).getOrderItemId();
+
+    var OrderWithVoidedItem = voidItem(retrievedOrder, voidedOrderItemId);
+
     var tenderId = "EUR";
     var authorizedAmount = BigDecimal.TEN;
 
-    var orderWithPayment = addPayment(retrievedOrder, tenderId, authorizedAmount);
+    var orderWithPayment = addPayment(OrderWithVoidedItem, tenderId, authorizedAmount);
 
     assertNotNull(orderWithPayment);
 
@@ -254,6 +266,28 @@ public class OrdersServiceApplicationIT
     assertNotNull(lastOrderItem);
     assertEquals(itemId, lastOrderItem.getItem().getItemId());
     assertEquals(quantity, lastOrderItem.getQuantity());
+
+    return responseDto;
+  }
+
+  private OrderDto voidItem(OrderDto orderDto, String itemId) throws Exception
+  {
+    var voidItemCommand = VoidItemOnOrderCommand.builder()
+            .orderId(orderDto.getOrderId())
+            .orderItemId(itemId)
+            .entityVersion(orderDto.getMetadata().getEntityVersion())
+            .build();
+
+    var voidResponse = (VoidItemOnOrderCommandResponse) client.dispatch(voidItemCommand).get();
+
+    assertNotNull(voidResponse);
+    var responseDto = voidResponse.getOrderDto();
+    assertNotNull(responseDto);
+
+    var lastOrderItem = responseDto.getItems().get(responseDto.getItems().size() - 1);
+
+    assertNotNull(lastOrderItem);
+    assertTrue(lastOrderItem.getVoided());
 
     return responseDto;
   }

@@ -1,6 +1,7 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.orders.domain.exception.UnknownOrderItemException;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import org.junit.jupiter.api.Test;
 
@@ -112,6 +113,44 @@ public class OrderItemsTest
 
     assertEquals(BigDecimal.valueOf(15), items.getAmount());
     assertEquals(BigDecimal.valueOf(15), items.getAmountWithoutTax());
+  }
+
+  @Test
+  public void voidItemNullTest()
+  {
+    var items = new OrderItems();
+
+    assertThrows(NullPointerException.class, () -> items.voidOrderItem(null));
+  }
+
+  @Test
+  public void voidItemNotPresentTest()
+  {
+    var orderItemId = "444";
+
+    var items = new OrderItems();
+
+    assertThrows(UnknownOrderItemException.class, () -> items.voidOrderItem(new OrderItemId(orderItemId)));
+  }
+
+  @Test
+  public void voidItemTest()
+  {
+    var orderItemId = "444";
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(orderItemId)
+            .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
+            .quantity(BigDecimal.ONE)
+            .build();
+
+    var items = new OrderItems();
+    items.addOrderItem(orderItem);
+
+    assertNotNull(items.getItemById(new OrderItemId(orderItemId)));
+
+    items.voidOrderItem(new OrderItemId(orderItemId));
+
+    assertTrue(items.getItemById(new OrderItemId(orderItemId)).isVoided());
   }
 
 }
