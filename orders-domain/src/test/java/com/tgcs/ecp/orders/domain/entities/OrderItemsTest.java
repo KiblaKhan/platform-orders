@@ -1,12 +1,9 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
-import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
-import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.exception.UnknownOrderItemException;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
-import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -174,35 +171,9 @@ public class OrderItemsTest
   {
     var orderItemId = new OrderItemId("444");
 
-    var order = Order.newBuilder()
-            .orderId("123")
-            .orderState(OrderStateEnum.BASKET)
-            .build();
-
-    assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItemId, BigDecimal.ONE));
-  }
-
-  @Test
-  public void changeItemQuantityItemChangeQuantityNotAllowed()
-  {
-    var itemId = "444";
-
-    var orderItem = OrderItem.newBuilder()
-            .orderItemId(itemId)
-            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(false).build())
-            .build();
-
     var items = new OrderItems();
 
-    items.addOrderItem(orderItem);
-
-    var order = Order.newBuilder()
-            .orderId("111")
-            .orderState(OrderStateEnum.BASKET)
-            .items(items)
-            .build();
-
-    assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItem.getId(), BigDecimal.TEN));
+    assertThrows(UnknownOrderItemException.class, () -> items.changeItemQuantity(orderItemId, BigDecimal.TEN));
   }
 
   @Test

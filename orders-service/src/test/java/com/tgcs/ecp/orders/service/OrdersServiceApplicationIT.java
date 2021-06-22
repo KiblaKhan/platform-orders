@@ -16,8 +16,6 @@ import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.ChangeItemQuantityCommand;
 import com.tgcs.ecp.orders.api.command.ChangeItemQuantityCommandResponse;
-import com.tgcs.ecp.orders.api.command.ChangeItemQuantityCommand;
-import com.tgcs.ecp.orders.api.command.ChangeItemQuantityCommandResponse;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommand;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.SubmitOrderCommand;
@@ -140,7 +138,7 @@ public class OrdersServiceApplicationIT
 
     addCatalogItem(voidingItem);
 
-    retrievedOrder = addItem(retrievedOrder, voidingItem, quantity);
+    retrievedOrder = addItem(orderWithChangedQuantity, voidingItem, quantity);
 
     var voidedOrderItemId = retrievedOrder.getItems().get(1).getOrderItemId();
 
