@@ -101,7 +101,15 @@ public class OrderItemTest
   }
 
   @Test
-  public void changeItemQuantityNegativeValue()
+  public void changeItemQuantityNullTest()
+  {
+    var item = OrderItem.newBuilder().orderItemId("123").build();
+
+    assertThrows(NullPointerException.class, () -> item.setQuantity(BigDecimal.TEN));
+  }
+
+  @Test
+  public void changeItemQuantityNegativeValueTest()
   {
     var orderItemId = "444";
 
@@ -111,14 +119,11 @@ public class OrderItemTest
             .voided(false)
             .build();
 
-    var items = new OrderItems();
-    items.addOrderItem(orderItem);
-
-    assertThrows(EcpException.class, () -> items.changeItemQuantity(orderItem.getId(), BigDecimal.valueOf(-10)));
+    assertThrows(EcpException.class, () -> orderItem.setQuantity(BigDecimal.valueOf(-10)));
   }
 
   @Test
-  public void changeItemQuantityItemAlreadyVoided()
+  public void changeItemQuantityItemAlreadyVoidedTest()
   {
     var orderItemId = "444";
 
@@ -128,16 +133,12 @@ public class OrderItemTest
             .voided(true)
             .build();
 
-    var items = new OrderItems();
-    items.addOrderItem(orderItem);
-
-    assertThrows(EcpException.class, () -> items.changeItemQuantity(orderItem.getId(), BigDecimal.TEN));
+    assertThrows(EcpException.class, () -> orderItem.setQuantity(BigDecimal.TEN));
 
   }
 
-
   @Test
-  public void changeItemQuantityItemChangeQuantityNotAllowed()
+  public void changeItemQuantityItemChangeQuantityNotAllowedTest()
   {
     var itemId = "444";
 
@@ -146,11 +147,25 @@ public class OrderItemTest
             .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(false).build())
             .build();
 
-    var items = new OrderItems();
+    assertThrows(EcpException.class, () -> orderItem.setQuantity(BigDecimal.TEN));
+  }
 
-    items.addOrderItem(orderItem);
+  @Test
+  public void changeItemQuantityTest()
+  {
+    var itemId = "444";
 
-    assertThrows(EcpException.class, () -> items.changeItemQuantity(orderItem.getId(), BigDecimal.TEN));
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(itemId)
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
+            .quantity(BigDecimal.ONE)
+            .build();
+
+    assertNotNull(orderItem);
+
+    orderItem.setQuantity(BigDecimal.TEN);
+    assertNotNull(orderItem);
+    assertEquals(BigDecimal.TEN, orderItem.getQuantity());
   }
 
 }

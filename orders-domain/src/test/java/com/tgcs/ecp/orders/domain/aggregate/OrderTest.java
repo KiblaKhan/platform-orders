@@ -3,7 +3,6 @@ package com.tgcs.ecp.orders.domain.aggregate;
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.domain.common.valueobjects.Metadata;
 import com.tgcs.ecp.framework.common.exception.EcpException;
-import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
@@ -336,7 +335,7 @@ public class OrderTest
   }
 
   @Test
-  public void changeItemQuantityToFinalizedOrder()
+  public void changeItemQuantityToFinalizedOrderTest()
   {
     var orderItemId = new OrderItemId("444");
 
@@ -358,8 +357,17 @@ public class OrderTest
     assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItemId, BigDecimal.ONE));
   }
 
+  @Test
+  public void changeItemQuantityNullParametersTest()
+  {
+    var order = Order.newBuilder().orderId("66").build();
 
+    var orderItemId = new OrderItemId("123");
 
+    assertThrows(NullPointerException.class, () -> order.changeItemQuantity(null, BigDecimal.TEN));
+    assertThrows(NullPointerException.class, () -> order.changeItemQuantity(orderItemId, null));
+    assertThrows(NullPointerException.class, () -> order.changeItemQuantity(null, null));
+  }
 
   @Test
   public void changeItemQuantity()

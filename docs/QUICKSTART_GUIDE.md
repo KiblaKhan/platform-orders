@@ -2,7 +2,7 @@
 
 # Quickstart guide on how to implement an endpoint for an ECP service.
 
-The aim of this quickstart guide is to provide an example of the steps needed to implement a new endpoint for an ECP service.
+The aim of this quickstart guide is to provide a walk-through of the steps needed to implement a new endpoint for an ECP service.
 
 We will use the `changeItemQuantity` operation, defined in the `orders` API definition, as a real world example.
 
@@ -18,22 +18,429 @@ Looks pretty straight-forward, let's get cracking!
 
 We start from the Domain layer, with a TDD approach.
 
-Let's add a new method in the `Order` class, located in `orders-domain` module, in the `aggregate` package.
-For the moment we will just throw a `NotImplementedException`.
+In the Domain Layer, according to the DDD approach, we have a Root Aggregate class called `Order`: the class is responsible for keeping its internal integrity.
+Inside this Root Aggregate we have also Entities, like the `OrderItem` class. Entities will be responsible for performing operations that alters their internal state.
+
+### OrderItem
+
+Let's start by creating this method in the `OrderItem` class, located in the `orders-domain` module, inside the `aggregate` package.
+For the time being we will throw a `NotImplementedException`.
 
 ```java
-public void changeItemQuantity(OrderItemId orderItemId, BigDecimal quantity)
+public void setQuantity(BigDecimal quantity)
 {
-  throw new NotImplementedException();  
+  throw new NotImplementedException();
 }
 ```
 
-Then open the `OrderTest` class in the test package of the module, and add a test method for this.
+Then open the `OrderItemTest` class in the test package of the module, and add a test method for this.
 
 ```java
   @Test
+  public void changeItemQuantityTest()
+  {
+    var item = OrderItem.newBuilder().build();
+
+    assertThrows(NotImplementedException.class, () -> item.setQuantity(BigDecimal.TEN));
+  }
+```
+
+Now run the test and check that it passes.
+
+Perfect! Now let's update test and domain implementations to actually perform the operations for changing the quantity of the item according to the requirements and ACs defined in the Story.
+The Story tasks us with exposing a functionality to update the quantity of the item in the order. We will receive a BigDecimal `quantity` value, and before setting it we will probably want to perform
+the following validations:
+
+- Quantity passed is not null.
+- Check if the item has already been voided.
+- Check if the can has its quantity changed.
+- Check that the quantity we want to set is greater than 0.
+
+Finally, we will be able to update the quantity of the item.
+
+Let's write those test methods first.
+
+```java
+  @Test
+  public void changeItemQuantityNullTest()
+  {
+    var item = OrderItem.newBuilder().orderItemId("123").build();
+    
+    assertThrows(NullPointerException.class, () -> item.setQuantity(BigDecimal.TEN));
+  }
+
+
+  @Test
+  public void changeItemQuantityItemAlreadyVoidedTest()
+  {
+    var orderItemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+        .orderItemId(orderItemId)
+        .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
+        .voided(true)
+        .build();
+
+    assertThrows(EcpException.class, () -> orderItem.setQuantity(BigDecimal.TEN));
+  }
+
+  @Test
+  public void changeItemQuantityNegativeValueTest()
+  {
+    var orderItemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+        .orderItemId(orderItemId)
+        .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
+        .voided(false)
+        .build();
+
+    assertThrows(EcpException.class, () -> orderItem.setQuantity(BigDecimal.valueOf(-10)));
+  }
+
+  @Test
+  public void changeItemQuantityItemChangeQuantityNotAllowedTest()
+  {
+    var itemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+        .orderItemId(itemId)
+        .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(false).build())
+        .build();
+
+    assertThrows(EcpException.class, () -> orderItem.setQuantity(BigDecimal.TEN));
+  }
+```
+
+Now let's update the original method in the `OrderItem` class and perform those validations.
+We also want to return some custom Text Messages, so we have to update the `orders-text` module with the new messages we want.
+
+###Adding texts
+
+To add the messages used by our `Ecp Exception` we will leverage our `Ecp Text Generator Plugin`.
+
+Open the yaml file included in that module, it's called `orders-text.yaml`.
+For this Story we think we will need the following texts:
+
+```yaml
+textMessages:
+  orders:
+    order-change-item-quantity-other-state: "Impossible to change quantity for OrderItem ${orderItemId} in Order ${orderId}, Order is in state ${state}."
+    order-change-item-quantity-item-not-present: "OrderItem is not present in the Order."
+    order-change-item-quantity-less-than-zero: "Cannot change the quantity for OrderItem. Quantity is less than 0."
+    order-change-item-quantity-not-allowed: "Quantity cannot be changed for OrderItem."
+    order-change-item-already-voided: "OrderItem is already voided."
+```
+
+Let's quickly breakdown what is the meaning of this yaml file.
+
+The first line, `textMessages`, must always be present.
+
+The second line, `orders`, identifies the `group`, under which the messages will be logged for. This information will be present in the exception we throw.
+We can have multiple groups and multiple messages for each group.
+
+Then you will see a list of messages, where the `key` is the `code` of the message, and  the `value` is the actual message (including placeholders).
+
+Once you're comfortable with the text messages you defined, compile the `orders-text` module in order to have access to the new methods.
+
+Everything should compile. Now let's get back to the `OrderItem` class, where we can add those send those custom exception messages.
+
+```java
+
+  public void setQuantity(BigDecimal quantity)
+  {
+    Objects.requireNonNull(quantity);
+
+    if (isVoided())
+    {
+      throw new EcpException(OrdersText.orderChangeItemAlreadyVoided());
+    }
+
+    if (!catalogItem.isQuantityChangeAllowed())
+    {
+      throw new EcpException(OrdersText.orderChangeItemQuantityNotAllowed());
+    }
+
+    if (quantity.compareTo(BigDecimal.ZERO) <= 0)
+    {
+      throw new EcpException(OrdersText.orderChangeItemQuantityLessThanZero());
+    }
+
+    throw new NotImplementedException();
+  }
+```
+
+Looks good! Now let's run those tests and verify that everything is working as expected.
+
+Now that everything is looking ok, let's write the test for the actual change in the item quantity, and perform the update in the `setQuantity` method in the `OrderItem` class.
+
+```java
+  @Test
+  public void changeItemQuantityTest()
+  {
+    var itemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(itemId)
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
+            .quantity(BigDecimal.ONE)
+            .build();
+
+    assertNotNull(orderItem);
+
+    orderItem.setQuantity(BigDecimal.TEN);
+    assertNotNull(orderItem);
+    assertEquals(BigDecimal.TEN, orderItem.getQuantity());
+  }
+```
+
+```java
+  public void setQuantity(BigDecimal quantity)
+  {
+    Objects.requireNonNull(quantity);
+
+    if (isVoided())
+    {
+      throw new EcpException(OrdersText.orderChangeItemAlreadyVoided());
+    }
+
+    if (!catalogItem.isQuantityChangeAllowed())
+    {
+      throw new EcpException(OrdersText.orderChangeItemQuantityNotAllowed());
+    }
+
+    if (quantity.compareTo(BigDecimal.ZERO) <= 0)
+    {
+      throw new EcpException(OrdersText.orderChangeItemQuantityLessThanZero());
+    }
+
+    this.quantity = quantity;
+  }
+```
+We expect every test to pass. Once we verified this we are ready to move to the next class.
+
+### OrderItems
+
+The OrderItems class is responsible for keeping integrity of the Item List inside the Order.
+We want to expose a method here to change the quantity of a specific item in the order, so we will have to perform the following validations:
+
+- The `orderItemId` to identify the item must be not null.
+- The `quantity` value must be not null.
+- The item with id equals `orderItemId` must be present in the order.
+
+Again, let's write those tests in the `OrderItemsTest` class.
+
+```java
+  @Test
+  public void changeItemQuantityNullParametersTest()
+  {
+    var items = new OrderItems();
+
+    var orderItemId = new OrderItemId("123");
+
+    assertThrows(NullPointerException.class, () -> items.changeItemQuantity(null, BigDecimal.TEN));
+    assertThrows(NullPointerException.class, () -> items.changeItemQuantity(orderItemId, null));
+    assertThrows(NullPointerException.class, () -> items.changeItemQuantity(null, null));
+  }
+
+  @Test
+  public void changeItemQuantityItemNotPresentTest()
+  {
+    var orderItemId = new OrderItemId("444");
+
+    var items = new OrderItems();
+
+    assertThrows(NotFoundException.class, () -> items.changeItemQuantity(orderItemId, BigDecimal.TEN));
+  }
+
+  @Test
+  public void changeItemQuantityTest()
+  {
+    var orderItemId = "123";
+
+    var orderItem = OrderItem.newBuilder()
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("456").quantityChangeAllowed(true).build())
+            .orderItemId(orderItemId)
+            .quantity(BigDecimal.ONE)
+            .build();
+
+    var items = new OrderItems();
+    items.addOrderItem(orderItem);
+
+    assertThrows(NotImplementedException.class, () -> items.changeItemQuantity(orderItemId, BigDecimal.TEN));
+  }
+```
+
+And write the implementation to perform those validations:
+
+```java
+  public void changeItemQuantity(OrderItemId orderItemId, BigDecimal quantity)
+  {
+    Objects.requireNonNull(orderItemId);
+    Objects.requireNonNull(quantity);
+
+    if (!this.containsOrderItem(orderItemId))
+    {
+      throw new NotFoundException(OrdersText.orderChangeItemQuantityItemNotPresent());
+    }
+
+    throw new NotImplementedException();
+  }
+```
+
+Let's run those tests and check that everything passes as expected. 
+We can now call the method on the `OrderItem` class and update the test method to actually verify that the quantity has been changed.
+
+```java
+  @Test
+  public void changeItemQuantityTest()
+  {
+    var orderItemId = "123";
+
+    var orderItem = OrderItem.newBuilder()
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("456").quantityChangeAllowed(true).build())
+            .orderItemId(orderItemId)
+            .quantity(BigDecimal.ONE)
+            .build();
+
+    var items = new OrderItems();
+    items.addOrderItem(orderItem);
+
+    assertNotNull(items);
+    assertEquals(BigDecimal.ONE, items.getItems().get(0).getQuantity());
+
+    items.changeItemQuantity(new OrderItemId(orderItemId), BigDecimal.TEN);
+    assertEquals(BigDecimal.TEN, items.getItems().get(0).getQuantity());
+  }
+```
+
+```java
+  public void changeItemQuantity(OrderItemId orderItemId, BigDecimal quantity)
+  {
+    Objects.requireNonNull(orderItemId);
+    Objects.requireNonNull(quantity);
+
+    if (!this.containsOrderItem(orderItemId))
+    {
+      throw new NotFoundException(OrdersText.orderChangeItemQuantityItemNotPresent());
+    }
+
+    itemList.stream()
+            .filter(i -> i.getId().equals(Objects.requireNonNull(orderItemId)))
+            .findFirst()
+            .ifPresent(orderItem -> orderItem.setQuantity(quantity));
+  }
+```
+
+But we don't want to throw a generic `NotFoundException` for this specific case. So we will take a small detour and define a custom Domain exception that we want to use when an item 
+on which we want to perform an operation is not present in the order.
+
+
+###Custom Exception
+
+We want to create a specific Domain Exception as stated above. 
+For this purpose we will need a custom Text Message `order-item-not-present`, and so we add the following lines to the `orders-text.yaml` file inside the `orders-text`module:
+
+```yaml
+textMessages:
+  orders:
+    [...]
+    order-item-not-present: "OrderItem is not present in the order."
+    order-change-item-quantity-item-not-present: "OrderItem is not present in the Order."
+```
+
+Now let's run a `mvn clean compile` command on this module to have the Text Message ready for use.
+We then create a package `exception` in the `orders-domain` module, and write the following code (for which we will also write some tests, but not present in this guide. 
+Please refer to the actual module in the service).
+
+```java
+public class UnknownOrderItemException extends EcpException
+{
+  private static final TextMessage defaultErrorMessage = OrdersText.orderItemNotPresent();
+
+  public UnknownOrderItemException(TextMessage textMessage, Throwable cause)
+  {
+    super(textMessage, cause);
+  }
+
+  public UnknownOrderItemException(TextMessage textMessage)
+  {
+    this(textMessage, (Throwable) null);
+  }
+
+  public UnknownOrderItemException(Throwable cause)
+  {
+    this(defaultErrorMessage, cause);
+  }
+
+  public UnknownOrderItemException()
+  {
+    this(defaultErrorMessage, (Throwable) null);
+  }
+
+}
+```
+
+Now let's update the three references to the `NotFoundException` in the OrderItems class with the new `UnknownOrderItemException` we just defined.
+
+Run all those tests again, and verify that everything passes.
+
+###Order
+
+We finally reached the `Order` class.  And again here we want to perform some validations before actually changing the quantity for the item in the Orders.
+Ideally, we will want to peform the following checks:
+
+- OrderItemId is not null.
+- Quantity is not null.
+- The order on which we are performing the operation is not in `COMPLETED` state.
+
+And after performing the quantity change, we want to recalculate the totals.
+
+As usual, let's write those tests.
+
+```java
+
+  @Test
+  public void changeItemQuantityNullParametersTest()
+  {
+    var order = Order.newBuilder().orderId("66").build();
+
+    var orderItemId = new OrderItemId("123");
+
+    assertThrows(NullPointerException.class, () -> order.changeItemQuantity(null, BigDecimal.TEN));
+    assertThrows(NullPointerException.class, () -> order.changeItemQuantity(orderItemId, null));
+    assertThrows(NullPointerException.class, () -> order.changeItemQuantity(null, null));
+  }
+
+
+  @Test
+  public void changeItemQuantityToFinalizedOrderTest()
+  {
+    var orderItemId = new OrderItemId("444");
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId("444")
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
+            .voided(false)
+            .build();
+
+    var items = new OrderItems();
+    items.addOrderItem(orderItem);
+
+    var order = Order.newBuilder()
+            .orderId("123")
+            .orderState(OrderStateEnum.COMPLETED)
+            .items(items)
+            .build();
+
+    assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItemId, BigDecimal.ONE));
+  }
+
+  @Test
   public void changeItemQuantity()
   {
+    var orderItemId = new OrderItemId("n1");
+
     var order = Order.newBuilder()
             .orderId("123")
             .orderState(OrderStateEnum.BASKET)
@@ -41,137 +448,18 @@ Then open the `OrderTest` class in the test package of the module, and add a tes
 
     var item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
 
-    assertThrows(NotImplementedException.class, () -> order.changeItemQuantity(item.getId(), BigDecimal.ONE));
+    order.addOrderItem(item);
+
+    assertNotNull(order);
+
+    assertThrows(NotImplementedException.class, () -> order.changeItemQuantity(orderItemId, BigDecimal.valueOf(2)));
   }
 ```
 
-In this test we are using some utility methods present in the test class to generate the object we need.
-Now run the test and check that it passes.
-
-Perfect! Now let's update test and domain implementations to actually perform the operations for changing 
-the quantity of the item according to the requirements and ACs defined in the Story.
-
-The first thing we should check is that it's possible to perform an operation on the order, 
-so we have to check that it is in a consistent state (not `submitted`).
-
-Then we have to check that the item for which we want to perform the quantity change is actually present in the order.
-
-Finally, we have to check that the quantity we received to update the item is greater than 0.
-
-Already for these validations we notice that we need to define some `Ecp Exceptions` to be thrown if those validations are unsuccessful.
-
-To do so let's have a look at the `orders-text` module in this project.
-
-### Adding texts
-
-To add the messages used by our `Ecp Exception` we will leverage our `Ecp Text Generator Plugin`.
-
-Open the yaml file included in that module, it's called `orders-text.yaml`.
-For this Story I added the following texts so far:
-
-```yaml
-textMessages:
-  orders:
-    order-change-item-quantity-other-state: "Impossible to change quantity for OrderItem ${orderItemId} in Order ${orderId}, Order is in state ${state}."
-    order-change-item-quantity-item-not-present: "OrderItem with id ${orderItemId} is not present in the Order."
-    order-change-item-quantity-less-than-zero: "Cannot change the quantity for OrderItem ${orderItemId} on Order ${orderId}. Quantity is less than 0."
-    order-change-item-quantity-not-allowed: "Quantity cannot be changed for OrderItem ${orderItemId}."
-```
-
-Let's quickly breakdown what is the meaning of this yaml file.
-
-The first line, `textMessages`, must always be present.
-
-The second line, `orders`, identifies the `group`, under which the messages will be logged for. This information will be present in the exception we throw. 
-We can have multiple groups and multiple messages for each group.
-
-Then you will see a list of messages, where the `key` is the `code` of the message, and  the `value` is the actual message (including placeholders).
-
-Once you're comfortable with the text messages you defined, compile the `orders-text` module in order to have access to the new methods.
-
-Everything should run successfully. Now let's get back to the `domain` module.
-
-### Using those exceptions in the Root Aggregate class
-
-First, let's write the tests for checking those exceptions!
-**Some will be in OrderTest, some in OrderItemsTest**
+And the corresponding implementation
 
 ```java
-  @Test
-  public void changeItemQuantityToFinalizedOrder()
-  {
-    var orderItemId = new OrderItemId("444");
-
-    var order = Order.newBuilder()
-        .orderId("123")
-        .orderState(OrderStateEnum.COMPLETED)
-        .build();
-
-    var item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.valueOf(2));
-
-    assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItemId, BigDecimal.ONE));
-  }
-
-  @Test
-  public void changeItemQuantityItemNotPresent()
-  {
-    var orderItemId = new OrderItemId("444");
-
-    var order = Order.newBuilder()
-        .orderId("123")
-        .orderState(OrderStateEnum.BASKET)
-        .build();
-
-    assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItemId, BigDecimal.ONE));
-  }
-
-  @Test
-  public void changeItemQuantityItemChangeQuantityNotAllowed()
-  {
-    var itemId = "444";
-
-    var orderItem = OrderItem.newBuilder()
-        .orderItemId(itemId)
-        .catalogItem(CatalogItem.newBuilder()
-            .catalogItemId("1")
-            .quantityChangeAllowed(false)
-            .build())
-        .build();
-
-    var items = new OrderItems();
-
-    items.addOrderItem(orderItem);
-
-    var order = Order.newBuilder()
-        .orderId("111")
-        .orderState(OrderStateEnum.BASKET)
-        .items(items)
-        .build();
-
-    assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItem.getId(), BigDecimal.TEN));
-
-  }
-
-  @Test
-  public void changeItemQuantityNegativeValue()
-  {
-    var orderItemId = new OrderItemId("444");
-
-    var order = Order.newBuilder()
-        .orderId("123")
-        .orderState(OrderStateEnum.BASKET)
-        .build();
-
-    var item = createDummyOrderItem("444", BigDecimal.ONE, BigDecimal.valueOf(-10));
-
-    assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItemId, BigDecimal.valueOf(-10)));
-  }
-```
-
-Now, implement those exceptions in the Root Aggregate!
-
-```java
-  public void changeItemQuantity(OrderItem orderItem, String providedOrderItemId, BigDecimal quantity)
+  public void changeItemQuantity(OrderItemId orderItemId, BigDecimal quantity)
   {
     Objects.requireNonNull(orderItemId);
     Objects.requireNonNull(quantity);
@@ -181,34 +469,23 @@ Now, implement those exceptions in the Root Aggregate!
       throw new EcpException(OrdersText.orderChangeItemQuantityOtherState(orderItemId.toString(), getId(), orderState));
     }
 
-    if (quantity.compareTo(BigDecimal.ZERO) <= 0)
-    {
-      throw new EcpException(OrdersText.orderChangeItemQuantityLessThanZero(orderItemId.toString(), getId()));
-    }
-    
-    // here we will change the quantity
-    
-    // here we will calculate the totals
-    }
+    throw new NotImplementedException();
+  }
 ```
 
-Perfect! Let's run the tests! We expect all of them to pass.
+We expect that all the tests will run, and this leaves us with the actual implementation in the `Order` class.
+Let's update both the test method and the actual implementation.
 
-Now that we handled the exceptions and some of the Story requirements, let's implement the `changeItemQuantity` 
-operation on the `OrderItem` Entity. 
-
-### Keeping integrity: perform the operation in the OrderItems entity class
-
-First, we write the test expecting the quantity for the item to be changed after performing the operation.
 ```java
+  @Test
   public void changeItemQuantity()
   {
     var orderItemId = new OrderItemId("n1");
 
     var order = Order.newBuilder()
-    .orderId("123")
-    .orderState(OrderStateEnum.BASKET)
-    .build();
+            .orderId("123")
+            .orderState(OrderStateEnum.BASKET)
+            .build();
 
     var item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
 
@@ -228,51 +505,8 @@ First, we write the test expecting the quantity for the item to be changed after
   }
 ```
 
-Let's add a method to replace the item in the OrderItems list.
-
 ```java
   public void changeItemQuantity(OrderItemId orderItemId, BigDecimal quantity)
-  {
-    var originalOrderItem = getItemById(orderItemId);
-
-    if (originalOrderItem == null)
-    {
-      throw new EcpException(OrdersText.orderChangeItemQuantityItemNotPresent(orderItemId.toString()));
-    }
-
-    if (!originalOrderItem.getItem().isQuantityChangeAllowed())
-    {
-      throw new EcpException(OrdersText.orderChangeItemQuantityNotAllowed(orderItemId));
-    }
-
-    var updatedItem = OrderItem.newBuilder()
-        .orderItemId(orderItemId.toString())
-        .unitPrice(originalOrderItem.getUnitPrice())
-        .catalogItem(originalOrderItem.getItem())
-        .taxes(originalOrderItem.getTaxes())
-        .voided(originalOrderItem.isVoided())
-        .attributes(originalOrderItem.getAttributes())
-        .quantity(quantity)
-        .build();
-
-    itemList.stream()
-        .filter(i -> i.getId().equals(Objects.requireNonNull(orderItemId)))
-        .findFirst()
-        .map(i -> itemList.remove(i));
-
-    itemList.add(updatedItem);
-  }
-```
-
-And update the Root Aggregate to call this method.
-
-
-### Root Aggregate final form
-
-The `changeItemQuantity` method should look like this now.
-
-```java
-  public void changeItemQuantity(OrderItem orderItem, String providedOrderItemId, BigDecimal quantity)
   {
     Objects.requireNonNull(orderItemId);
     Objects.requireNonNull(quantity);
@@ -282,23 +516,18 @@ The `changeItemQuantity` method should look like this now.
       throw new EcpException(OrdersText.orderChangeItemQuantityOtherState(orderItemId.toString(), getId(), orderState));
     }
 
-    if (quantity.compareTo(BigDecimal.ZERO) <= 0)
-    {
-      throw new EcpException(OrdersText.orderChangeItemQuantityLessThanZero(orderItemId.toString(), getId()));
-    }
-
     items.changeItemQuantity(orderItemId, quantity);
 
     // TODO: take into account the currency of the authorized payment
     totals = totals.newBuilderFromInstance()
-        .itemCount(items.getActiveItemsCount())
-        .amount(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmount()))
-        .amountWithoutTax(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmountWithoutTax()))
-        .build();
+            .itemCount(items.getActiveItemsCount())
+            .amount(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmount()))
+            .amountWithoutTax(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmountWithoutTax()))
+            .build();
   }
 ```
 
-Now we should be able to run all the tests and still get a successful execution!
+Perfect! Now we should be able to run all the tests and still get a successful execution!
 
 Next step, Application layer!
 
@@ -438,7 +667,7 @@ public class ChangeItemQuantityCommandHandlerImpl implements ChangeItemQuantityC
 
 ## Service ITs
 
-We also need to extend the Integration Tests to validate this change quantity endpoint. Let's add an utility method in the test class.
+We also need to extend the Integration Tests to validate this change quantity endpoint. Let's add a utility method in the test class.
 
 ```java
   private OrderDto changeItemQuantity(OrderDto orderDto, String itemId, BigDecimal quantity) throws Exception
@@ -466,7 +695,7 @@ We also need to extend the Integration Tests to validate this change quantity en
   }
 ```
 
-And now let's call it from the basic flow test method.
+And now update the basic flow test method to perform also the quantity change.
 
 ```java
   @Test
@@ -474,11 +703,14 @@ And now let's call it from the basic flow test method.
   {
     [...]
 
-    var retrievedOrder = getOrder(orderWithItem.getOrderId());
-
     var orderItemId = retrievedOrder.getItems().get(0).getOrderItemId();
 
     var orderWithChangedQuantity = changeItemQuantity(retrievedOrder, orderItemId, BigDecimal.valueOf(5));
+
+    var tenderId = "EUR";
+    var authorizedAmount = BigDecimal.TEN;
+
+    var orderWithPayment = addPayment(orderWithChangedQuantity, tenderId, authorizedAmount);
 
     [...]
         
