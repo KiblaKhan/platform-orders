@@ -70,8 +70,8 @@ public class OrderItemsTest
     items.addOrderItem(orderItem2);
 
     assertNotNull(items);
-    assertEquals(orderItem1, items.getItemById(new OrderItemId(orderItemId1)));
-    assertNotEquals(orderItem2, items.getItemById(new OrderItemId(orderItemId1)));
+    assertEquals(orderItem1, items.getItemById(new OrderItemId(orderItemId1)).get());
+    assertNotEquals(orderItem2, items.getItemById(new OrderItemId(orderItemId1)).get());
 
   }
 
@@ -147,11 +147,11 @@ public class OrderItemsTest
     var items = new OrderItems();
     items.addOrderItem(orderItem);
 
-    assertNotNull(items.getItemById(new OrderItemId(orderItemId)));
+    assertNotNull(items.getItemById(new OrderItemId(orderItemId)).get());
 
     items.voidOrderItem(new OrderItemId(orderItemId));
 
-    assertTrue(items.getItemById(new OrderItemId(orderItemId)).isVoided());
+    assertTrue(items.getItemById(new OrderItemId(orderItemId)).get().isVoided());
   }
 
   @Test
@@ -189,8 +189,6 @@ public class OrderItemsTest
 
     var items = new OrderItems();
     items.addOrderItem(orderItem);
-
-    assertNotNull(items);
     assertEquals(BigDecimal.ONE, items.getItems().get(0).getQuantity());
 
     items.changeItemQuantity(new OrderItemId(orderItemId), BigDecimal.TEN);

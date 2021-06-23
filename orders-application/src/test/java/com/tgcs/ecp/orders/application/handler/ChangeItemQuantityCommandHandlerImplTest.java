@@ -1,6 +1,6 @@
 package com.tgcs.ecp.orders.application.handler;
 
-import com.tgcs.ecp.framework.common.exception.EcpException;
+import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.api.command.ChangeItemQuantityCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
@@ -42,7 +42,7 @@ public class ChangeItemQuantityCommandHandlerImplTest extends BaseHandlerTest
             .quantity(BigDecimal.TEN)
             .build();
 
-    assertThrows(EcpException.class, () -> handler.execute(request));
+    assertThrows(NotFoundException.class, () -> handler.execute(request));
   }
 
   @Test

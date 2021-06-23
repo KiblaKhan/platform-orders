@@ -39,6 +39,8 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     taxes = builder.taxes;
     voided = builder.voided;
     attributes = builder.attributes;
+
+    updateTotals();
   }
 
   public void voidItem()
@@ -71,6 +73,36 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     }
 
     this.quantity = quantity;
+
+    updateTotals();
+  }
+
+  public void setUnitPrice(CurrencyAmount unitPrice)
+  {
+    this.unitPrice = unitPrice;
+
+    updateTotals();
+  }
+
+  public void setAmountWithoutTax(CurrencyAmount amountWithoutTax)
+  {
+    this.amountWithoutTax = amountWithoutTax;
+
+    updateTotals();
+  }
+
+  public void setAmount(CurrencyAmount amount)
+  {
+    this.amount = amount;
+
+    updateTotals();
+  }
+
+  public void setTaxes(List<Tax> taxes)
+  {
+    this.taxes = taxes;
+
+    updateTotals();
   }
 
   public static Builder newBuilder()
@@ -159,24 +191,18 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     public Builder unitPrice(CurrencyAmount unitPrice)
     {
       this.unitPrice = Objects.requireNonNull(unitPrice);
-      updateTotals();
-
       return this;
     }
 
     public Builder quantity(BigDecimal quantity)
     {
       this.quantity = Objects.requireNonNull(quantity);
-      updateTotals();
-
       return this;
     }
 
     public Builder taxes(List<Tax> taxes)
     {
       this.taxes = Objects.requireNonNull(taxes);
-      updateTotals();
-
       return this;
     }
 
@@ -197,14 +223,16 @@ public class OrderItem extends AbstractEntity<OrderItemId>
       return new OrderItem(this);
     }
 
-    protected void updateTotals()
-    {
-      // TODO: The amounts needs to take taxes into account (see Story B-62114)
-      BigDecimal amount = this.quantity.multiply(this.unitPrice.getAmount());
-      BigDecimal amountWithoutTax = amount;
-
-      this.amount = new CurrencyAmount(Currency.getInstance("EUR"), amount);
-      this.amountWithoutTax = new CurrencyAmount(Currency.getInstance("EUR"), amountWithoutTax);
-    }
   }
+
+  protected void updateTotals()
+  {
+    //TODO: The amounts needs to take taxes into account (see Story B-62114)
+    BigDecimal amount = this.quantity.multiply(this.unitPrice.getAmount());
+    BigDecimal amountWithoutTax = amount;
+
+    this.amount = new CurrencyAmount(Currency.getInstance("EUR"), amount);
+    this.amountWithoutTax = new CurrencyAmount(Currency.getInstance("EUR"), amountWithoutTax);
+  }
+
 }

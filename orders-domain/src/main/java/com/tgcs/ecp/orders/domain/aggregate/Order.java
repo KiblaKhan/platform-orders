@@ -98,12 +98,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
     items.addOrderItem(orderItem);
 
-    // TODO: take into account the currency of the authorized payment
-    totals = totals.newBuilderFromInstance()
-        .itemCount(items.getActiveItemsCount())
-        .amount(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmount()))
-        .amountWithoutTax(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmountWithoutTax()))
-        .build();
+    updateTotals();
 
   }
 
@@ -123,10 +118,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
     payments.addPayment(orderPayment);
 
-    // TODO: take into account the currency of the authorized payment
-    totals = totals.newBuilderFromInstance()
-        .paidAmount(new CurrencyAmount(Currency.getInstance("EUR"), payments.getPaidAmount()))
-        .build();
+    updateTotals();
   }
 
   public void submitOrder()
@@ -159,12 +151,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
     items.voidOrderItem(orderItemId);
 
-    // TODO: take into account the currency of the authorized payment
-    totals = totals.newBuilderFromInstance()
-            .itemCount(items.getActiveItemsCount())
-            .amount(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmount()))
-            .amountWithoutTax(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmountWithoutTax()))
-            .build();
+    updateTotals();
   }
 
   public void changeItemQuantity(OrderItemId orderItemId, BigDecimal quantity)
@@ -178,12 +165,18 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     }
 
     items.changeItemQuantity(orderItemId, quantity);
+    updateTotals();
 
+  }
+
+  private void updateTotals()
+  {
     // TODO: take into account the currency of the authorized payment
     totals = totals.newBuilderFromInstance()
             .itemCount(items.getActiveItemsCount())
             .amount(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmount()))
             .amountWithoutTax(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmountWithoutTax()))
+            .paidAmount(new CurrencyAmount(Currency.getInstance("EUR"), payments.getPaidAmount()))
             .build();
   }
 

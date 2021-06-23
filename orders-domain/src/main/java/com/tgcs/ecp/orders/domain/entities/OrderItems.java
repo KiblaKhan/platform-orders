@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class OrderItems
@@ -53,12 +54,13 @@ public class OrderItems
             .reduce(0, Integer::sum);
   }
 
-  public OrderItem getItemById(OrderItemId orderItemId)
+  public Optional<OrderItem> getItemById(OrderItemId orderItemId)
   {
+    Objects.requireNonNull(orderItemId);
+
     return itemList.stream()
-            .filter(i -> i.getId().equals(Objects.requireNonNull(orderItemId)))
-            .findAny()
-            .orElse(null);
+            .filter(i -> i.getId().equals(orderItemId))
+            .findAny();
   }
 
   public void addOrderItem(OrderItem orderItem)
@@ -92,15 +94,10 @@ public class OrderItems
   {
     Objects.requireNonNull(orderItemId);
 
-    if (!this.containsOrderItem(orderItemId))
-    {
-      throw new UnknownOrderItemException(OrdersText.orderVoidItemNotPresent());
-    }
-
-    itemList.stream()
-            .filter(i -> i.getId().equals(orderItemId))
-            .findFirst()
-            .ifPresent(OrderItem::voidItem);
+    getItemById(orderItemId)
+            .ifPresentOrElse(OrderItem::voidItem, () -> {
+              throw new UnknownOrderItemException(OrdersText.orderVoidItemNotPresent());
+            });
   }
 
   public void changeItemQuantity(OrderItemId orderItemId, BigDecimal quantity)
@@ -108,15 +105,10 @@ public class OrderItems
     Objects.requireNonNull(orderItemId);
     Objects.requireNonNull(quantity);
 
-    if (!this.containsOrderItem(orderItemId))
-    {
-      throw new UnknownOrderItemException(OrdersText.orderChangeItemQuantityItemNotPresent());
-    }
-
-    itemList.stream()
-            .filter(i -> i.getId().equals(Objects.requireNonNull(orderItemId)))
-            .findFirst()
-            .ifPresent(orderItem -> orderItem.setQuantity(quantity));
+    getItemById(orderItemId)
+            .ifPresentOrElse(i -> i.setQuantity(quantity), () -> {
+              throw new UnknownOrderItemException(OrdersText.orderChangeItemQuantityItemNotPresent());
+            });
   }
 
 }

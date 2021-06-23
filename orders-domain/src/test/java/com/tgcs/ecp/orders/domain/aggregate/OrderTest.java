@@ -365,18 +365,14 @@ public class OrderTest
 
     order.addOrderItem(item);
 
-    assertNotNull(order);
-
-    assertEquals(BigDecimal.ONE, order.getItems().getItemById(item.getId()).getQuantity());
+    assertEquals(BigDecimal.ONE, order.getItems().getItemById(item.getId()).get().getQuantity());
 
     item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.valueOf(2));
 
     assertFalse(item.isVoided());
 
     order.voidOrderItem(orderItemId);
-
-    assertNotNull(order);
-    assertTrue(order.getItems().getItemById(orderItemId).isVoided());
+    assertTrue(order.getItems().getItemById(orderItemId).get().isVoided());
   }
 
   @Test
@@ -403,18 +399,6 @@ public class OrderTest
   }
 
   @Test
-  public void changeItemQuantityNullParametersTest()
-  {
-    var order = Order.newBuilder().orderId("66").build();
-
-    var orderItemId = new OrderItemId("123");
-
-    assertThrows(NullPointerException.class, () -> order.changeItemQuantity(null, BigDecimal.TEN));
-    assertThrows(NullPointerException.class, () -> order.changeItemQuantity(orderItemId, null));
-    assertThrows(NullPointerException.class, () -> order.changeItemQuantity(null, null));
-  }
-
-  @Test
   public void changeItemQuantity()
   {
     var orderItemId = new OrderItemId("n1");
@@ -427,17 +411,12 @@ public class OrderTest
     var item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
 
     order.addOrderItem(item);
-
-    assertNotNull(order);
-
-    assertEquals(BigDecimal.ONE, order.getItems().getItemById(item.getId()).getQuantity());
+    assertEquals(BigDecimal.ONE, order.getItems().getItemById(item.getId()).get().getQuantity());
 
     item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.valueOf(2));
 
     order.changeItemQuantity(orderItemId, BigDecimal.valueOf(2));
-
-    assertNotNull(order);
-    assertEquals(BigDecimal.valueOf(2), order.getItems().getItemById(item.getId()).getQuantity());
+    assertEquals(BigDecimal.valueOf(2), order.getItems().getItemById(item.getId()).get().getQuantity());
     assertEquals(2, order.getTotals().getItemCount());
   }
 
