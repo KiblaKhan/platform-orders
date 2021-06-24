@@ -54,7 +54,7 @@ services:
     hostname: mongodb
     restart: unless-stopped
     ports:
-      - 27017:27017
+      - 27117:27017
     environment:
       - MONGO_INITDB_DATABASE=ecp
       - MONGO_INITDB_ROOT_USERNAME=conn_ecp
