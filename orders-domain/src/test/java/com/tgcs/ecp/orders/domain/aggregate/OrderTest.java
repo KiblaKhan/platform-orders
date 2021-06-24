@@ -206,14 +206,14 @@ public class OrderTest
                     .build())
             .build();
 
-    assertThrows(EcpException.class, () -> order.submitOrder());
+    assertThrows(EcpException.class, order::submitOrder);
   }
 
   @Test
   public void submitOrderAlreadyFinalized()
   {
     var order = Order.newBuilder().orderId("123").orderState(OrderStateEnum.COMPLETED).build();
-    assertThrows(EcpException.class, () -> order.submitOrder());
+    assertThrows(EcpException.class, order::submitOrder);
   }
 
   @Test
@@ -365,20 +365,60 @@ public class OrderTest
 
     order.addOrderItem(item);
 
-    assertNotNull(order);
-
-    assertEquals(BigDecimal.ONE, order.getItems().getItemById(item.getId()).getQuantity());
+    assertEquals(BigDecimal.ONE, order.getItems().getItemById(item.getId()).get().getQuantity());
 
     item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.valueOf(2));
 
     assertFalse(item.isVoided());
 
     order.voidOrderItem(orderItemId);
-
-    assertNotNull(order);
-    assertTrue(order.getItems().getItemById(orderItemId).isVoided());
+    assertTrue(order.getItems().getItemById(orderItemId).get().isVoided());
   }
 
+  @Test
+  public void changeItemQuantityToFinalizedOrderTest()
+  {
+    var orderItemId = new OrderItemId("444");
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId("444")
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
+            .voided(false)
+            .build();
+
+    var items = new OrderItems();
+    items.addOrderItem(orderItem);
+
+    var order = Order.newBuilder()
+            .orderId("123")
+            .orderState(OrderStateEnum.COMPLETED)
+            .items(items)
+            .build();
+
+    assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItemId, BigDecimal.ONE));
+  }
+
+  @Test
+  public void changeItemQuantity()
+  {
+    var orderItemId = new OrderItemId("n1");
+
+    var order = Order.newBuilder()
+            .orderId("123")
+            .orderState(OrderStateEnum.BASKET)
+            .build();
+
+    var item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
+
+    order.addOrderItem(item);
+    assertEquals(BigDecimal.ONE, order.getItems().getItemById(item.getId()).get().getQuantity());
+
+    item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.valueOf(2));
+
+    order.changeItemQuantity(orderItemId, BigDecimal.valueOf(2));
+    assertEquals(BigDecimal.valueOf(2), order.getItems().getItemById(item.getId()).get().getQuantity());
+    assertEquals(2, order.getTotals().getItemCount());
+  }
 
   private OrderItem createDummyOrderItem(String orderItemId, BigDecimal unitPrice, BigDecimal quantity)
   {
@@ -389,14 +429,12 @@ public class OrderTest
   {
     return OrderItem.newBuilder()
             .orderItemId(orderItemId)
-            .catalogItem(CatalogItem.newBuilder().catalogItemId("item").build())
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("item").quantityChangeAllowed(true).build())
             .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), unitPrice))
             .quantity(quantity)
             .voided(voided)
             .build();
   }
-
-
 
   private OrderPayment createDummyOrderPayment(String orderPaymentId, BigDecimal authorizedAmount, String tenderId)
   {

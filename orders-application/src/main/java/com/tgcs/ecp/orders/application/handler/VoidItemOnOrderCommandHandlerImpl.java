@@ -28,20 +28,14 @@ public class VoidItemOnOrderCommandHandlerImpl implements VoidItemOnOrderCommand
   @Override
   public VoidItemOnOrderCommandResponse execute(VoidItemOnOrderCommand command)
   {
-    logger.trace("VoidItemOnOrderCommandHandlerImpl::execute");
-
-    logger.trace("lookup order");
     var order = repository
             .findById(new OrderId(command.getOrderId()), command.getEntityVersion())
             .orElseThrow(() -> new NotFoundException(OrdersText.orderNotFound(command.getOrderId())));
 
-    logger.trace("void item");
     order.voidOrderItem(new OrderItemId(command.getOrderItemId()));
 
-    logger.trace("persist order");
     var persistedOrder = repository.save(order);
 
-    logger.trace("VoidItemOnOrderCommandHandlerImpl::execute return order response");
     return VoidItemOnOrderCommandResponse.builder()
             .orderDto(mapper.convertToDto(persistedOrder))
             .build();

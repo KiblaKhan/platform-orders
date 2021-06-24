@@ -128,4 +128,72 @@ public class OrderItemTest
     orderItem.voidItem();
     assertTrue(orderItem.isVoided());
   }
+
+  @Test
+  public void changeItemQuantityNullTest()
+  {
+    var item = OrderItem.newBuilder().orderItemId("123").build();
+
+    assertThrows(NullPointerException.class, () -> item.setQuantity(BigDecimal.TEN));
+  }
+
+  @Test
+  public void changeItemQuantityNegativeValueTest()
+  {
+    var orderItemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(orderItemId)
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
+            .voided(false)
+            .build();
+
+    assertThrows(EcpException.class, () -> orderItem.setQuantity(BigDecimal.valueOf(-10)));
+  }
+
+  @Test
+  public void changeItemQuantityItemAlreadyVoidedTest()
+  {
+    var orderItemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(orderItemId)
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
+            .voided(true)
+            .build();
+
+    assertThrows(EcpException.class, () -> orderItem.setQuantity(BigDecimal.TEN));
+
+  }
+
+  @Test
+  public void changeItemQuantityItemChangeQuantityNotAllowedTest()
+  {
+    var itemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(itemId)
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(false).build())
+            .build();
+
+    assertThrows(EcpException.class, () -> orderItem.setQuantity(BigDecimal.TEN));
+  }
+
+  @Test
+  public void changeItemQuantityTest()
+  {
+    var itemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(itemId)
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
+            .quantity(BigDecimal.ONE)
+            .build();
+
+    assertNotNull(orderItem);
+
+    orderItem.setQuantity(BigDecimal.TEN);
+    assertNotNull(orderItem);
+    assertEquals(BigDecimal.TEN, orderItem.getQuantity());
+  }
 }

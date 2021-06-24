@@ -370,7 +370,7 @@ public class OrderMapperTest
     assertEquals(orderId, order.getId().getValue());
     assertEquals(OrderStateEnum.BASKET, order.getOrderState());
 
-    var orderItem = order.getItems().getItemById(new OrderItemId(orderItemId));
+    var orderItem = order.getItems().getItemById(new OrderItemId(orderItemId)).get();
 
     assertNotNull(orderItem.getItem());
     assertEquals(BigDecimal.TEN, orderItem.getAmount().getAmount());
