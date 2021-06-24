@@ -1,5 +1,9 @@
 package com.tgcs.ecp.orders.service;
 
+import com.tgcs.ecp.framework.common.exception.EcpException;
+import com.tgcs.ecp.framework.common.exception.IdempotencyException;
+import com.tgcs.ecp.framework.common.exception.NotFoundException;
+import com.tgcs.ecp.framework.mapper.config.MapperMapStructAutoConfig;
 import com.tgcs.ecp.items.api.client.http.config.ItemsClientGeneratedAutoConfig;
 import com.tgcs.ecp.items.api.client.http.config.ItemsClientProperties;
 import com.tgcs.ecp.items.api.command.CreateOrUpdateCatalogItemCommand;
@@ -26,6 +30,7 @@ import com.tgcs.ecp.orders.api.query.GetOrderQuery;
 import com.tgcs.ecp.orders.api.query.GetOrderQueryResponse;
 import com.tgcs.ecp.orders.client.OrdersClient;
 import com.tgcs.ecp.orders.model.OrderDto;
+import com.tgcs.ecp.spring.config.SpringAutoConfig;
 import org.junit.Rule;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -49,13 +54,15 @@ import java.util.concurrent.ExecutionException;
 import static com.tgcs.ecp.testing.EcpDockerImage.MONGO;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.testcontainers.containers.Network.newNetwork;
 
 @Testcontainers
 @ExtendWith(SpringExtension.class)
-@SpringBootTest(classes = {OrdersClientGeneratedAutoConfig.class, ItemsClientGeneratedAutoConfig.class}, webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest(classes = {OrdersClientGeneratedAutoConfig.class, ItemsClientGeneratedAutoConfig.class, SpringAutoConfig.class,
+    MapperMapStructAutoConfig.class}, webEnvironment = SpringBootTest.WebEnvironment.NONE)
 public class OrdersServiceApplicationIT
 {
   private static final String mongoContainer = "mongodb";
@@ -99,14 +106,14 @@ public class OrdersServiceApplicationIT
 
     itemsContainer.addEnv("spring.data.mongodb.host", mongoContainer);
     itemsContainer.addEnv("spring.profiles.active", "noAuthentication");
-    itemsContainer.addEnv("logging.level.root","TRACE");
+    itemsContainer.addEnv("logging.level.root", "TRACE");
     itemsContainer.waitingFor(Wait.forHealthcheck());
     itemsContainer.start();
 
     appContainer.addEnv("spring.data.mongodb.host", mongoContainer);
     appContainer.addEnv("spring.profiles.active", "noAuthentication");
     appContainer.addEnv("ecp.items.client.address", itemsAlias);
-    appContainer.addEnv("logging.level.root","TRACE");
+    appContainer.addEnv("logging.level.root", "TRACE");
     appContainer.waitingFor(Wait.forHealthcheck());
     appContainer.start();
 
@@ -126,7 +133,7 @@ public class OrdersServiceApplicationIT
     var quantity = new BigDecimal(2);
 
     var orderWithItem = addItem(newOrder, itemId, quantity);
-    assertEquals(new BigDecimal("3.00"),orderWithItem.getItems().get(0).getAmount());
+    assertEquals(new BigDecimal("3.00"), orderWithItem.getItems().get(0).getAmount());
 
     var retrievedOrder = getOrder(orderWithItem.getOrderId());
 
@@ -222,11 +229,11 @@ public class OrdersServiceApplicationIT
 
     try
     {
-      var submitOrderCommandResponse = (SubmitOrderCommandResponse) client.dispatch(submitOrderCommand).get();
+      client.dispatch(submitOrderCommand).get();
       fail("Should have failed");
-    } catch (Exception exception)
+    } catch (ExecutionException exception)
     {
-      assertTrue(exception.getMessage().contains("400"));
+      assertTrue(exception.getCause() instanceof EcpException);
     }
 
   }
@@ -242,12 +249,12 @@ public class OrdersServiceApplicationIT
 
     try
     {
-      var addResponse = (AddItemToOrderCommandResponse) client.dispatch(addItemCommand).get();
+      client.dispatch(addItemCommand).get();
       fail("Should have failed");
-    } catch (Exception exception)
+    } catch (ExecutionException exception)
     {
       // TODO: this should actually return a 409 (Conflict), will be addressed in story B-62882.
-      assertTrue(exception.getMessage().contains("404"));
+      assertTrue(exception.getCause() instanceof NotFoundException);
     }
   }
 
@@ -280,10 +287,10 @@ public class OrdersServiceApplicationIT
   private OrderDto voidItem(OrderDto orderDto, String itemId) throws Exception
   {
     var voidItemCommand = VoidItemOnOrderCommand.builder()
-            .orderId(orderDto.getOrderId())
-            .orderItemId(itemId)
-            .entityVersion(orderDto.getMetadata().getEntityVersion())
-            .build();
+        .orderId(orderDto.getOrderId())
+        .orderItemId(itemId)
+        .entityVersion(orderDto.getMetadata().getEntityVersion())
+        .build();
 
     var voidResponse = (VoidItemOnOrderCommandResponse) client.dispatch(voidItemCommand).get();
 
