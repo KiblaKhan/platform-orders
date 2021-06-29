@@ -3,6 +3,7 @@ package com.tgcs.ecp.orders.domain.entities;
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
+import com.tgcs.ecp.orders.domain.valueobjects.EntryMethodEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -49,6 +50,8 @@ public class OrderItemTest
             .unitPrice(unitPrice)
             .taxes(Arrays.asList(tax))
             .attributes(attributes)
+            .entryData(itemId)
+            .entryMethod(EntryMethodEnum.MANUAL)
             .build();
 
     assertNotNull(orderItem);
@@ -64,6 +67,8 @@ public class OrderItemTest
     assertEquals(tax, orderItem.getTaxes().get(0));
     assertNotNull(orderItem.getAttributes());
     assertEquals(attributes, orderItem.getAttributes());
+    assertEquals(itemId, orderItem.getEntryData());
+    assertEquals(EntryMethodEnum.MANUAL, orderItem.getEntryMethod());
     orderItem.voidItem();
     assertTrue(orderItem.isVoided());
   }
@@ -100,6 +105,7 @@ public class OrderItemTest
     assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).quantity(null).build());
     assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).attributes(null).build());
     assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).taxes(null).build());
+    assertThrows(NullPointerException.class, () -> OrderItem.newBuilder().orderItemId(orderItemId).entryMethod(null).build());
   }
 
   @Test

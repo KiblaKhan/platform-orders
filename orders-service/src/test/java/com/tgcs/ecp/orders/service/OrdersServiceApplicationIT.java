@@ -1,7 +1,6 @@
 package com.tgcs.ecp.orders.service;
 
 import com.tgcs.ecp.framework.common.exception.EcpException;
-import com.tgcs.ecp.framework.common.exception.IdempotencyException;
 import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.framework.mapper.config.MapperMapStructAutoConfig;
 import com.tgcs.ecp.items.api.client.http.config.ItemsClientGeneratedAutoConfig;
@@ -29,6 +28,7 @@ import com.tgcs.ecp.orders.api.command.VoidItemOnOrderCommandResponse;
 import com.tgcs.ecp.orders.api.query.GetOrderQuery;
 import com.tgcs.ecp.orders.api.query.GetOrderQueryResponse;
 import com.tgcs.ecp.orders.client.OrdersClient;
+import com.tgcs.ecp.orders.model.EntryMethodDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.spring.config.SpringAutoConfig;
 import org.junit.Rule;
@@ -54,7 +54,7 @@ import java.util.concurrent.ExecutionException;
 import static com.tgcs.ecp.testing.EcpDockerImage.MONGO;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.testcontainers.containers.Network.newNetwork;
@@ -132,8 +132,10 @@ public class OrdersServiceApplicationIT
 
     var quantity = new BigDecimal(2);
 
-    var orderWithItem = addItem(newOrder, itemId, quantity);
+    var orderWithItem = addItem(newOrder, itemId, quantity, itemId, EntryMethodDto.MANUAL);
     assertEquals(new BigDecimal("3.00"), orderWithItem.getItems().get(0).getAmount());
+    assertEquals(itemId, orderWithItem.getItems().get(0).getEntryData());
+    assertEquals(EntryMethodDto.MANUAL, orderWithItem.getItems().get(0).getEntryMethod());
 
     var retrievedOrder = getOrder(orderWithItem.getOrderId());
 
@@ -145,7 +147,9 @@ public class OrdersServiceApplicationIT
 
     addCatalogItem(voidingItem);
 
-    retrievedOrder = addItem(orderWithChangedQuantity, voidingItem, quantity);
+    retrievedOrder = addItem(orderWithChangedQuantity, voidingItem, quantity, null, null);
+    assertNull(retrievedOrder.getItems().get(1).getEntryData());
+    assertEquals(EntryMethodDto.SCANNED, retrievedOrder.getItems().get(1).getEntryMethod());
 
     var voidedOrderItemId = retrievedOrder.getItems().get(1).getOrderItemId();
 
@@ -258,13 +262,15 @@ public class OrdersServiceApplicationIT
     }
   }
 
-  private OrderDto addItem(OrderDto orderDto, String itemId, BigDecimal quantity) throws Exception
+  private OrderDto addItem(OrderDto orderDto, String itemId, BigDecimal quantity, String skuId, EntryMethodDto entryMethod) throws Exception
   {
     var addItemCommand = AddItemToOrderCommand.builder()
         .orderId(orderDto.getOrderId())
         .itemId(itemId)
         .entityVersion(orderDto.getMetadata().getEntityVersion())
         .quantity(quantity)
+        .skuId(skuId)
+        .entryMethod(entryMethod)
         .build();
 
     var addResponse = (AddItemToOrderCommandResponse) client.dispatch(addItemCommand).get();

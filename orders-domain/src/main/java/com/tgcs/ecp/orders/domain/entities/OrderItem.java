@@ -5,6 +5,7 @@ import com.tgcs.ecp.domain.core.AbstractEntity;
 import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.domain.valueobjects.EntryMethodEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 import com.tgcs.ecp.orders.text.OrdersText;
 
@@ -27,6 +28,8 @@ public class OrderItem extends AbstractEntity<OrderItemId>
   private List<Tax> taxes;
   private boolean voided;
   private Map<String, Object> attributes;
+  private String entryData;
+  private EntryMethodEnum entryMethod;
 
   private OrderItem(Builder builder)
   {
@@ -39,6 +42,8 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     taxes = builder.taxes;
     voided = builder.voided;
     attributes = builder.attributes;
+    entryData = builder.entryData;
+    entryMethod = builder.entryMethod;
 
     updateTotals();
   }
@@ -105,6 +110,16 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     updateTotals();
   }
 
+  public void setEntryData(String entryData)
+  {
+    this.entryData = entryData;
+  }
+
+  public void setEntryMethod(EntryMethodEnum entryMethod)
+  {
+    this.entryMethod = entryMethod;
+  }
+
   public static Builder newBuilder()
   {
     return new Builder();
@@ -150,6 +165,16 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     return Collections.unmodifiableMap(attributes);
   }
 
+  public String getEntryData()
+  {
+    return entryData;
+  }
+
+  public EntryMethodEnum getEntryMethod()
+  {
+    return entryMethod;
+  }
+
   public static final class Builder
   {
     private OrderItemId orderItemId;
@@ -161,6 +186,8 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     private List<Tax> taxes;
     private boolean voided;
     private Map<String, Object> attributes;
+    private String entryData;
+    private EntryMethodEnum entryMethod;
 
     private Builder()
     {
@@ -174,6 +201,8 @@ public class OrderItem extends AbstractEntity<OrderItemId>
       this.taxes = new ArrayList<>();
       this.voided = false;
       this.attributes = new HashMap<>();
+      this.entryData = null;
+      this.entryMethod = EntryMethodEnum.SCANNED;
     }
 
     public Builder orderItemId(String orderItemId)
@@ -215,6 +244,18 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     public Builder attributes(Map<String, Object> attributes)
     {
       this.attributes = Objects.requireNonNull(attributes);
+      return this;
+    }
+
+    public Builder entryData(String entryData)
+    {
+      this.entryData = entryData;
+      return this;
+    }
+
+    public Builder entryMethod(EntryMethodEnum entryMethod)
+    {
+      this.entryMethod = Objects.requireNonNull(entryMethod);
       return this;
     }
 

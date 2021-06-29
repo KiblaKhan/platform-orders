@@ -18,7 +18,8 @@ import org.mapstruct.NullValueMappingStrategy;
 import java.util.ArrayList;
 import java.util.List;
 
-@Mapper(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT, uses = { CommonMapperMapStruct.class, CatalogItemMapper.class })
+@Mapper(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT, uses = { CommonMapperMapStruct.class, CatalogItemMapper.class,
+    EntryMethodMapperMapstruct.class })
 public interface OrderMapperMapstruct extends OrderMapper
 {
   @Mapping(target = "orderId", source = "id.value")

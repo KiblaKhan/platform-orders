@@ -63,9 +63,10 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     OrderItem orderItem = OrderItem.newBuilder()
             .orderItemId("1")
             .catalogItem(catalogItem)
+            .entryData(itemId)
             .build();
 
-    when(orderItemFactory.create(anyString(),any())).thenReturn(orderItem);
+    when(orderItemFactory.create(anyString(),any(), anyString(), any())).thenReturn(orderItem);
 
     OrderItems orderItemList = new OrderItems();
     orderItemList.addOrderItem(orderItem);
@@ -74,7 +75,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = AddItemToOrderCommand
-        .builder().orderId(orderId).entityVersion(1).itemId(itemId).quantity(BigDecimal.ONE)
+        .builder().orderId(orderId).entityVersion(1).itemId(itemId).quantity(BigDecimal.ONE).skuId(itemId)
         .build();
 
     var response = handler.execute(request);
@@ -83,5 +84,6 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     assertNotNull(orderDto);
     assertEquals(orderId, orderDto.getOrderId());
     assertEquals(itemId, orderDto.getItems().get(0).getItem().getItemId());
+    assertEquals(itemId, orderDto.getItems().get(0).getEntryData());
   }
 }

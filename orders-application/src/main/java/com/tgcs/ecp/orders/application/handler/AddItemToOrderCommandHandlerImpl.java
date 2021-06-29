@@ -7,6 +7,7 @@ import com.tgcs.ecp.orders.api.handler.AddItemToOrderCommandHandler;
 import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
+import com.tgcs.ecp.orders.mapper.mapstruct.EntryMethodMapperMapstruct;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import com.tgcs.ecp.orders.text.OrdersText;
 import org.slf4j.Logger;
@@ -19,12 +20,15 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
   private final OrdersRepository repository;
   private final OrderMapper mapper;
   private final OrderItemFactory orderItemFactory;
+  private final EntryMethodMapperMapstruct entryMethodMapper;
 
-  public AddItemToOrderCommandHandlerImpl(OrdersRepository repository, OrderMapper mapper, OrderItemFactory orderItemFactory)
+  public AddItemToOrderCommandHandlerImpl(OrdersRepository repository, OrderMapper mapper, OrderItemFactory orderItemFactory,
+                                          EntryMethodMapperMapstruct entryMethodMapper)
   {
     this.repository = repository;
     this.mapper = mapper;
     this.orderItemFactory = orderItemFactory;
+    this. entryMethodMapper = entryMethodMapper;
   }
 
   @Override
@@ -38,7 +42,7 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
         .orElseThrow(() -> new NotFoundException(OrdersText.orderNotFound(command.getOrderId())));
 
     logger.trace("lookup item");
-    var orderItem = orderItemFactory.create(command.getItemId(), command.getQuantity());
+    var orderItem = orderItemFactory.create(command.getItemId(), command.getQuantity(), command.getSkuId(), entryMethodMapper.convertToEntity(command.getEntryMethod()));
 
     logger.trace("add item");
     order.addOrderItem(orderItem);

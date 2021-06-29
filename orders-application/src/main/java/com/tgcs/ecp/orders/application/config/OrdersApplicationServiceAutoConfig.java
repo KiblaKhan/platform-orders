@@ -20,6 +20,7 @@ import com.tgcs.ecp.orders.domain.factory.OrderFactory;
 import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import com.tgcs.ecp.orders.domain.factory.OrderPaymentFactory;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
+import com.tgcs.ecp.orders.mapper.mapstruct.EntryMethodMapperMapstruct;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,11 +51,12 @@ public class OrdersApplicationServiceAutoConfig
       OrdersRepository repository,
       OrdersCommandDispatcher dispatcher,
       OrderMapper mapper,
-      OrderItemFactory orderItemFactory
+      OrderItemFactory orderItemFactory,
+      EntryMethodMapperMapstruct entryMethodMapper
   )
   {
     logger.debug("Create AddItemToOrderCommandHandler");
-    var handler = new AddItemToOrderCommandHandlerImpl(repository, mapper, orderItemFactory);
+    var handler = new AddItemToOrderCommandHandlerImpl(repository, mapper, orderItemFactory, entryMethodMapper);
     dispatcher.registerHandler(handler);
     return handler;
   }

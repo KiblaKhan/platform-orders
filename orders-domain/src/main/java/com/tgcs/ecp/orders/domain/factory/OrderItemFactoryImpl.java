@@ -1,10 +1,10 @@
 package com.tgcs.ecp.orders.domain.factory;
 
-import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
+import com.tgcs.ecp.orders.domain.valueobjects.EntryMethodEnum;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,11 +26,11 @@ public class OrderItemFactoryImpl implements OrderItemFactory
 
   public OrderItem create(String itemId)
   {
-    return create(itemId, BigDecimal.ONE);
+    return create(itemId, BigDecimal.ONE, "", EntryMethodEnum.SCANNED);
   }
 
   @Override
-  public OrderItem create(String itemId, BigDecimal quantity)
+  public OrderItem create(String itemId, BigDecimal quantity, String skuId, EntryMethodEnum entryMethod)
   {
     logger.trace("OrderItemFactoryImpl::create");
 
@@ -46,6 +46,8 @@ public class OrderItemFactoryImpl implements OrderItemFactory
             .catalogItem(item)
             .quantity(Objects.requireNonNull(quantity))
             .unitPrice(item.getUnitPrice())
+            .entryData(skuId)
+            .entryMethod(Objects.requireNonNull(entryMethod))
             .build();
 
     logger.trace("OrderItemFactoryImpl::create return orderItem");

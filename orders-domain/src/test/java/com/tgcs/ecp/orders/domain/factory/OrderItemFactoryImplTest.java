@@ -7,6 +7,7 @@ import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.domain.valueobjects.EntryMethodEnum;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -20,6 +21,7 @@ import java.util.Currency;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
@@ -60,6 +62,40 @@ public class OrderItemFactoryImplTest
     assertEquals(itemId, orderItem.getItem().getId().getValue());
     assertEquals("EUR", orderItem.getUnitPrice().getCurrency().getCurrencyCode());
     assertEquals(new BigDecimal(1), orderItem.getUnitPrice().getAmount());
+  }
+
+  @Test
+  public void createOrderItemWithEntryMethodManualTest()
+  {
+    OrderItemId orderItemId = new OrderItemId("123");
+    String itemId = "1";
+    CurrencyAmount amount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ONE);
+
+    CatalogItem catalogItem = CatalogItem.newBuilder()
+            .catalogItemId(itemId)
+            .unitPrice(amount)
+            .build();
+
+    when(itemService.getItem(anyString())).thenReturn(catalogItem);
+    when(stringIdGenerator.generateId()).thenReturn("123");
+
+    OrderItem orderItem = orderItemFactory.create(itemId, BigDecimal.ONE, itemId, EntryMethodEnum.MANUAL);
+    assertNotNull(orderItem);
+    assertEquals(orderItemId, orderItem.getId());
+    assertEquals(itemId, orderItem.getItem().getId().getValue());
+    assertEquals("EUR", orderItem.getUnitPrice().getCurrency().getCurrencyCode());
+    assertEquals(new BigDecimal(1), orderItem.getUnitPrice().getAmount());
+    assertEquals(BigDecimal.ONE, orderItem.getQuantity());
+    assertEquals(itemId, orderItem.getEntryData());
+    assertEquals(EntryMethodEnum.MANUAL, orderItem.getEntryMethod());
+  }
+
+  @Test
+  public void createOrderItemWithEntryMethodNullTest()
+  {
+    String itemId = "1";
+
+    assertThrows(NullPointerException.class, () -> orderItemFactory.create(itemId, BigDecimal.ONE, itemId, null));
   }
 
   @Test
