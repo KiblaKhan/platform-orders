@@ -382,15 +382,8 @@ public class OrdersServiceApplicationIT
         .orderId("does-not-exist")
         .build();
 
-    try
-    {
-      var getOrderResponse = (GetOrderQueryResponse) client.dispatch(getOrderQuery).get();
-      fail("Should have failed");
-    } catch (Exception exception)
-    {
-      assertTrue(exception.getMessage().contains("404"));
-    }
-
+    var getOrderResponse = (GetOrderQueryResponse) client.dispatch(getOrderQuery).get();
+    assertNull(getOrderResponse.getOrderDto());
   }
 
   private OrderDto submitOrder(OrderDto orderDto) throws Exception
