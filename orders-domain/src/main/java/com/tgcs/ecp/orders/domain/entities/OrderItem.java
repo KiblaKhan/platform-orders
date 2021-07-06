@@ -21,6 +21,7 @@ import java.util.Objects;
 public class OrderItem extends AbstractEntity<OrderItemId>
 {
   private CatalogItem catalogItem;
+  private String parentItemId;
   private CurrencyAmount unitPrice;
   private BigDecimal quantity;
   private CurrencyAmount amountWithoutTax;
@@ -35,6 +36,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
   {
     super(builder.orderItemId);
     catalogItem = builder.catalogItem;
+    parentItemId = builder.parentItemId;
     unitPrice = builder.unitPrice;
     quantity = builder.quantity;
     amountWithoutTax = builder.amountWithoutTax;
@@ -56,6 +58,11 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     }
 
     this.voided = true;
+  }
+
+  public void setParentItemId(String parentItemId)
+  {
+    this.parentItemId = parentItemId;
   }
 
   public void setQuantity(BigDecimal quantity)
@@ -175,10 +182,16 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     return entryMethod;
   }
 
+  public String getParentItemId()
+  {
+    return parentItemId;
+  }
+
   public static final class Builder
   {
     private OrderItemId orderItemId;
     private CatalogItem catalogItem;
+    private String parentItemId;
     private CurrencyAmount unitPrice;
     private BigDecimal quantity;
     private CurrencyAmount amountWithoutTax;
@@ -193,6 +206,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     {
       this.orderItemId = null;
       this.catalogItem = null;
+      this.parentItemId = null;
       this.unitPrice = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
       // Shouldn't we init this with ONE?
       this.quantity = BigDecimal.ZERO;
@@ -214,6 +228,12 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     public Builder catalogItem(CatalogItem catalogItem)
     {
       this.catalogItem = Objects.requireNonNull(catalogItem);
+      return this;
+    }
+
+    public Builder parentItemId(String parentItemId)
+    {
+      this.parentItemId = parentItemId;
       return this;
     }
 

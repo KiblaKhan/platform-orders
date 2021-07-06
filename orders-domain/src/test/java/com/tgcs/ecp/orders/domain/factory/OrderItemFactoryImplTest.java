@@ -108,8 +108,7 @@ public class OrderItemFactoryImplTest
     {
       orderItemFactory.create("999");
       Assertions.fail("Exception was not thrown");
-    }
-    catch (Exception ex)
+    } catch (Exception ex)
     {
       assertEquals("Item not found!", ex.getMessage());
     }
