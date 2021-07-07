@@ -52,7 +52,11 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
     order.addOrderItem(orderItem);
 
     logger.trace("add linked items");
-    addLinkedItemsToOrder(order, orderItem);
+    orderItem.getItem().getLinkedItems().forEach(itemLink -> {
+      var linkedItem = orderItemFactory.create(itemLink.getCatalogItemId().toString(), orderItem.getQuantity(), null, EntryMethodEnum.AUTOMATIC);
+      linkedItem.setParentItemId(orderItem.getId().toString());
+      order.addOrderItem(linkedItem);
+    });
 
     logger.trace("persist order");
     var persistedOrder = repository.save(order);
@@ -61,30 +65,5 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
     return AddItemToOrderCommandResponse.builder()
         .orderDto(mapper.convertToDto(persistedOrder))
         .build();
-  }
-
-  /**
-   * Iterate in a Linked Items list and add them to the order.
-   *
-   * @param order     to which linked items are added
-   * @param orderItem for which we add the linked items
-   */
-  private void addLinkedItemsToOrder(Order order, OrderItem orderItem)
-  {
-    // TODO check for linked items of linked items? / check for loops?
-
-    logger.trace("get linked items");
-    var linkedItemsList = orderItem.getItem().getLinkedItems();
-
-    logger.trace("get parent id");
-    var parentItemId = orderItem.getId().toString();
-
-    logger.trace("add linked items to order");
-    linkedItemsList.forEach(itemLink -> {
-      var linkedItem = orderItemFactory.create(itemLink.getCatalogItemId().toString(), orderItem.getQuantity(), itemLink.getCatalogItemId().toString(),
-              EntryMethodEnum.AUTOMATIC);
-      linkedItem.setParentItemId(parentItemId);
-      order.addOrderItem(linkedItem);
-    });
   }
 }
