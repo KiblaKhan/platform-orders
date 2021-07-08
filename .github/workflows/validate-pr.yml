@@ -7,7 +7,7 @@ on:
 
 jobs:
   validate_pr:
-    name: Build and test 
+    name: Build and test
     runs-on: ubuntu-latest
     steps:
       # set-up Maven's settings.xml file
@@ -44,22 +44,43 @@ jobs:
         run: echo "::set-output name=image_name::$(mvn help:evaluate -Dexpression=container.name -q -DforceStdout)"
         shell: bash
 
-      - name: Run Trivy vulnerability scanner for image
-        id: image-scan
+      # Run Trivy vulnerability scan on Libraries
+      - name: Run Trivy vulnerability scanner (Libs)
+        id: image-scan-libs
         if:  ${{ steps.get-image-name.outputs.image_name }}
         uses: aquasecurity/trivy-action@master
         with:
           image-ref: ${{ steps.get-image-name.outputs.image_name }}
           format: 'template'
           template: '@.github/workflows/templates/trivy-junit.tpl'
-          output: 'trivy-report.xml'
+          output: 'trivy-report-libs.xml'
+          vuln-type: 'library'
 
-      - name: Publish vulnerability scan report
+      - name: Publish vulnerability scan report (Libs)
         if: ${{ always() }}
         uses: mikepenz/action-junit-report@v2
         with:
-          check_name: 'Vulnerability scan'
-          report_paths: 'trivy-report.xml'
+          check_name: 'Vulnerability scan (Libs)'
+          report_paths: 'trivy-report-libs.xml'
+
+      # Run Trivy vulnerability scan on OS
+      - name: Run Trivy vulnerability scanner (OS)
+        id: image-scan-os
+        if:  ${{ steps.get-image-name.outputs.image_name }}
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ steps.get-image-name.outputs.image_name }}
+          format: 'template'
+          template: '@.github/workflows/templates/trivy-junit.tpl'
+          output: 'trivy-report-os.xml'
+          vuln-type: 'os'
+
+      - name: Publish vulnerability scan report (OS)
+        if: ${{ always() }}
+        uses: mikepenz/action-junit-report@v2
+        with:
+          check_name: 'Vulnerability scan (OS)'
+          report_paths: 'trivy-report-os.xml'
 
       # running this step always helps with test report consistency
       - name: Publish Test Report

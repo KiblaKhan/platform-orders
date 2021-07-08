@@ -1,4 +1,4 @@
-FROM openjdk:11-oraclelinux7
+FROM adoptopenjdk:11-jre
 VOLUME /tmp
 
 ARG JAR_FILE

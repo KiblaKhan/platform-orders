@@ -105,16 +105,16 @@ public class OrdersServiceApplicationIT
     mongo.waitingFor(Wait.forListeningPort());
     mongo.start();
 
-    itemsContainer.addEnv("spring.data.mongodb.host", mongoContainer);
-    itemsContainer.addEnv("spring.profiles.active", "noAuthentication");
-    itemsContainer.addEnv("logging.level.root", "TRACE");
+    itemsContainer.addEnv("SPRING_DATA_MONGODB_HOST", mongoContainer);
+    itemsContainer.addEnv("SPRING_PROFILES_ACTIVE", "noAuthentication");
+    itemsContainer.addEnv("LOGGING_LEVEL_ROOT", "TRACE");
     itemsContainer.waitingFor(Wait.forHealthcheck());
     itemsContainer.start();
 
-    appContainer.addEnv("spring.data.mongodb.host", mongoContainer);
-    appContainer.addEnv("spring.profiles.active", "noAuthentication");
-    appContainer.addEnv("ecp.items.client.address", itemsAlias);
-    appContainer.addEnv("logging.level.root", "TRACE");
+    appContainer.addEnv("SPRING_DATA_MONGODB_HOST", mongoContainer);
+    appContainer.addEnv("SPRING_PROFILES_ACTIVE", "noAuthentication");
+    appContainer.addEnv("ECP_ITEMS_CLIENT_ADDRESS", itemsAlias);
+    appContainer.addEnv("LOGGING_LEVEL_ROOT", "TRACE");
     appContainer.waitingFor(Wait.forHealthcheck());
     appContainer.start();
 
