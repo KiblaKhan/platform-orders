@@ -24,6 +24,7 @@ import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 import com.tgcs.ecp.orders.mapper.mapstruct.OrderMapperMapstructImpl;
+import com.tgcs.ecp.orders.model.EntryMethodDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.orders.model.OrderItemDto;
 import com.tgcs.ecp.orders.model.OrderPaymentDto;
@@ -311,6 +312,7 @@ public class OrderMapperTest
         .quantity(BigDecimal.valueOf(2))
         .unitPrice(BigDecimal.valueOf(5))
         .attributes(additional)
+        .entryMethod(EntryMethodDto.MANUAL)
         .build();
 
     var tenderDto = TenderDto.builder()

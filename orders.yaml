@@ -408,6 +408,7 @@ components:
       type: object
       required:
         - quantity
+        - entryMethod
       properties:
         skuId:
           type: string

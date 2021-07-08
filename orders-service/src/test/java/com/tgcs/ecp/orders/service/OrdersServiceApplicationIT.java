@@ -148,7 +148,7 @@ public class OrdersServiceApplicationIT
 
     addCatalogItem(voidingItem);
 
-    retrievedOrder = addItem(orderWithChangedQuantity, voidingItem, quantity, null, null);
+    retrievedOrder = addItem(orderWithChangedQuantity, voidingItem, quantity, null, EntryMethodDto.SCANNED);
     assertEquals(voidingItem, retrievedOrder.getItems().get(1).getEntryData());
     assertEquals(EntryMethodDto.SCANNED, retrievedOrder.getItems().get(1).getEntryMethod());
 

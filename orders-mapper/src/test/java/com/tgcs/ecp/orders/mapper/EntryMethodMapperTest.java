@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 @SpringBootTest(classes = { EntryMethodMapperMapstructImpl.class })
 public class EntryMethodMapperTest
@@ -32,7 +33,7 @@ public class EntryMethodMapperTest
     assertEquals(EntryMethodDto.PRESET, entryMethodDto);
 
     entryMethodDto = mapper.convertToDto(null);
-    assertEquals(EntryMethodDto.SCANNED, entryMethodDto);
+    assertNull(entryMethodDto);
   }
 
   @Test
@@ -51,6 +52,6 @@ public class EntryMethodMapperTest
     assertEquals(EntryMethodEnum.PRESET, entryMethodEnum);
 
     entryMethodEnum = mapper.convertToEntity(null);
-    assertEquals(EntryMethodEnum.SCANNED, entryMethodEnum);
+    assertNull(entryMethodEnum);
   }
 }
