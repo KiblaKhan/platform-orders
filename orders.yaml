@@ -420,6 +420,9 @@ components:
           description: The quantity of the item to add.
         entryMethod:
           $ref: '#/components/schemas/EntryMethod'
+        inputAttributes:
+          $ref: '#/components/schemas/InputAttributes'
+          description: A map containing additional attributes for the Add Item operation.
 
     ChangeItemQuantityRequest:
       type: object
@@ -620,3 +623,8 @@ components:
         - MANUAL
         - PRESET
         - AUTOMATIC
+
+    InputAttributes:
+      type: object
+      additionalProperties:
+        type: string

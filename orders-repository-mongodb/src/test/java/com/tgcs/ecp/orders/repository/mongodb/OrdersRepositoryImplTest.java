@@ -6,6 +6,7 @@ import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.domain.common.valueobjects.Metadata;
+import com.tgcs.ecp.orders.domain.validation.OrderValidationService;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import com.tgcs.ecp.spring.mongodb.MongoStringIdGeneratorImpl;
 import org.junit.jupiter.api.Test;
@@ -34,7 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(classes = {OrdersRepositoryImplTest.class})
 @MockBeans({
     @MockBean(ItemService.class),
-    @MockBean(TenderService.class)
+    @MockBean(TenderService.class),
+    @MockBean(OrderValidationService.class)
 })
 public class OrdersRepositoryImplTest
 {

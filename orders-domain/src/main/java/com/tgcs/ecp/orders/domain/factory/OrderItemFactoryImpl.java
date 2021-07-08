@@ -1,10 +1,11 @@
 package com.tgcs.ecp.orders.domain.factory;
 
+import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
-import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.valueobjects.EntryMethodEnum;
+import com.tgcs.ecp.orders.domain.valueobjects.OrderItemInputAttributes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,41 +17,37 @@ public class OrderItemFactoryImpl implements OrderItemFactory
   private static final Logger logger = LoggerFactory.getLogger(OrderItemFactoryImpl.class);
 
   private final StringIdGenerator stringIdGenerator;
-  private final ItemService itemService;
 
-  public OrderItemFactoryImpl(StringIdGenerator stringIdGenerator, ItemService itemService)
+  public OrderItemFactoryImpl(StringIdGenerator stringIdGenerator)
   {
     this.stringIdGenerator = stringIdGenerator;
-    this.itemService = itemService;
-  }
-
-  public OrderItem create(String itemId)
-  {
-    return create(itemId, BigDecimal.ONE, "", EntryMethodEnum.SCANNED);
   }
 
   @Override
-  public OrderItem create(String itemId, BigDecimal quantity, String skuId, EntryMethodEnum entryMethod)
+  public OrderItem create(CatalogItem item, BigDecimal quantity, String skuId, EntryMethodEnum entryMethod, OrderItemInputAttributes inputAttributes)
   {
-    logger.trace("OrderItemFactoryImpl::create");
-
-    logger.trace("call itemservice");
-    CatalogItem item = itemService.getItem(itemId);
-
-    logger.trace("create orderItemId");
     var orderItemId = this.stringIdGenerator.generateId();
 
-    logger.trace("build orderItem");
+    CurrencyAmount unitPrice;
+
+    if (inputAttributes.hasInputKey(OrderItemInputAttributes.InputAttributesKeys.UNIT_PRICE.getValue()))
+    {
+      unitPrice = inputAttributes.getCurrencyAmount(OrderItemInputAttributes.InputAttributesKeys.UNIT_PRICE.getValue());
+    }
+    else
+    {
+      unitPrice = item.getUnitPrice();
+    }
+
     OrderItem orderItem = OrderItem.newBuilder()
             .orderItemId(orderItemId)
             .catalogItem(item)
             .quantity(Objects.requireNonNull(quantity))
-            .unitPrice(item.getUnitPrice())
+            .unitPrice(unitPrice)
             .entryData(skuId)
             .entryMethod(Objects.requireNonNull(entryMethod))
             .build();
 
-    logger.trace("OrderItemFactoryImpl::create return orderItem");
     return orderItem;
   }
 }

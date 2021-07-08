@@ -8,6 +8,8 @@ textMessages:
     order-add-payment-other-state: "Impossible to add OrderPayment ${orderPaymentId} to Order ${orderId}, Order is in state ${state}."
     duplicate-order-payment: "OrderPayment ${orderPaymentId} already exists in Order ${orderId}."
     order-add-item-other-state: "Impossible to add OrderItem ${orderItemId} to Order ${orderId}, Order is in state ${state}."
+    order-add-item-price-required: "Impossible to add, price is required for item ${itemId}."
+    price-required-user-message: "Price required for the item."
     duplicate-order-item: "OrderItem ${orderItemId} already exists in Order ${orderId}."
     order-item-not-present: "OrderItem is not present in the order."
     order-void-item-other-state: "Impossible to void OrderItem ${orderItemId} to Order ${orderId}, Order is in state ${state}."
@@ -18,3 +20,4 @@ textMessages:
     order-change-item-quantity-less-than-zero: "Cannot change the quantity for OrderItem. Quantity is less than 0."
     order-change-item-quantity-not-allowed: "Quantity cannot be changed for OrderItem."
     order-change-item-already-voided: "OrderItem is already voided."
+    order-add-item-input-attributes-invalid-value: "Invalid input value for key ${key}."

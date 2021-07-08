@@ -48,6 +48,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
@@ -271,6 +272,7 @@ public class OrdersServiceApplicationIT
         .quantity(quantity)
         .skuId(skuId)
         .entryMethod(entryMethod)
+        .inputAttributes(new HashMap<>())
         .build();
 
     var addResponse = (AddItemToOrderCommandResponse) client.dispatch(addItemCommand).get();

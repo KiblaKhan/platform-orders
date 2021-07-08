@@ -1,11 +1,11 @@
 package com.tgcs.ecp.orders.gateways;
 
 import com.tgcs.ecp.framework.common.StringIdGenerator;
-import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.items.api.handler.GetCatalogItemQueryHandler;
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.TenderService;
+import com.tgcs.ecp.orders.domain.validation.OrderValidationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @MockBeans({
     @MockBean(StringIdGenerator.class),
     @MockBean(ItemService.class),
-    @MockBean(GetCatalogItemQueryHandler.class)
+    @MockBean(GetCatalogItemQueryHandler.class),
+    @MockBean(OrderValidationService.class)
 })
 public class DummyTenderServiceTest
 {
