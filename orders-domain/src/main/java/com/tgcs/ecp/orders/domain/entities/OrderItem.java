@@ -34,7 +34,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
   private OrderItem(Builder builder)
   {
     super(builder.orderItemId);
-    catalogItem = builder.catalogItem;
+    catalogItem = Objects.requireNonNull(builder.catalogItem);
     unitPrice = builder.unitPrice;
     quantity = builder.quantity;
     amountWithoutTax = builder.amountWithoutTax;
