@@ -39,15 +39,13 @@ public class OrderItemFactoryImpl implements OrderItemFactory
       unitPrice = item.getUnitPrice();
     }
 
-    OrderItem orderItem = OrderItem.newBuilder()
+    return OrderItem.newBuilder()
             .orderItemId(orderItemId)
             .catalogItem(item)
             .quantity(Objects.requireNonNull(quantity))
             .unitPrice(unitPrice)
-            .entryData(skuId)
+            .entryData((skuId != null && !skuId.isEmpty()) ? skuId : item.getId().getValue())
             .entryMethod(Objects.requireNonNull(entryMethod))
             .build();
-
-    return orderItem;
   }
 }

@@ -149,7 +149,7 @@ public class OrdersServiceApplicationIT
     addCatalogItem(voidingItem);
 
     retrievedOrder = addItem(orderWithChangedQuantity, voidingItem, quantity, null, null);
-    assertNull(retrievedOrder.getItems().get(1).getEntryData());
+    assertEquals(voidingItem, retrievedOrder.getItems().get(1).getEntryData());
     assertEquals(EntryMethodDto.SCANNED, retrievedOrder.getItems().get(1).getEntryMethod());
 
     var voidedOrderItemId = retrievedOrder.getItems().get(1).getOrderItemId();
