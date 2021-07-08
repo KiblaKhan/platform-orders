@@ -57,6 +57,16 @@
   </dependencies>
 
   <build>
+    <resources>
+      <resource>
+        <directory>${openapi.build.directory}</directory>
+        <includes>
+          <include>orders.yaml</include>
+          <include>orders-public.yaml</include>
+        </includes>
+      </resource>
+    </resources>
+
     <sourceDirectory>${project.basedir}/src/main/java</sourceDirectory>
     <testSourceDirectory>${project.basedir}/src/test/java</testSourceDirectory>
     <plugins>
@@ -300,6 +310,22 @@
             <version>${ecp-framework.version}</version>
           </dependency>
         </dependencies>
+      </plugin>
+      <plugin>
+        <groupId>com.backbase.oss</groupId>
+        <artifactId>boat-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <phase>generate-sources</phase>
+            <goals>
+              <goal>bundle</goal>
+            </goals>
+            <configuration>
+              <input>${openapi.build.directory}/orders.yaml</input>
+              <output>${openapi.build.directory}/orders-public.yaml</output>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>
