@@ -148,7 +148,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     assertEquals(itemId1, orderDto.getItems().get(0).getEntryData());
     assertEquals(itemId2, orderDto.getItems().get(1).getItem().getItemId());
     assertEquals(itemId2, orderDto.getItems().get(1).getEntryData());
-    assertEquals(itemId1, orderDto.getItems().get(1).getParentItemId());
+    assertEquals(orderDto.getItems().get(0).getOrderItemId(), orderDto.getItems().get(1).getParentOrderItemId());
   }
 
   @Test
@@ -235,19 +235,19 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     assertEquals(itemId1, orderDto.getItems().get(0).getEntryData());
     assertEquals(itemId2, orderDto.getItems().get(1).getItem().getItemId());
     assertEquals(itemId2, orderDto.getItems().get(1).getEntryData());
-    assertEquals(itemId1, orderDto.getItems().get(1).getParentItemId());
+    assertEquals(orderDto.getItems().get(0).getOrderItemId(), orderDto.getItems().get(1).getParentOrderItemId());
     assertEquals(itemId4, orderDto.getItems().get(2).getItem().getItemId());
     assertEquals(itemId4, orderDto.getItems().get(2).getEntryData());
-    assertEquals(itemId2, orderDto.getItems().get(2).getParentItemId());
+    assertEquals(orderDto.getItems().get(1).getOrderItemId(), orderDto.getItems().get(2).getParentOrderItemId());
     assertEquals(itemId3, orderDto.getItems().get(3).getItem().getItemId());
     assertEquals(itemId3, orderDto.getItems().get(3).getEntryData());
-    assertEquals(itemId1, orderDto.getItems().get(3).getParentItemId());
+    assertEquals(orderDto.getItems().get(0).getOrderItemId(), orderDto.getItems().get(3).getParentOrderItemId());
     assertEquals(itemId4, orderDto.getItems().get(4).getItem().getItemId());
     assertEquals(itemId4, orderDto.getItems().get(4).getEntryData());
-    assertEquals(itemId3, orderDto.getItems().get(4).getParentItemId());
+    assertEquals(orderDto.getItems().get(3).getOrderItemId(), orderDto.getItems().get(4).getParentOrderItemId());
     assertEquals(itemId4, orderDto.getItems().get(5).getItem().getItemId());
     assertEquals(itemId4, orderDto.getItems().get(5).getEntryData());
-    assertEquals(itemId1, orderDto.getItems().get(5).getParentItemId());
+    assertEquals(orderDto.getItems().get(0).getOrderItemId(), orderDto.getItems().get(5).getParentOrderItemId());
     assertEquals(6, orderDto.getItems().size());
   }
 
@@ -323,10 +323,10 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     assertEquals(itemId1, orderDto.getItems().get(0).getEntryData());
     assertEquals(itemId2, orderDto.getItems().get(1).getItem().getItemId());
     assertEquals(itemId2, orderDto.getItems().get(1).getEntryData());
-    assertEquals(itemId1, orderDto.getItems().get(1).getParentItemId());
+    assertEquals(orderDto.getItems().get(0).getOrderItemId(), orderDto.getItems().get(1).getParentOrderItemId());
     assertEquals(itemId3, orderDto.getItems().get(2).getItem().getItemId());
     assertEquals(itemId3, orderDto.getItems().get(2).getEntryData());
-    assertEquals(itemId2, orderDto.getItems().get(2).getParentItemId());
+    assertEquals(orderDto.getItems().get(1).getOrderItemId(), orderDto.getItems().get(2).getParentOrderItemId());
     assertEquals(3, orderDto.getItems().size());
   }
 
@@ -440,7 +440,6 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
 
     MissingInputException exception = assertThrows(MissingInputException.class, () -> handler.execute(request));
     assertEquals(OrdersText.priceRequiredUserMessage(), exception.getMissingInputs().get(OrderItemInputAttributes.InputAttributesKeys.UNIT_PRICE.getValue()).getPrompt());
-
   }
 
 }

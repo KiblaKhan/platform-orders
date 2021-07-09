@@ -495,7 +495,7 @@ components:
         orderItemId:
           type: string
           description: The unique id of the OrderItem within the order.
-        parentItemId:
+        parentOrderItemId:
           type: string
           description: The parent id in the case of linked item, null otherwise.
         item:

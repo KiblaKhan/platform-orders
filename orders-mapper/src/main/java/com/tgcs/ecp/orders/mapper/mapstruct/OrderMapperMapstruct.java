@@ -26,6 +26,7 @@ public interface OrderMapperMapstruct extends OrderMapper
   OrderDto convertToDto(Order order);
 
   @Mapping(target = "orderItemId", source = "id.value")
+  @Mapping(target = "parentOrderItemId", source = "parentOrderItemId.value")
   OrderItemDto convertToDto(OrderItem item);
 
   @Mapping(target = "orderPaymentId", source = "id.value")

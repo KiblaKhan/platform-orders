@@ -49,15 +49,10 @@ public class OrderItems
     // TODO: in the future take into account the UnitOfMeasure of the item.
     return itemList.stream()
             .filter(i -> !i.isVoided())
-            .filter(this::isNotDepositItem)
+            .filter(i -> !i.getItem().isDepositItem())
             .map(OrderItem::getQuantity)
             .map(BigDecimal::intValue)
             .reduce(0, Integer::sum);
-  }
-
-  private boolean isNotDepositItem(OrderItem i)
-  {
-    return i.getItem() == null || !i.getItem().isDepositItem();
   }
 
   public Optional<OrderItem> getItemById(OrderItemId orderItemId)

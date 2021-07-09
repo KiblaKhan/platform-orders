@@ -190,7 +190,8 @@ public class OrdersServiceApplicationIT
     assertEquals(EntryMethodDto.SCANNED, orderWithItemWithLinkedItems.getItems().get(0).getEntryMethod());
     assertEquals(EntryMethodDto.AUTOMATIC, orderWithItemWithLinkedItems.getItems().get(1).getEntryMethod());
     assertEquals(2, orderWithItemWithLinkedItems.getItems().size());
-    assertEquals(itemWithLinkedItemsId, orderWithItemWithLinkedItems.getItems().get(1).getParentItemId());
+    assertEquals(orderWithItemWithLinkedItems.getItems().get(0).getOrderItemId(),
+            orderWithItemWithLinkedItems.getItems().get(1).getParentOrderItemId());
   }
 
   @Test
