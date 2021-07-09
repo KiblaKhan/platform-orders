@@ -179,13 +179,13 @@ public class OrdersServiceApplicationIT
     addCatalogItem(itemId);
 
     var itemWithLinkedItemsId = "444";
-    addCatalogItemWithLinkedItems(itemWithLinkedItemsId, new ArrayList<>(Arrays.asList(itemId)));
+    addCatalogItemWithLinkedItems(itemWithLinkedItemsId, List.of(itemId));
 
     var newOrder = createNewOrder();
     var quantity = new BigDecimal(3);
 
     var orderWithItemWithLinkedItems = addItemWithLinkedItems(newOrder, itemWithLinkedItemsId, quantity, null,
-            EntryMethodDto.SCANNED, new ArrayList<>(Arrays.asList(itemId)));
+            EntryMethodDto.SCANNED, List.of(itemId));
 
     assertEquals(EntryMethodDto.SCANNED, orderWithItemWithLinkedItems.getItems().get(0).getEntryMethod());
     assertEquals(EntryMethodDto.AUTOMATIC, orderWithItemWithLinkedItems.getItems().get(1).getEntryMethod());
