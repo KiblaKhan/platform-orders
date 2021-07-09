@@ -8,7 +8,7 @@ import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.valueobjects.EntryMethodEnum;
-import org.junit.jupiter.api.Assertions;
+import com.tgcs.ecp.orders.domain.valueobjects.OrderItemInputAttributes;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,11 +18,11 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
 import java.util.Currency;
+import java.util.HashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 @EnableAutoConfiguration
@@ -46,17 +46,18 @@ public class OrderItemFactoryImplTest
   {
     OrderItemId orderItemId = new OrderItemId("123");
     String itemId = "1";
+    BigDecimal quantity = BigDecimal.ONE;
     CurrencyAmount amount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ONE);
+    OrderItemInputAttributes inputAttributes = new OrderItemInputAttributes(new HashMap<>());
 
     CatalogItem catalogItem = CatalogItem.newBuilder()
             .catalogItemId(itemId)
             .unitPrice(amount)
             .build();
 
-    when(itemService.getItem(anyString())).thenReturn(catalogItem);
     when(stringIdGenerator.generateId()).thenReturn("123");
 
-    OrderItem orderItem = orderItemFactory.create(itemId);
+    OrderItem orderItem = orderItemFactory.create(catalogItem, quantity, "", EntryMethodEnum.MANUAL, inputAttributes);
     assertNotNull(orderItem);
     assertEquals(orderItemId, orderItem.getId());
     assertEquals(itemId, orderItem.getItem().getId().getValue());
@@ -69,17 +70,18 @@ public class OrderItemFactoryImplTest
   {
     OrderItemId orderItemId = new OrderItemId("123");
     String itemId = "1";
+    BigDecimal quantity = BigDecimal.ONE;
     CurrencyAmount amount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ONE);
+    OrderItemInputAttributes inputAttributes = new OrderItemInputAttributes(new HashMap<>());
 
     CatalogItem catalogItem = CatalogItem.newBuilder()
             .catalogItemId(itemId)
             .unitPrice(amount)
             .build();
 
-    when(itemService.getItem(anyString())).thenReturn(catalogItem);
     when(stringIdGenerator.generateId()).thenReturn("123");
 
-    OrderItem orderItem = orderItemFactory.create(itemId, BigDecimal.ONE, itemId, EntryMethodEnum.MANUAL);
+    OrderItem orderItem = orderItemFactory.create(catalogItem, quantity, itemId, EntryMethodEnum.MANUAL, inputAttributes);
     assertNotNull(orderItem);
     assertEquals(orderItemId, orderItem.getId());
     assertEquals(itemId, orderItem.getItem().getId().getValue());
@@ -94,23 +96,15 @@ public class OrderItemFactoryImplTest
   public void createOrderItemWithEntryMethodNullTest()
   {
     String itemId = "1";
+    BigDecimal quantity = BigDecimal.ONE;
+    CurrencyAmount amount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ONE);
+    OrderItemInputAttributes inputAttributes = new OrderItemInputAttributes(new HashMap<>());
 
-    assertThrows(NullPointerException.class, () -> orderItemFactory.create(itemId, BigDecimal.ONE, itemId, null));
-  }
+    CatalogItem catalogItem = CatalogItem.newBuilder()
+            .catalogItemId(itemId)
+            .unitPrice(amount)
+            .build();
 
-  @Test
-  public void createOrderItemExceptionTest()
-  {
-    when(itemService.getItem(anyString())).thenThrow(new RuntimeException("Item not found!"));
-    when(stringIdGenerator.generateId()).thenReturn("123");
-
-    try
-    {
-      orderItemFactory.create("999");
-      Assertions.fail("Exception was not thrown");
-    } catch (Exception ex)
-    {
-      assertEquals("Item not found!", ex.getMessage());
-    }
+    assertThrows(NullPointerException.class, () -> orderItemFactory.create(catalogItem, quantity, itemId, null, inputAttributes));
   }
 }

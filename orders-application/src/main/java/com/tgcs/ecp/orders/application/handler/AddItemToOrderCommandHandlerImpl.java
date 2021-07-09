@@ -2,13 +2,18 @@ package com.tgcs.ecp.orders.application.handler;
 
 import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.items.domain.valueobjects.ItemLink;
+import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommandResponse;
 import com.tgcs.ecp.orders.api.handler.AddItemToOrderCommandHandler;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
+import com.tgcs.ecp.orders.domain.api.ItemService;
+import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.valueobjects.EntryMethodEnum;
+import com.tgcs.ecp.orders.domain.validation.OrderValidationService;
+import com.tgcs.ecp.orders.domain.valueobjects.OrderItemInputAttributes;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.mapper.mapstruct.EntryMethodMapperMapstruct;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
@@ -28,41 +33,43 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
   private final OrdersRepository repository;
   private final OrderMapper mapper;
   private final OrderItemFactory orderItemFactory;
+  private final ItemService itemService;
   private final EntryMethodMapperMapstruct entryMethodMapper;
+  private final OrderValidationService orderValidationService;
 
-  public AddItemToOrderCommandHandlerImpl(OrdersRepository repository, OrderMapper mapper, OrderItemFactory orderItemFactory,
-                                          EntryMethodMapperMapstruct entryMethodMapper)
+  public AddItemToOrderCommandHandlerImpl(OrdersRepository repository, OrderMapper mapper, OrderItemFactory orderItemFactory, ItemService itemService,
+                                          EntryMethodMapperMapstruct entryMethodMapper, OrderValidationService orderValidationService)
   {
     this.repository = repository;
     this.mapper = mapper;
     this.orderItemFactory = orderItemFactory;
+    this.itemService = itemService;
     this.entryMethodMapper = entryMethodMapper;
+    this.orderValidationService = orderValidationService;
   }
 
   @Override
   public AddItemToOrderCommandResponse execute(AddItemToOrderCommand command)
   {
-    logger.trace("AddItemToOrderCommandHandlerImpl::execute");
-
-    logger.trace("lookup order");
     var order = repository
         .findById(new OrderId(command.getOrderId()), command.getEntityVersion())
         .orElseThrow(() -> new NotFoundException(OrdersText.orderNotFound(command.getOrderId())));
 
-    logger.trace("lookup item");
-    var orderItem = orderItemFactory.create(command.getItemId(), command.getQuantity(), command.getSkuId(),
-            entryMethodMapper.convertToEntity(command.getEntryMethod()));
+    OrderItemInputAttributes orderItemInputAttributes = new OrderItemInputAttributes(command.getInputAttributes());
 
-    logger.trace("add item");
+    CatalogItem item = itemService.getItem(command.getItemId());
+
+    OrderItem orderItem = orderItemFactory.create(item, command.getQuantity(), command.getSkuId(),
+            entryMethodMapper.convertToEntity(command.getEntryMethod()), orderItemInputAttributes);
+
+    orderValidationService.validateAddOrderItemToOrder(order, orderItem);
+
     order.addOrderItem(orderItem);
 
-    logger.trace("add linked items");
     getLinkedItems(orderItem, new HashSet<>()).forEach(order::addOrderItem);
 
-    logger.trace("persist order");
     var persistedOrder = repository.save(order);
 
-    logger.trace("AddItemToOrderCommandHandlerImpl::execute return order response");
     return AddItemToOrderCommandResponse.builder()
         .orderDto(mapper.convertToDto(persistedOrder))
         .build();

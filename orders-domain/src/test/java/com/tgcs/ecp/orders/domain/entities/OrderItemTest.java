@@ -31,11 +31,14 @@ public class OrderItemTest
   public void orderItemTest()
   {
     String itemId = "66";
-    var orderItem = OrderItem.newBuilder()
-            .orderItemId(itemId)
-            .build();
 
     var catalogItem = CatalogItem.newBuilder().catalogItemId("item").build();
+
+    var orderItem = OrderItem.newBuilder()
+        .orderItemId(itemId)
+        .catalogItem(catalogItem)
+        .build();
+
     var quantity = BigDecimal.TEN;
     // var currency = new CurrencyAmount().setAmount(BigDecimal.ONE);
     var unitPrice = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ONE);
@@ -83,17 +86,23 @@ public class OrderItemTest
   {
     String itemId = "123";
     String itemDiffId = "66";
+
+    var catalogItem = CatalogItem.newBuilder().catalogItemId("123").build();
+
     var orderItem1 = OrderItem.newBuilder()
             .orderItemId(itemId)
+            .catalogItem(catalogItem)
             .build();
 
     var orderItem2 = OrderItem.newBuilder()
             .orderItemId(itemId)
+            .catalogItem(catalogItem)
             .voided(true)
             .build();
 
     var orderItem3 = OrderItem.newBuilder()
             .orderItemId(itemDiffId)
+            .catalogItem(catalogItem)
             .build();
 
     assertTrue(orderItem1.equals(orderItem2));
@@ -118,8 +127,11 @@ public class OrderItemTest
   {
     var orderItemId = "444";
 
+    var catalogItem = CatalogItem.newBuilder().catalogItemId("item").build();
+
     var orderItem = OrderItem.newBuilder()
             .orderItemId(orderItemId)
+            .catalogItem(catalogItem)
             .voided(true)
             .build();
 
@@ -131,8 +143,11 @@ public class OrderItemTest
   {
     var orderItemId = "444";
 
+    var catalogItem = CatalogItem.newBuilder().catalogItemId("123").build();
+
     var orderItem = OrderItem.newBuilder()
             .orderItemId(orderItemId)
+            .catalogItem(catalogItem)
             .build();
 
     assertFalse(orderItem.isVoided());
@@ -143,9 +158,11 @@ public class OrderItemTest
   @Test
   public void changeItemQuantityNullTest()
   {
-    var item = OrderItem.newBuilder().orderItemId("123").build();
+    var catalogItem = CatalogItem.newBuilder().catalogItemId("item").build();
 
-    assertThrows(NullPointerException.class, () -> item.setQuantity(BigDecimal.TEN));
+    var item = OrderItem.newBuilder().orderItemId("123").catalogItem(catalogItem).build();
+
+    assertThrows(NullPointerException.class, () -> item.setQuantity(null));
   }
 
   @Test

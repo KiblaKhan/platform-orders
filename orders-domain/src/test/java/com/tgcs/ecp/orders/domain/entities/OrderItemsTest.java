@@ -24,8 +24,11 @@ public class OrderItemsTest
     var itemId = "123";
     var items = new OrderItems();
 
+    var catalogItem = CatalogItem.newBuilder().catalogItemId("item").build();
+
     var orderItem = OrderItem.newBuilder()
             .orderItemId(itemId)
+            .catalogItem(catalogItem)
             .build();
 
     items.addOrderItem(orderItem);
@@ -42,8 +45,10 @@ public class OrderItemsTest
     var orderItemId1 = "123";
     var orderItemId2 = "456";
 
-    var orderItem1 = OrderItem.newBuilder().orderItemId(orderItemId1).quantity(BigDecimal.ONE).build();
-    var orderItem2 = OrderItem.newBuilder().orderItemId(orderItemId2).quantity(BigDecimal.valueOf(2)).voided(true).build();
+    var catalogItem = CatalogItem.newBuilder().catalogItemId("item").build();
+
+    var orderItem1 = OrderItem.newBuilder().orderItemId(orderItemId1).catalogItem(catalogItem).quantity(BigDecimal.ONE).build();
+    var orderItem2 = OrderItem.newBuilder().orderItemId(orderItemId2).catalogItem(catalogItem).quantity(BigDecimal.valueOf(2)).voided(true).build();
 
     var items = new OrderItems();
 
@@ -61,8 +66,10 @@ public class OrderItemsTest
     var orderItemId1 = "123";
     var orderItemId2 = "456";
 
-    var orderItem1 = OrderItem.newBuilder().orderItemId(orderItemId1).build();
-    var orderItem2 = OrderItem.newBuilder().orderItemId(orderItemId2).voided(true).build();
+    var catalogItem = CatalogItem.newBuilder().catalogItemId("item").build();
+
+    var orderItem1 = OrderItem.newBuilder().orderItemId(orderItemId1).catalogItem(catalogItem).build();
+    var orderItem2 = OrderItem.newBuilder().orderItemId(orderItemId2).catalogItem(catalogItem).voided(true).build();
 
     var items = new OrderItems();
 
@@ -79,7 +86,9 @@ public class OrderItemsTest
   public void containsOrderItemTest()
   {
     var orderItemId = "123";
-    var orderItem = OrderItem.newBuilder().orderItemId(orderItemId).build();
+    var catalogItem = CatalogItem.newBuilder().catalogItemId("item").build();
+
+    var orderItem = OrderItem.newBuilder().orderItemId(orderItemId).catalogItem(catalogItem).build();
     var items = new OrderItems();
     items.addOrderItem(orderItem);
 
@@ -93,8 +102,12 @@ public class OrderItemsTest
   public void getAmountTest()
   {
     var orderItemId = "123";
+
+    var catalogItem = CatalogItem.newBuilder().catalogItemId("item").build();
+
     var orderItem = OrderItem.newBuilder()
             .orderItemId(orderItemId)
+            .catalogItem(catalogItem)
             .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
             .quantity(BigDecimal.ONE)
             .build();
@@ -102,6 +115,7 @@ public class OrderItemsTest
     var orderItemId2 = "123";
     var orderItem2 = OrderItem.newBuilder()
             .orderItemId(orderItemId2)
+            .catalogItem(catalogItem)
             .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(5)))
             .quantity(BigDecimal.ONE)
             .build();
@@ -138,9 +152,13 @@ public class OrderItemsTest
   public void voidItemTest()
   {
     var orderItemId = "444";
+
+    var catalogItem = CatalogItem.newBuilder().catalogItemId("item").build();
+
     var orderItem = OrderItem.newBuilder()
             .orderItemId(orderItemId)
             .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
+            .catalogItem(catalogItem)
             .quantity(BigDecimal.ONE)
             .build();
 

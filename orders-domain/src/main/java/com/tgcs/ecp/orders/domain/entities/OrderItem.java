@@ -35,8 +35,8 @@ public class OrderItem extends AbstractEntity<OrderItemId>
   private OrderItem(Builder builder)
   {
     super(builder.orderItemId);
-    catalogItem = builder.catalogItem;
     parentItemId = builder.parentItemId;
+    catalogItem = Objects.requireNonNull(builder.catalogItem);
     unitPrice = builder.unitPrice;
     quantity = builder.quantity;
     amountWithoutTax = builder.amountWithoutTax;
@@ -207,8 +207,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
       this.orderItemId = null;
       this.catalogItem = null;
       this.parentItemId = null;
-      this.unitPrice = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
-      // Shouldn't we init this with ONE?
+      this.unitPrice = null;
       this.quantity = BigDecimal.ZERO;
       this.amountWithoutTax = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
       this.amount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
@@ -289,7 +288,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
   protected void updateTotals()
   {
     //TODO: The amounts needs to take taxes into account (see Story B-62114)
-    BigDecimal amount = this.quantity.multiply(this.unitPrice.getAmount());
+    BigDecimal amount = this.quantity.multiply(this.unitPrice != null ? this.unitPrice.getAmount() : BigDecimal.ZERO);
     BigDecimal amountWithoutTax = amount;
 
     this.amount = new CurrencyAmount(Currency.getInstance("EUR"), amount);

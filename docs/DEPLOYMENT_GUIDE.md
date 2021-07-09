@@ -80,6 +80,7 @@ services:
       - MONGODB_DATABASE=ecp
       - MONGODB_USERNAME=conn_ecp
       - MONGODB_PASSWORD=ecp123456
+      - MONGODB_AUTH_DB=admin
       - JAVA_OPTS=-Dspring.profiles.active=mongodb
     networks:
       ecp:

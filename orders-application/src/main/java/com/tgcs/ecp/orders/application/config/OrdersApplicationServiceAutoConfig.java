@@ -16,9 +16,11 @@ import com.tgcs.ecp.orders.application.handler.CreateOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.GetOrderQueryHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.SubmitOrderCommandHandlerImpl;
 import com.tgcs.ecp.orders.application.handler.VoidItemOnOrderCommandHandlerImpl;
+import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.factory.OrderFactory;
 import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import com.tgcs.ecp.orders.domain.factory.OrderPaymentFactory;
+import com.tgcs.ecp.orders.domain.validation.OrderValidationService;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.mapper.mapstruct.EntryMethodMapperMapstruct;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
@@ -48,15 +50,17 @@ public class OrdersApplicationServiceAutoConfig
 
   @Bean
   AddItemToOrderCommandHandler addItemToOrderCommandHandler(
-      OrdersRepository repository,
-      OrdersCommandDispatcher dispatcher,
-      OrderMapper mapper,
-      OrderItemFactory orderItemFactory,
-      EntryMethodMapperMapstruct entryMethodMapper
+          OrdersRepository repository,
+          OrdersCommandDispatcher dispatcher,
+          OrderMapper mapper,
+          OrderItemFactory orderItemFactory,
+          ItemService itemService,
+          EntryMethodMapperMapstruct entryMethodMapper,
+          OrderValidationService orderValidationService
   )
   {
     logger.debug("Create AddItemToOrderCommandHandler");
-    var handler = new AddItemToOrderCommandHandlerImpl(repository, mapper, orderItemFactory, entryMethodMapper);
+    var handler = new AddItemToOrderCommandHandlerImpl(repository, mapper, orderItemFactory, itemService, entryMethodMapper, orderValidationService);
     dispatcher.registerHandler(handler);
     return handler;
   }

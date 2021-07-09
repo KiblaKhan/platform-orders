@@ -18,11 +18,13 @@ import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
+import com.tgcs.ecp.orders.domain.validation.OrderValidationService;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 import com.tgcs.ecp.orders.mapper.mapstruct.OrderMapperMapstructImpl;
+import com.tgcs.ecp.orders.model.EntryMethodDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.orders.model.OrderItemDto;
 import com.tgcs.ecp.orders.model.OrderPaymentDto;
@@ -59,7 +61,8 @@ import static org.mockito.Mockito.when;
 @EnableAutoConfiguration
 @MockBeans({
     @MockBean(ItemService.class),
-    @MockBean(TenderService.class)
+    @MockBean(TenderService.class),
+    @MockBean(OrderValidationService.class)
 })
 @ExtendWith(SpringExtension.class)
 public class OrderMapperTest
@@ -309,6 +312,7 @@ public class OrderMapperTest
         .quantity(BigDecimal.valueOf(2))
         .unitPrice(BigDecimal.valueOf(5))
         .attributes(additional)
+        .entryMethod(EntryMethodDto.MANUAL)
         .build();
 
     var tenderDto = TenderDto.builder()

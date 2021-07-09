@@ -52,6 +52,7 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
@@ -108,16 +109,16 @@ public class OrdersServiceApplicationIT
     mongo.waitingFor(Wait.forListeningPort());
     mongo.start();
 
-    itemsContainer.addEnv("spring.data.mongodb.host", mongoContainer);
-    itemsContainer.addEnv("spring.profiles.active", "noAuthentication");
-    itemsContainer.addEnv("logging.level.root", "TRACE");
+    itemsContainer.addEnv("SPRING_DATA_MONGODB_HOST", mongoContainer);
+    itemsContainer.addEnv("SPRING_PROFILES_ACTIVE", "noAuthentication");
+    itemsContainer.addEnv("LOGGING_LEVEL_ROOT", "TRACE");
     itemsContainer.waitingFor(Wait.forHealthcheck());
     itemsContainer.start();
 
-    appContainer.addEnv("spring.data.mongodb.host", mongoContainer);
-    appContainer.addEnv("spring.profiles.active", "noAuthentication");
-    appContainer.addEnv("ecp.items.client.address", itemsAlias);
-    appContainer.addEnv("logging.level.root", "TRACE");
+    appContainer.addEnv("SPRING_DATA_MONGODB_HOST", mongoContainer);
+    appContainer.addEnv("SPRING_PROFILES_ACTIVE", "noAuthentication");
+    appContainer.addEnv("ECP_ITEMS_CLIENT_ADDRESS", itemsAlias);
+    appContainer.addEnv("LOGGING_LEVEL_ROOT", "TRACE");
     appContainer.waitingFor(Wait.forHealthcheck());
     appContainer.start();
 
@@ -151,8 +152,8 @@ public class OrdersServiceApplicationIT
 
     addCatalogItem(voidingItem);
 
-    retrievedOrder = addItem(orderWithChangedQuantity, voidingItem, quantity, null, null);
-    assertNull(retrievedOrder.getItems().get(1).getEntryData());
+    retrievedOrder = addItem(orderWithChangedQuantity, voidingItem, quantity, null, EntryMethodDto.SCANNED);
+    assertEquals(voidingItem, retrievedOrder.getItems().get(1).getEntryData());
     assertEquals(EntryMethodDto.SCANNED, retrievedOrder.getItems().get(1).getEntryMethod());
 
     var voidedOrderItemId = retrievedOrder.getItems().get(1).getOrderItemId();
@@ -327,6 +328,7 @@ public class OrdersServiceApplicationIT
         .quantity(quantity)
         .skuId(skuId)
         .entryMethod(entryMethod)
+        .inputAttributes(new HashMap<>())
         .build();
 
     var addResponse = (AddItemToOrderCommandResponse) client.dispatch(addItemCommand).get();

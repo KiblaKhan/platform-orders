@@ -2,7 +2,6 @@ package com.tgcs.ecp.orders.gateways;
 
 import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.framework.common.exception.EcpException;
-import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.items.api.handler.GetCatalogItemQueryHandler;
 import com.tgcs.ecp.items.api.query.GetCatalogItemQueryResponse;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
@@ -10,6 +9,7 @@ import com.tgcs.ecp.items.model.CatalogItemDto;
 import com.tgcs.ecp.model.common.MetadataDto;
 import com.tgcs.ecp.model.common.MultilingualTextDto;
 import com.tgcs.ecp.orders.domain.api.ItemService;
+import com.tgcs.ecp.orders.domain.validation.OrderValidationService;
 import com.tgcs.ecp.orders.text.OrdersText;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -22,7 +22,6 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Map;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -33,6 +32,7 @@ import static org.mockito.Mockito.when;
 @EnableAutoConfiguration
 @ExtendWith(SpringExtension.class)
 @MockBean(StringIdGenerator.class)
+@MockBean(OrderValidationService.class)
 public class ItemServiceImplTest
 {
   @MockBean
