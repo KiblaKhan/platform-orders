@@ -8,6 +8,7 @@ import com.tgcs.ecp.items.api.client.http.config.ItemsClientProperties;
 import com.tgcs.ecp.items.api.command.CreateOrUpdateCatalogItemCommand;
 import com.tgcs.ecp.items.api.command.CreateOrUpdateCatalogItemCommandResponse;
 import com.tgcs.ecp.items.client.ItemsClient;
+import com.tgcs.ecp.items.domain.valueobjects.ItemLink;
 import com.tgcs.ecp.items.model.CatalogItemDto;
 import com.tgcs.ecp.model.common.CurrencyAmountDto;
 import com.tgcs.ecp.model.common.MetadataDto;
@@ -48,6 +49,9 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
@@ -168,6 +172,27 @@ public class OrdersServiceApplicationIT
   }
 
   @Test
+  public void addOrderWithLinkedItems() throws Exception
+  {
+    var itemId = "333";
+    addCatalogItem(itemId);
+
+    var itemWithLinkedItemsId = "444";
+    addCatalogItemWithLinkedItems(itemWithLinkedItemsId, new ArrayList<>(Arrays.asList(itemId)));
+
+    var newOrder = createNewOrder();
+    var quantity = new BigDecimal(3);
+
+    var orderWithItemWithLinkedItems = addItemWithLinkedItems(newOrder, itemWithLinkedItemsId, quantity, null,
+            null, new ArrayList<>(Arrays.asList(itemId)));
+
+    assertEquals(EntryMethodDto.SCANNED, orderWithItemWithLinkedItems.getItems().get(0).getEntryMethod());
+    assertEquals(EntryMethodDto.AUTOMATIC, orderWithItemWithLinkedItems.getItems().get(1).getEntryMethod());
+    assertEquals(2, orderWithItemWithLinkedItems.getItems().size());
+    assertEquals(itemWithLinkedItemsId, orderWithItemWithLinkedItems.getItems().get(1).getParentItemId());
+  }
+
+  @Test
   public void orderInteractionFailuresIT() throws Exception
   {
     getOrderThatDoesNotExist();
@@ -198,6 +223,37 @@ public class OrdersServiceApplicationIT
             .build())
         .description(Map.of("default", MultilingualTextDto.builder().text("Item " + catalogItemId).languageCode("default").build()))
         .build();
+    var createCommand = CreateOrUpdateCatalogItemCommand.builder().catalogItemDto(newCatalogItemDto).build();
+
+    var createResponse = (CreateOrUpdateCatalogItemCommandResponse) itemsClient.dispatch(createCommand).get();
+
+    assertNotNull(createResponse);
+    var createdCatalogItemDto = createResponse.getCatalogItemDto();
+    assertNotNull(createdCatalogItemDto);
+    assertNotNull(createdCatalogItemDto.getMetadata());
+
+  }
+
+  private void addCatalogItemWithLinkedItems(final String catalogItemId, final List<String> linkedItems) throws ExecutionException,
+          InterruptedException
+  {
+    var newCatalogItemDto = CatalogItemDto.builder()
+            .catalogItemId(catalogItemId)
+            .catalogId("CATALOG_1")
+            .minimumQuantity(new BigDecimal("1"))
+            .maximumQuantity(new BigDecimal("10000"))
+            .quantityChangeAllowed(true)
+            .salesUnitOfMeasure("EACH")
+            .unitPrice(new BigDecimal("1.50"))
+            .linkedItems(linkedItems)
+            .metadata(MetadataDto.builder()
+                    .creationTimestamp(OffsetDateTime.now())
+                    .modelVersion("0.0.1")
+                    .lastModificationUser("TOTO")
+                    .lastModificationTimestamp(OffsetDateTime.now())
+                    .build())
+            .description(Map.of("default", MultilingualTextDto.builder().text("Item " + catalogItemId).languageCode("default").build()))
+            .build();
     var createCommand = CreateOrUpdateCatalogItemCommand.builder().catalogItemDto(newCatalogItemDto).build();
 
     var createResponse = (CreateOrUpdateCatalogItemCommandResponse) itemsClient.dispatch(createCommand).get();
@@ -285,6 +341,34 @@ public class OrdersServiceApplicationIT
 
     assertNotNull(lastOrderItem);
     assertEquals(itemId, lastOrderItem.getItem().getItemId());
+    assertEquals(quantity, lastOrderItem.getQuantity());
+
+    return responseDto;
+  }
+
+  private OrderDto addItemWithLinkedItems(OrderDto orderDto, String itemId, BigDecimal quantity, String skuId, EntryMethodDto entryMethod,
+                                          List<String> linkedItems) throws Exception
+  {
+    var addItemCommand = AddItemToOrderCommand.builder()
+            .orderId(orderDto.getOrderId())
+            .itemId(itemId)
+            .entityVersion(orderDto.getMetadata().getEntityVersion())
+            .quantity(quantity)
+            .skuId(skuId)
+            .entryMethod(entryMethod)
+            .build();
+
+    var addResponse = (AddItemToOrderCommandResponse) client.dispatch(addItemCommand).get();
+
+    assertNotNull(addResponse);
+    var responseDto = addResponse.getOrderDto();
+    assertNotNull(responseDto);
+
+    assertEquals(orderDto.getItems().size() + linkedItems.size() + 1, responseDto.getItems().size());
+
+    var lastOrderItem = responseDto.getItems().get(responseDto.getItems().size() - 1);
+
+    assertNotNull(lastOrderItem);
     assertEquals(quantity, lastOrderItem.getQuantity());
 
     return responseDto;

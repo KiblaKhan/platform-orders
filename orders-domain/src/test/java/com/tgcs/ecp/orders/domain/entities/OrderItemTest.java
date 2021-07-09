@@ -3,6 +3,7 @@ package com.tgcs.ecp.orders.domain.entities;
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
+import com.tgcs.ecp.items.domain.valueobjects.ItemLink;
 import com.tgcs.ecp.orders.domain.valueobjects.EntryMethodEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 import org.junit.jupiter.api.Test;
@@ -10,13 +11,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Currency;
 import java.util.HashMap;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -71,6 +75,7 @@ public class OrderItemTest
     assertEquals(EntryMethodEnum.MANUAL, orderItem.getEntryMethod());
     orderItem.voidItem();
     assertTrue(orderItem.isVoided());
+    assertNull(orderItem.getParentItemId());
   }
 
   @Test

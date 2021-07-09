@@ -195,4 +195,30 @@ public class OrderItemsTest
     assertEquals(BigDecimal.TEN, items.getItems().get(0).getQuantity());
   }
 
+  @Test
+  public void getCountsWhenDepositTest()
+  {
+    var orderItemId1 = "123";
+    var orderItemId2 = "456";
+    var catalogItemId = "1234";
+
+    CatalogItem catalogItem1 = CatalogItem
+            .newBuilder()
+            .catalogId("CATALOG_1")
+            .catalogItemId(catalogItemId)
+            .depositItem(true)
+            .build();
+
+    var orderItem1 = OrderItem.newBuilder().orderItemId(orderItemId1).quantity(BigDecimal.ONE).build();
+    var orderItem2 = OrderItem.newBuilder().orderItemId(orderItemId2).quantity(BigDecimal.valueOf(2)).catalogItem(catalogItem1).build();
+
+    var items = new OrderItems();
+
+    items.addOrderItem(orderItem1);
+    items.addOrderItem(orderItem2);
+
+    assertNotNull(items);
+    assertEquals(1, items.getActiveItemsCount());
+    assertEquals(3, items.getItemsCount());
+  }
 }
