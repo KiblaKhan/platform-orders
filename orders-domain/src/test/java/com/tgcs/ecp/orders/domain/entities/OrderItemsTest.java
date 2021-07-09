@@ -218,16 +218,23 @@ public class OrderItemsTest
   {
     var orderItemId1 = "123";
     var orderItemId2 = "456";
-    var catalogItemId = "1234";
+    var catalogItemId1 = "1234";
+    var catalogItemId2 = "1235";
 
     CatalogItem catalogItem1 = CatalogItem
             .newBuilder()
             .catalogId("CATALOG_1")
-            .catalogItemId(catalogItemId)
+            .catalogItemId(catalogItemId1)
             .depositItem(true)
             .build();
 
-    var orderItem1 = OrderItem.newBuilder().orderItemId(orderItemId1).quantity(BigDecimal.ONE).build();
+    CatalogItem catalogItem2 = CatalogItem
+            .newBuilder()
+            .catalogId("CATALOG_2")
+            .catalogItemId(catalogItemId2)
+            .build();
+
+    var orderItem1 = OrderItem.newBuilder().orderItemId(orderItemId1).quantity(BigDecimal.ONE).catalogItem(catalogItem2).build();
     var orderItem2 = OrderItem.newBuilder().orderItemId(orderItemId2).quantity(BigDecimal.valueOf(2)).catalogItem(catalogItem1).build();
 
     var items = new OrderItems();

@@ -22,6 +22,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -91,8 +92,10 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
     {
       if (!parents.contains(childItem.getCatalogItemId().toString()))
       {
-        var linkedItem = orderItemFactory.create(childItem.getCatalogItemId().toString(), orderItem.getQuantity(),
-                childItem.getCatalogItemId().toString(), EntryMethodEnum.AUTOMATIC);
+        var item = itemService.getItem(childItem.getCatalogItemId().toString());
+        var linkedItem = orderItemFactory.create(item, orderItem.getQuantity(),
+                childItem.getCatalogItemId().toString(), EntryMethodEnum.AUTOMATIC,
+                new OrderItemInputAttributes(new HashMap<>()));
         linkedItem.setParentItemId(orderItem.getItem().getId().toString());
         linkedItems.add(linkedItem);
         linkedItems.addAll(getLinkedItems(linkedItem, new HashSet<>(parents)));

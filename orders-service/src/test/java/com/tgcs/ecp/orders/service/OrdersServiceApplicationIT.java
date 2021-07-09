@@ -185,7 +185,7 @@ public class OrdersServiceApplicationIT
     var quantity = new BigDecimal(3);
 
     var orderWithItemWithLinkedItems = addItemWithLinkedItems(newOrder, itemWithLinkedItemsId, quantity, null,
-            null, new ArrayList<>(Arrays.asList(itemId)));
+            EntryMethodDto.SCANNED, new ArrayList<>(Arrays.asList(itemId)));
 
     assertEquals(EntryMethodDto.SCANNED, orderWithItemWithLinkedItems.getItems().get(0).getEntryMethod());
     assertEquals(EntryMethodDto.AUTOMATIC, orderWithItemWithLinkedItems.getItems().get(1).getEntryMethod());
@@ -358,6 +358,7 @@ public class OrdersServiceApplicationIT
             .quantity(quantity)
             .skuId(skuId)
             .entryMethod(entryMethod)
+            .inputAttributes(new HashMap<>())
             .build();
 
     var addResponse = (AddItemToOrderCommandResponse) client.dispatch(addItemCommand).get();

@@ -238,7 +238,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
     public Builder unitPrice(CurrencyAmount unitPrice)
     {
-      this.unitPrice = Objects.requireNonNull(unitPrice);
+      this.unitPrice = unitPrice;
       return this;
     }
 

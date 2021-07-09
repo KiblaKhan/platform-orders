@@ -8,10 +8,8 @@ import com.tgcs.ecp.items.domain.valueobjects.ItemLink;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.api.ItemService;
-import com.tgcs.ecp.orders.model.EntryMethodDto;
-import com.tgcs.ecp.orders.domain.entities.OrderItem;
-import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderItemInputAttributes;
+import com.tgcs.ecp.orders.model.EntryMethodDto;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import com.tgcs.ecp.orders.text.OrdersText;
 import org.junit.jupiter.api.Test;
@@ -19,10 +17,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
 import java.math.BigDecimal;
-import java.util.Currency;
-import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.Currency;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -63,7 +60,6 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     String catalogId = "66";
     String orderId = "123";
     String itemId = "1";
-    var unitPrice = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN);
 
     CatalogItem catalogItem = CatalogItem
             .newBuilder()
@@ -85,6 +81,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
             .quantity(BigDecimal.ONE)
             .skuId(itemId)
             .inputAttributes(new HashMap<>())
+            .entryMethod(EntryMethodDto.SCANNED)
             .build();
 
     var response = handler.execute(request);
@@ -131,7 +128,14 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = AddItemToOrderCommand
-            .builder().orderId(orderId).entityVersion(1).itemId(itemId1).quantity(BigDecimal.ONE).skuId(itemId1).entryMethod(EntryMethodDto.SCANNED)
+            .builder()
+            .orderId(orderId)
+            .entityVersion(1)
+            .itemId(itemId1)
+            .quantity(BigDecimal.ONE)
+            .skuId(itemId1)
+            .entryMethod(EntryMethodDto.SCANNED)
+            .inputAttributes(new HashMap<>())
             .build();
 
     var response = handler.execute(request);
@@ -211,7 +215,14 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = AddItemToOrderCommand
-            .builder().orderId(orderId).entityVersion(1).itemId(itemId1).quantity(BigDecimal.ONE).skuId(itemId1).entryMethod(EntryMethodDto.SCANNED)
+            .builder()
+            .orderId(orderId)
+            .entityVersion(1)
+            .itemId(itemId1)
+            .quantity(BigDecimal.ONE)
+            .skuId(itemId1)
+            .entryMethod(EntryMethodDto.SCANNED)
+            .inputAttributes(new HashMap<>())
             .build();
 
     var response = handler.execute(request);
@@ -292,7 +303,14 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = AddItemToOrderCommand
-            .builder().orderId(orderId).entityVersion(1).itemId(itemId1).quantity(BigDecimal.ONE).skuId(itemId1).entryMethod(EntryMethodDto.SCANNED)
+            .builder()
+            .orderId(orderId)
+            .entityVersion(1)
+            .itemId(itemId1)
+            .quantity(BigDecimal.ONE)
+            .skuId(itemId1)
+            .entryMethod(EntryMethodDto.SCANNED)
+            .inputAttributes(new HashMap<>())
             .build();
 
     var response = handler.execute(request);
@@ -326,13 +344,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
             .priceEntryRequired(true)
             .build();
 
-    OrderItem orderItem = OrderItem.newBuilder()
-            .orderItemId("1")
-            .catalogItem(catalogItem)
-            .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(6.66)))
-            .build();
-
-    when(orderItemFactory.create(any(), any(), any(), any(), any())).thenReturn(orderItem);
+    when(itemService.getItem(itemId)).thenReturn(catalogItem);
 
     when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).build()));
     when(repository.save(any())).then(returnsFirstArg());
@@ -347,6 +359,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
             .itemId(itemId)
             .quantity(BigDecimal.ONE)
             .inputAttributes(inputAttributes)
+            .entryMethod(EntryMethodDto.SCANNED)
             .build();
 
     var response = handler.execute(request);
@@ -373,13 +386,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
             .priceEntryRequired(true)
             .build();
 
-    OrderItem orderItem = OrderItem.newBuilder()
-            .orderItemId("1")
-            .catalogItem(catalogItem)
-            .entryData(itemId)
-            .build();
-
-    when(orderItemFactory.create(any(), any(), any(), any(), any())).thenReturn(orderItem);
+    when(itemService.getItem(itemId)).thenReturn(catalogItem);
 
     when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).build()));
     when(repository.save(any())).then(returnsFirstArg());
@@ -413,13 +420,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
             .priceEntryRequired(true)
             .build();
 
-    OrderItem orderItem = OrderItem.newBuilder()
-            .orderItemId("1")
-            .catalogItem(catalogItem)
-            .entryData(itemId)
-            .build();
-
-    when(orderItemFactory.create(any(), any(), any(), any(), any())).thenReturn(orderItem);
+    when(itemService.getItem(itemId)).thenReturn(catalogItem);
 
     when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).build()));
     when(repository.save(any())).then(returnsFirstArg());
@@ -434,6 +435,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
             .itemId(itemId)
             .quantity(BigDecimal.ONE)
             .inputAttributes(inputAttributes)
+            .entryMethod(EntryMethodDto.SCANNED)
             .build();
 
     MissingInputException exception = assertThrows(MissingInputException.class, () -> handler.execute(request));
