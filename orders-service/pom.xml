@@ -154,7 +154,7 @@
               <arguments>
                 <argument>push</argument>
                 <argument>--all-tags</argument>
-                <argument>${container.image}:${revision}</argument>
+                <argument>${container.image}</argument>
               </arguments>
             </configuration>
           </execution>
