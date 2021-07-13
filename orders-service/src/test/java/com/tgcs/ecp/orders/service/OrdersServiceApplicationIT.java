@@ -57,6 +57,8 @@ import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
 import static com.tgcs.ecp.testing.EcpDockerImage.MONGO;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.BIG_DECIMAL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -192,6 +194,11 @@ public class OrdersServiceApplicationIT
     assertEquals(2, orderWithItemWithLinkedItems.getItems().size());
     assertEquals(orderWithItemWithLinkedItems.getItems().get(0).getOrderItemId(),
             orderWithItemWithLinkedItems.getItems().get(1).getParentOrderItemId());
+
+    var orderWithChangedQuantity = changeItemQuantityWithLinkedItems(orderWithItemWithLinkedItems, orderWithItemWithLinkedItems.getItems().get(0).getOrderItemId(),
+            BigDecimal.valueOf(5));
+    assertThat(orderWithChangedQuantity.getItems().get(0).getQuantity()).isEqualTo(BigDecimal.valueOf(5));
+    assertThat(orderWithChangedQuantity.getItems().get(1).getQuantity()).isEqualTo(BigDecimal.valueOf(5));
   }
 
   @Test
@@ -420,6 +427,24 @@ public class OrdersServiceApplicationIT
     assertNotNull(lastOrderItem);
     assertEquals(itemId, lastOrderItem.getOrderItemId());
     assertEquals(quantity, lastOrderItem.getQuantity());
+
+    return responseDto;
+  }
+
+  private OrderDto changeItemQuantityWithLinkedItems(OrderDto orderDto, String itemId, BigDecimal quantity) throws Exception
+  {
+    var changeItemQuantityCommand = ChangeItemQuantityCommand.builder()
+            .orderId(orderDto.getOrderId())
+            .orderItemId(itemId)
+            .entityVersion(orderDto.getMetadata().getEntityVersion())
+            .quantity(quantity)
+            .build();
+
+    var changeResponse = (ChangeItemQuantityCommandResponse) client.dispatch(changeItemQuantityCommand).get();
+
+    assertNotNull(changeResponse);
+    var responseDto = changeResponse.getOrderDto();
+    assertNotNull(responseDto);
 
     return responseDto;
   }
