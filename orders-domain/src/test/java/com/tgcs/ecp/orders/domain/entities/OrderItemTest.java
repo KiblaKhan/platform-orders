@@ -17,6 +17,7 @@ import java.util.HashMap;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -74,6 +75,7 @@ public class OrderItemTest
     assertEquals(EntryMethodEnum.MANUAL, orderItem.getEntryMethod());
     orderItem.voidItem();
     assertTrue(orderItem.isVoided());
+    assertNull(orderItem.getParentOrderItemId());
   }
 
   @Test

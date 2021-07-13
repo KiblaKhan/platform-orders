@@ -21,6 +21,7 @@ import java.util.Objects;
 public class OrderItem extends AbstractEntity<OrderItemId>
 {
   private CatalogItem catalogItem;
+  private OrderItemId parentOrderItemId;
   private CurrencyAmount unitPrice;
   private BigDecimal quantity;
   private CurrencyAmount amountWithoutTax;
@@ -34,6 +35,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
   private OrderItem(Builder builder)
   {
     super(builder.orderItemId);
+    parentOrderItemId = builder.parentOrderItemId;
     catalogItem = Objects.requireNonNull(builder.catalogItem);
     unitPrice = builder.unitPrice;
     quantity = builder.quantity;
@@ -56,6 +58,11 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     }
 
     this.voided = true;
+  }
+
+  public void setParentOrderItemId(OrderItemId parentOrderItemId)
+  {
+    this.parentOrderItemId = parentOrderItemId;
   }
 
   public void setQuantity(BigDecimal quantity)
@@ -175,10 +182,16 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     return entryMethod;
   }
 
+  public OrderItemId getParentOrderItemId()
+  {
+    return parentOrderItemId;
+  }
+
   public static final class Builder
   {
     private OrderItemId orderItemId;
     private CatalogItem catalogItem;
+    private OrderItemId parentOrderItemId;
     private CurrencyAmount unitPrice;
     private BigDecimal quantity;
     private CurrencyAmount amountWithoutTax;
@@ -193,6 +206,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     {
       this.orderItemId = null;
       this.catalogItem = null;
+      this.parentOrderItemId = null;
       this.unitPrice = null;
       this.quantity = BigDecimal.ZERO;
       this.amountWithoutTax = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
@@ -216,9 +230,15 @@ public class OrderItem extends AbstractEntity<OrderItemId>
       return this;
     }
 
+    public Builder parentOrderItemId(String parentOrderItemId)
+    {
+      this.parentOrderItemId = parentOrderItemId == null ? null : new OrderItemId(parentOrderItemId);
+      return this;
+    }
+
     public Builder unitPrice(CurrencyAmount unitPrice)
     {
-      this.unitPrice = Objects.requireNonNull(unitPrice);
+      this.unitPrice = unitPrice;
       return this;
     }
 

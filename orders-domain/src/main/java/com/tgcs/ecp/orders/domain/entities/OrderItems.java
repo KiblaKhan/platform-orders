@@ -49,6 +49,7 @@ public class OrderItems
     // TODO: in the future take into account the UnitOfMeasure of the item.
     return itemList.stream()
             .filter(i -> !i.isVoided())
+            .filter(i -> !i.getItem().isDepositItem())
             .map(OrderItem::getQuantity)
             .map(BigDecimal::intValue)
             .reduce(0, Integer::sum);
