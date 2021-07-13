@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.util.Currency;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -80,6 +81,67 @@ public class OrderItemsTest
     assertEquals(orderItem1, items.getItemById(new OrderItemId(orderItemId1)).get());
     assertNotEquals(orderItem2, items.getItemById(new OrderItemId(orderItemId1)).get());
 
+  }
+
+  @Test
+  public void getItemsByParentOrderItemIdTest()
+  {
+    String catalogId1 = "66";
+    String catalogId2 = "67";
+    String catalogId3 = "68";
+    String itemId1 = "1";
+    String itemId2 = "2";
+    String itemId3 = "3";
+
+    CatalogItem catalogItem1 = CatalogItem
+            .newBuilder()
+            .catalogId(catalogId1)
+            .catalogItemId(itemId1)
+            .quantityChangeAllowed(true)
+            .build();
+
+    CatalogItem catalogItem2 = CatalogItem
+            .newBuilder()
+            .catalogId(catalogId2)
+            .catalogItemId(itemId2)
+            .quantityChangeAllowed(true)
+            .build();
+
+    CatalogItem catalogItem3 = CatalogItem
+            .newBuilder()
+            .catalogId(catalogId3)
+            .catalogItemId(itemId3)
+            .quantityChangeAllowed(true)
+            .build();
+
+    OrderItem orderItem1 = OrderItem.newBuilder()
+            .orderItemId(itemId1)
+            .catalogItem(catalogItem1)
+            .quantity(BigDecimal.ONE)
+            .build();
+
+    OrderItem orderItem2 = OrderItem.newBuilder()
+            .orderItemId(itemId2)
+            .parentOrderItemId(itemId1)
+            .catalogItem(catalogItem2)
+            .quantity(BigDecimal.ONE)
+            .build();
+
+    OrderItem orderItem3 = OrderItem.newBuilder()
+            .orderItemId(itemId3)
+            .parentOrderItemId(itemId2)
+            .catalogItem(catalogItem3)
+            .quantity(BigDecimal.ONE)
+            .build();
+
+    OrderItems orderItemList = new OrderItems();
+    orderItemList.addOrderItem(orderItem1);
+    orderItemList.addOrderItem(orderItem2);
+    orderItemList.addOrderItem(orderItem3);
+
+    assertThat(orderItemList.getItemsByParentOrderItemId(orderItem1.getId())).hasSize(2);
+    assertThat(orderItemList.getItemsByParentOrderItemId(orderItem1.getId()).get(0)).isEqualTo(orderItem2);
+    assertThat(orderItemList.getItemsByParentOrderItemId(orderItem1.getId()).get(1)).isEqualTo(orderItem3);
   }
 
   @Test
@@ -211,6 +273,73 @@ public class OrderItemsTest
 
     items.changeItemQuantity(new OrderItemId(orderItemId), BigDecimal.TEN);
     assertEquals(BigDecimal.TEN, items.getItems().get(0).getQuantity());
+  }
+
+  @Test
+  public void changeItemQuantityWithLinkedItemTest()
+  {
+    String catalogId1 = "66";
+    String catalogId2 = "67";
+    String catalogId3 = "68";
+    String itemId1 = "1";
+    String itemId2 = "2";
+    String itemId3 = "3";
+
+    CatalogItem catalogItem1 = CatalogItem
+            .newBuilder()
+            .catalogId(catalogId1)
+            .catalogItemId(itemId1)
+            .quantityChangeAllowed(true)
+            .build();
+
+    CatalogItem catalogItem2 = CatalogItem
+            .newBuilder()
+            .catalogId(catalogId2)
+            .catalogItemId(itemId2)
+            .quantityChangeAllowed(true)
+            .build();
+
+    CatalogItem catalogItem3 = CatalogItem
+            .newBuilder()
+            .catalogId(catalogId3)
+            .catalogItemId(itemId3)
+            .quantityChangeAllowed(true)
+            .build();
+
+    OrderItem orderItem1 = OrderItem.newBuilder()
+            .orderItemId(itemId1)
+            .catalogItem(catalogItem1)
+            .quantity(BigDecimal.ONE)
+            .build();
+
+    OrderItem orderItem2 = OrderItem.newBuilder()
+            .orderItemId(itemId2)
+            .parentOrderItemId(itemId1)
+            .catalogItem(catalogItem2)
+            .quantity(BigDecimal.ONE)
+            .build();
+
+    OrderItem orderItem3 = OrderItem.newBuilder()
+            .orderItemId(itemId3)
+            .parentOrderItemId(itemId2)
+            .catalogItem(catalogItem3)
+            .quantity(BigDecimal.ONE)
+            .build();
+
+    OrderItems orderItemList = new OrderItems();
+    orderItemList.addOrderItem(orderItem1);
+    orderItemList.addOrderItem(orderItem2);
+    orderItemList.addOrderItem(orderItem3);
+
+    assertThat(orderItemList.getItemsByParentOrderItemId(orderItem1.getId())).hasSize(2);
+    assertThat(orderItemList.getItemsByParentOrderItemId(orderItem1.getId()).get(0)).isEqualTo(orderItem2);
+    assertThat(orderItemList.getItemsByParentOrderItemId(orderItem1.getId()).get(1)).isEqualTo(orderItem3);
+    assertEquals(BigDecimal.ONE, orderItemList.getItems().get(0).getQuantity());
+
+    orderItemList.changeItemQuantity(new OrderItemId(itemId1), BigDecimal.TEN);
+    assertThat(orderItemList.getItems().get(0).getQuantity()).isEqualTo(BigDecimal.TEN);
+    assertThat(orderItemList.getItems().get(1).getQuantity()).isEqualTo(BigDecimal.TEN);
+    assertThat(orderItemList.getItems().get(2).getQuantity()).isEqualTo(BigDecimal.TEN);
   }
 
   @Test

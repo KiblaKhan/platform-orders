@@ -64,6 +64,23 @@ public class OrderItems
             .findAny();
   }
 
+  public List<OrderItem> getItemsByParentOrderItemId(OrderItemId orderItemId)
+  {
+    Objects.requireNonNull(orderItemId);
+
+    List<OrderItem> linkedItems = new ArrayList<>();
+
+    for (OrderItem item : itemList)
+    {
+      if (item.getParentOrderItemId() != null && item.getParentOrderItemId().equals(orderItemId))
+      {
+        linkedItems.add(item);
+        linkedItems.addAll(getItemsByParentOrderItemId(item.getId()));
+      }
+    }
+    return linkedItems;
+  }
+
   public void addOrderItem(OrderItem orderItem)
   {
     itemList.add(Objects.requireNonNull(orderItem));
@@ -110,6 +127,8 @@ public class OrderItems
             .ifPresentOrElse(i -> i.setQuantity(quantity), () -> {
               throw new UnknownOrderItemException(OrdersText.orderChangeItemQuantityItemNotPresent());
             });
+
+    getItemsByParentOrderItemId(orderItemId).forEach(i -> i.setQuantity(quantity));
   }
 
 }
