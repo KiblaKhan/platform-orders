@@ -93,46 +93,24 @@ public class OrderItemsTest
     String itemId2 = "2";
     String itemId3 = "3";
 
-    CatalogItem catalogItem1 = CatalogItem
-            .newBuilder()
-            .catalogId(catalogId1)
-            .catalogItemId(itemId1)
-            .quantityChangeAllowed(true)
-            .build();
+    var catalogItem1 = CatalogItem.newBuilder().catalogId(catalogId1).catalogItemId(itemId1).build();
+    var catalogItem2 = CatalogItem.newBuilder().catalogId(catalogId2).catalogItemId(itemId2).build();
+    var catalogItem3 = CatalogItem.newBuilder().catalogId(catalogId3).catalogItemId(itemId3).build();
 
-    CatalogItem catalogItem2 = CatalogItem
-            .newBuilder()
-            .catalogId(catalogId2)
-            .catalogItemId(itemId2)
-            .quantityChangeAllowed(true)
-            .build();
-
-    CatalogItem catalogItem3 = CatalogItem
-            .newBuilder()
-            .catalogId(catalogId3)
-            .catalogItemId(itemId3)
-            .quantityChangeAllowed(true)
-            .build();
-
-    OrderItem orderItem1 = OrderItem.newBuilder()
+    var orderItem1 = OrderItem.newBuilder()
             .orderItemId(itemId1)
             .catalogItem(catalogItem1)
-            .quantity(BigDecimal.ONE)
-            .build();
-
-    OrderItem orderItem2 = OrderItem.newBuilder()
+            .quantity(BigDecimal.ONE).build();
+    var orderItem2 = OrderItem.newBuilder()
             .orderItemId(itemId2)
             .parentOrderItemId(itemId1)
             .catalogItem(catalogItem2)
-            .quantity(BigDecimal.ONE)
-            .build();
-
-    OrderItem orderItem3 = OrderItem.newBuilder()
+            .quantity(BigDecimal.ONE).build();
+    var orderItem3 = OrderItem.newBuilder()
             .orderItemId(itemId3)
             .parentOrderItemId(itemId2)
             .catalogItem(catalogItem3)
-            .quantity(BigDecimal.ONE)
-            .build();
+            .quantity(BigDecimal.ONE).build();
 
     OrderItems orderItemList = new OrderItems();
     orderItemList.addOrderItem(orderItem1);
@@ -235,6 +213,46 @@ public class OrderItemsTest
   }
 
   @Test
+  public void voidItemWithLinkedItemTest()
+  {
+    String catalogId1 = "66";
+    String catalogId2 = "67";
+    String catalogId3 = "68";
+    String itemId1 = "1";
+    String itemId2 = "2";
+    String itemId3 = "3";
+
+    var catalogItem1 = CatalogItem.newBuilder().catalogId(catalogId1).catalogItemId(itemId1).build();
+    var catalogItem2 = CatalogItem.newBuilder().catalogId(catalogId2).catalogItemId(itemId2).build();
+    var catalogItem3 = CatalogItem.newBuilder().catalogId(catalogId3).catalogItemId(itemId3).build();
+
+    var orderItem1 = OrderItem.newBuilder()
+            .orderItemId(itemId1)
+            .catalogItem(catalogItem1)
+            .quantity(BigDecimal.ONE).build();
+    var orderItem2 = OrderItem.newBuilder()
+            .orderItemId(itemId2)
+            .parentOrderItemId(itemId1)
+            .catalogItem(catalogItem2)
+            .quantity(BigDecimal.ONE).build();
+    var orderItem3 = OrderItem.newBuilder()
+            .orderItemId(itemId3)
+            .parentOrderItemId(itemId2)
+            .catalogItem(catalogItem3)
+            .quantity(BigDecimal.ONE).build();
+
+    OrderItems orderItemList = new OrderItems();
+    orderItemList.addOrderItem(orderItem1);
+    orderItemList.addOrderItem(orderItem2);
+    orderItemList.addOrderItem(orderItem3);
+
+    orderItemList.voidOrderItem(new OrderItemId(itemId1));
+    assertThat(orderItemList.getItems().get(0).isVoided()).isTrue();
+    assertThat(orderItemList.getItems().get(1).isVoided()).isTrue();
+    assertThat(orderItemList.getItems().get(2).isVoided()).isTrue();
+  }
+
+  @Test
   public void changeItemQuantityNullParametersTest()
   {
     var items = new OrderItems();
@@ -285,46 +303,24 @@ public class OrderItemsTest
     String itemId2 = "2";
     String itemId3 = "3";
 
-    CatalogItem catalogItem1 = CatalogItem
-            .newBuilder()
-            .catalogId(catalogId1)
-            .catalogItemId(itemId1)
-            .quantityChangeAllowed(true)
-            .build();
+    var catalogItem1 = CatalogItem.newBuilder().catalogId(catalogId1).catalogItemId(itemId1).quantityChangeAllowed(true).build();
+    var catalogItem2 = CatalogItem.newBuilder().catalogId(catalogId2).catalogItemId(itemId2).quantityChangeAllowed(true).build();
+    var catalogItem3 = CatalogItem.newBuilder().catalogId(catalogId3).catalogItemId(itemId3).quantityChangeAllowed(true).build();
 
-    CatalogItem catalogItem2 = CatalogItem
-            .newBuilder()
-            .catalogId(catalogId2)
-            .catalogItemId(itemId2)
-            .quantityChangeAllowed(true)
-            .build();
-
-    CatalogItem catalogItem3 = CatalogItem
-            .newBuilder()
-            .catalogId(catalogId3)
-            .catalogItemId(itemId3)
-            .quantityChangeAllowed(true)
-            .build();
-
-    OrderItem orderItem1 = OrderItem.newBuilder()
+    var orderItem1 = OrderItem.newBuilder()
             .orderItemId(itemId1)
             .catalogItem(catalogItem1)
-            .quantity(BigDecimal.ONE)
-            .build();
-
-    OrderItem orderItem2 = OrderItem.newBuilder()
+            .quantity(BigDecimal.ONE).build();
+    var orderItem2 = OrderItem.newBuilder()
             .orderItemId(itemId2)
             .parentOrderItemId(itemId1)
             .catalogItem(catalogItem2)
-            .quantity(BigDecimal.ONE)
-            .build();
-
-    OrderItem orderItem3 = OrderItem.newBuilder()
+            .quantity(BigDecimal.ONE).build();
+    var orderItem3 = OrderItem.newBuilder()
             .orderItemId(itemId3)
             .parentOrderItemId(itemId2)
             .catalogItem(catalogItem3)
-            .quantity(BigDecimal.ONE)
-            .build();
+            .quantity(BigDecimal.ONE).build();
 
     OrderItems orderItemList = new OrderItems();
     orderItemList.addOrderItem(orderItem1);
@@ -334,7 +330,6 @@ public class OrderItemsTest
     assertThat(orderItemList.getItemsByParentOrderItemId(orderItem1.getId())).hasSize(2);
     assertThat(orderItemList.getItemsByParentOrderItemId(orderItem1.getId()).get(0)).isEqualTo(orderItem2);
     assertThat(orderItemList.getItemsByParentOrderItemId(orderItem1.getId()).get(1)).isEqualTo(orderItem3);
-    assertEquals(BigDecimal.ONE, orderItemList.getItems().get(0).getQuantity());
 
     orderItemList.changeItemQuantity(new OrderItemId(itemId1), BigDecimal.TEN);
     assertThat(orderItemList.getItems().get(0).getQuantity()).isEqualTo(BigDecimal.TEN);

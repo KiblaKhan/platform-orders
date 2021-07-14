@@ -199,6 +199,10 @@ public class OrdersServiceApplicationIT
             BigDecimal.valueOf(5));
     assertThat(orderWithChangedQuantity.getItems().get(0).getQuantity()).isEqualTo(BigDecimal.valueOf(5));
     assertThat(orderWithChangedQuantity.getItems().get(1).getQuantity()).isEqualTo(BigDecimal.valueOf(5));
+
+    var orderWithVoidedItem = voidItem(orderWithChangedQuantity, orderWithItemWithLinkedItems.getItems().get(0).getOrderItemId());
+    assertThat(orderWithVoidedItem.getItems().get(0).getVoided()).isTrue();
+    assertThat(orderWithVoidedItem.getItems().get(1).getVoided()).isTrue();
   }
 
   @Test

@@ -70,14 +70,13 @@ public class OrderItems
 
     List<OrderItem> linkedItems = new ArrayList<>();
 
-    for (OrderItem item : itemList)
-    {
-      if (item.getParentOrderItemId() != null && item.getParentOrderItemId().equals(orderItemId))
-      {
-        linkedItems.add(item);
-        linkedItems.addAll(getItemsByParentOrderItemId(item.getId()));
-      }
-    }
+    itemList.stream()
+            .filter(i -> i.getParentOrderItemId() != null && i.getParentOrderItemId().equals(orderItemId))
+            .forEach(i -> {
+              linkedItems.add(i);
+              linkedItems.addAll(getItemsByParentOrderItemId(i.getId()));
+            });
+
     return linkedItems;
   }
 
@@ -116,6 +115,8 @@ public class OrderItems
             .ifPresentOrElse(OrderItem::voidItem, () -> {
               throw new UnknownOrderItemException(OrdersText.orderVoidItemNotPresent());
             });
+
+    getItemsByParentOrderItemId(orderItemId).forEach(OrderItem::voidItem);
   }
 
   public void changeItemQuantity(OrderItemId orderItemId, BigDecimal quantity)
