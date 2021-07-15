@@ -21,3 +21,4 @@ textMessages:
     order-change-item-quantity-not-allowed: "Quantity cannot be changed for OrderItem."
     order-change-item-already-voided: "OrderItem is already voided."
     order-add-item-input-attributes-invalid-value: "Invalid input value for key ${key}."
+    order-void-item-not-allowed: "OrderItem cannot be voided."

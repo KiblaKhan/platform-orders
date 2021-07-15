@@ -1,6 +1,7 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.orders.domain.exception.UnknownOrderItemException;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.text.OrdersText;
@@ -64,6 +65,22 @@ public class OrderItems
             .findAny();
   }
 
+  public List<OrderItem> getChildItems(OrderItemId parentItemId)
+  {
+    Objects.requireNonNull(parentItemId);
+
+    List<OrderItem> linkedItems = new ArrayList<>();
+
+    itemList.stream()
+            .filter(i -> i.getParentOrderItemId() != null && i.getParentOrderItemId().equals(parentItemId))
+            .forEach(i -> {
+              linkedItems.add(i);
+              linkedItems.addAll(getChildItems(i.getId()));
+            });
+
+    return linkedItems;
+  }
+
   public void addOrderItem(OrderItem orderItem)
   {
     itemList.add(Objects.requireNonNull(orderItem));
@@ -96,9 +113,19 @@ public class OrderItems
     Objects.requireNonNull(orderItemId);
 
     getItemById(orderItemId)
-            .ifPresentOrElse(OrderItem::voidItem, () -> {
+            .ifPresentOrElse(this::voidOrderItem, () -> {
               throw new UnknownOrderItemException(OrdersText.orderVoidItemNotPresent());
             });
+  }
+
+  private void voidOrderItem(OrderItem orderItem)
+  {
+    if (orderItem.isChildItem())
+    {
+      throw new EcpException(OrdersText.orderVoidItemNotAllowed());
+    }
+    orderItem.voidItem();
+    getChildItems(orderItem.getId()).forEach(OrderItem::voidItem);
   }
 
   public void changeItemQuantity(OrderItemId orderItemId, BigDecimal quantity)
@@ -107,9 +134,18 @@ public class OrderItems
     Objects.requireNonNull(quantity);
 
     getItemById(orderItemId)
-            .ifPresentOrElse(i -> i.setQuantity(quantity), () -> {
+            .ifPresentOrElse(i -> changeItemQuantity(i, quantity), () -> {
               throw new UnknownOrderItemException(OrdersText.orderChangeItemQuantityItemNotPresent());
             });
   }
 
+  private void changeItemQuantity(OrderItem orderItem, BigDecimal quantity)
+  {
+    if (orderItem.isChildItem())
+    {
+      throw new EcpException(OrdersText.orderChangeItemQuantityNotAllowed());
+    }
+    orderItem.setQuantity(quantity);
+    getChildItems(orderItem.getId()).forEach(item -> item.setQuantity(quantity));
+  }
 }

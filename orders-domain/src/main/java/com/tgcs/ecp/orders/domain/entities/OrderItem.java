@@ -187,6 +187,11 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     return parentOrderItemId;
   }
 
+  public boolean isChildItem()
+  {
+    return this.parentOrderItemId != null;
+  }
+
   public static final class Builder
   {
     private OrderItemId orderItemId;
