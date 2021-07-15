@@ -423,7 +423,7 @@ components:
           $ref: '#/components/schemas/EntryMethod'
         inputAttributes:
           $ref: '#/components/schemas/InputAttributes'
-          description: A map containing additional attributes for the Add Item operation.
+          description: A map containing additional attributes for the Add Item operation. The supported key is "unitPrice" for the time being.
 
     ChangeItemQuantityRequest:
       type: object

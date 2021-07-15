@@ -33,15 +33,11 @@ public interface OrderMapperMapstruct extends OrderMapper
   @Mapping(target = "tender.tenderId", source = "tender.tenderId.value")
   OrderPaymentDto convertToDto(OrderPayment payment);
 
-  @Mapping(target = "orderId", source = "orderId")
   Order convertToEntity(OrderDto order);
 
-  @Mapping(target = "orderItemId", source = "orderItemId")
   @Mapping(target = "catalogItem", source = "item")
   OrderItem convertToEntity(OrderItemDto item);
 
-  @Mapping(target = "orderPaymentId", source = "orderPaymentId")
-  @Mapping(target = "tender.tenderId", source = "tender.tenderId")
   OrderPayment convertToEntity(OrderPaymentDto payment);
 
   //  @Mapping(target = "salesUnitOfMeasure", source = "salesUnitOfMeasure.uom")

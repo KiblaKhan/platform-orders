@@ -7,6 +7,7 @@ import org.apache.commons.lang3.math.NumberUtils;
 
 import java.math.BigDecimal;
 import java.util.Currency;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
@@ -17,25 +18,20 @@ public class OrderItemInputAttributes
 
   public OrderItemInputAttributes(Map<String, String> inputAttributes)
   {
-    Objects.requireNonNull(inputAttributes);
-
-    for (var attributeKey : InputAttributesKeys.values())
+    if (inputAttributes != null)
     {
-      if (inputAttributes.containsKey(attributeKey.getValue()))
-      {
-        if (!attributeKey.isValid(inputAttributes.get(attributeKey.getValue())))
-        {
-          throw new EcpException(OrdersText.orderAddItemInputAttributesInvalidValue(attributeKey.getValue()));
-        }
-      }
+      validateInput(inputAttributes);
+      this.inputAttributes = new HashMap<>(inputAttributes);
     }
-
-    this.inputAttributes = inputAttributes;
+    else
+    {
+      this.inputAttributes = new HashMap<>();
+    }
   }
 
   public boolean hasInputKey(String key)
   {
-    return inputAttributes.containsKey(key);
+    return (inputAttributes.containsKey(key));
   }
 
   public String getInputKey(String key)
@@ -82,4 +78,24 @@ public class OrderItemInputAttributes
     }
 
   }
+
+  /**
+   * Validate the provided input map against the possible key values defined in the enum InputAttributeKeys.
+   *
+   * @param inputAttributes the map to be validated.
+   */
+  private void validateInput(Map<String, String> inputAttributes)
+  {
+    for (var attributeKey : InputAttributesKeys.values())
+    {
+      if (inputAttributes.containsKey(attributeKey.getValue()))
+      {
+        if (!attributeKey.isValid(inputAttributes.get(attributeKey.getValue())))
+        {
+          throw new EcpException(OrdersText.orderAddItemInputAttributesInvalidValue(attributeKey.getValue()));
+        }
+      }
+    }
+  }
+
 }
