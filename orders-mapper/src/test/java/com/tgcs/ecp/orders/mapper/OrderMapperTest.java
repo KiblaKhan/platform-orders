@@ -334,6 +334,7 @@ public class OrderMapperTest
         .amountWithoutTax(BigDecimal.TEN)
         .amount(BigDecimal.TEN)
         .changeDue(BigDecimal.ZERO)
+        .paidAmount(BigDecimal.ZERO)
         .discountAmount(BigDecimal.ZERO)
         .itemCount(BigDecimal.valueOf(2))
         .build();
