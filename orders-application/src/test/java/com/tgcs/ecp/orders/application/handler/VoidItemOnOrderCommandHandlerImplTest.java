@@ -1,7 +1,9 @@
 package com.tgcs.ecp.orders.application.handler;
 
+import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
+import com.tgcs.ecp.orders.api.command.ChangeItemQuantityCommand;
 import com.tgcs.ecp.orders.api.command.VoidItemOnOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
@@ -15,6 +17,7 @@ import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -164,5 +167,55 @@ public class VoidItemOnOrderCommandHandlerImplTest extends BaseHandlerTest
     assertThat(orderItemList.getItems().get(0).isVoided()).isTrue();
     assertThat(orderItemList.getItems().get(1).isVoided()).isTrue();
     assertThat(orderItemList.getItems().get(2).isVoided()).isTrue();
+  }
+
+  @Test
+  public void voidLinkedItemFailChangeVoidItemNotAllowedTest()
+  {
+    String catalogId1 = "66";
+    String catalogId2 = "67";
+    String orderId = "123";
+    String itemId1 = "1";
+    String itemId2 = "2";
+
+    CatalogItem catalogItem1 = CatalogItem
+            .newBuilder()
+            .catalogId(catalogId1)
+            .catalogItemId(itemId1)
+            .build();
+
+    CatalogItem catalogItem2 = CatalogItem
+            .newBuilder()
+            .catalogId(catalogId2)
+            .catalogItemId(itemId2)
+            .build();
+
+    OrderItem orderItem1 = OrderItem.newBuilder()
+            .orderItemId(itemId1)
+            .catalogItem(catalogItem1)
+            .quantity(BigDecimal.ONE)
+            .build();
+
+    OrderItem orderItem2 = OrderItem.newBuilder()
+            .orderItemId(itemId2)
+            .parentOrderItemId(itemId1)
+            .catalogItem(catalogItem2)
+            .quantity(BigDecimal.ONE)
+            .build();
+
+    OrderItems orderItemList = new OrderItems();
+    orderItemList.addOrderItem(orderItem1);
+    orderItemList.addOrderItem(orderItem2);
+
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).items(orderItemList).build()));
+    when(repository.save(any())).then(returnsFirstArg());
+
+    var request = VoidItemOnOrderCommand.builder()
+            .orderId(orderId)
+            .entityVersion(1)
+            .orderItemId(itemId2)
+            .build();
+
+    assertThatThrownBy(() -> handler.execute(request)).isInstanceOf(EcpException.class).hasMessageContaining("OrderItem cannot be voided.");
   }
 }

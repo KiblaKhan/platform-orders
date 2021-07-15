@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.Currency;
 import java.util.HashMap;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -220,5 +221,20 @@ public class OrderItemTest
     orderItem.setQuantity(BigDecimal.TEN);
     assertNotNull(orderItem);
     assertEquals(BigDecimal.TEN, orderItem.getQuantity());
+  }
+
+  @Test
+  public void isChildItemTest()
+  {
+    var itemId = "444";
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId(itemId)
+            .parentOrderItemId("123")
+            .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
+            .quantity(BigDecimal.ONE)
+            .build();
+
+    assertThat(orderItem.isChildItem()).isTrue();
   }
 }

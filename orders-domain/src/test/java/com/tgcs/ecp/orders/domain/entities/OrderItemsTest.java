@@ -1,6 +1,7 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.exception.UnknownOrderItemException;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
@@ -10,6 +11,7 @@ import java.math.BigDecimal;
 import java.util.Currency;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -117,9 +119,9 @@ public class OrderItemsTest
     orderItemList.addOrderItem(orderItem2);
     orderItemList.addOrderItem(orderItem3);
 
-    assertThat(orderItemList.getItemsByParentOrderItemId(orderItem1.getId())).hasSize(2);
-    assertThat(orderItemList.getItemsByParentOrderItemId(orderItem1.getId()).get(0)).isEqualTo(orderItem2);
-    assertThat(orderItemList.getItemsByParentOrderItemId(orderItem1.getId()).get(1)).isEqualTo(orderItem3);
+    assertThat(orderItemList.getChildItems(orderItem1.getId())).hasSize(2);
+    assertThat(orderItemList.getChildItems(orderItem1.getId()).get(0)).isEqualTo(orderItem2);
+    assertThat(orderItemList.getChildItems(orderItem1.getId()).get(1)).isEqualTo(orderItem3);
   }
 
   @Test
@@ -327,9 +329,9 @@ public class OrderItemsTest
     orderItemList.addOrderItem(orderItem2);
     orderItemList.addOrderItem(orderItem3);
 
-    assertThat(orderItemList.getItemsByParentOrderItemId(orderItem1.getId())).hasSize(2);
-    assertThat(orderItemList.getItemsByParentOrderItemId(orderItem1.getId()).get(0)).isEqualTo(orderItem2);
-    assertThat(orderItemList.getItemsByParentOrderItemId(orderItem1.getId()).get(1)).isEqualTo(orderItem3);
+    assertThat(orderItemList.getChildItems(orderItem1.getId())).hasSize(2);
+    assertThat(orderItemList.getChildItems(orderItem1.getId()).get(0)).isEqualTo(orderItem2);
+    assertThat(orderItemList.getChildItems(orderItem1.getId()).get(1)).isEqualTo(orderItem3);
 
     orderItemList.changeItemQuantity(new OrderItemId(itemId1), BigDecimal.TEN);
     assertThat(orderItemList.getItems().get(0).getQuantity()).isEqualTo(BigDecimal.TEN);
