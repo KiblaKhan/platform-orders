@@ -113,16 +113,19 @@ public class OrderItems
     Objects.requireNonNull(orderItemId);
 
     getItemById(orderItemId)
-            .ifPresentOrElse(i -> {
-              if (i.isChildItem())
-              {
-                throw new EcpException(OrdersText.orderVoidItemNotAllowed());
-              }
-              i.voidItem();
-              getChildItems(orderItemId).forEach(OrderItem::voidItem);
-            }, () -> {
+            .ifPresentOrElse(this::voidOrderItem, () -> {
               throw new UnknownOrderItemException(OrdersText.orderVoidItemNotPresent());
             });
+  }
+
+  private void voidOrderItem(OrderItem orderItem)
+  {
+    if (orderItem.isChildItem())
+    {
+      throw new EcpException(OrdersText.orderVoidItemNotAllowed());
+    }
+    orderItem.voidItem();
+    getChildItems(orderItem.getId()).forEach(OrderItem::voidItem);
   }
 
   public void changeItemQuantity(OrderItemId orderItemId, BigDecimal quantity)
@@ -131,16 +134,18 @@ public class OrderItems
     Objects.requireNonNull(quantity);
 
     getItemById(orderItemId)
-            .ifPresentOrElse(i -> {
-              if (i.isChildItem())
-              {
-                throw new EcpException(OrdersText.orderChangeItemQuantityNotAllowed());
-              }
-              i.setQuantity(quantity);
-              getChildItems(orderItemId).forEach(item -> item.setQuantity(quantity));
-            }, () -> {
+            .ifPresentOrElse(i -> changeItemQuantity(i, quantity), () -> {
               throw new UnknownOrderItemException(OrdersText.orderChangeItemQuantityItemNotPresent());
             });
   }
 
+  private void changeItemQuantity(OrderItem orderItem, BigDecimal quantity)
+  {
+    if (orderItem.isChildItem())
+    {
+      throw new EcpException(OrdersText.orderChangeItemQuantityNotAllowed());
+    }
+    orderItem.setQuantity(quantity);
+    getChildItems(orderItem.getId()).forEach(item -> item.setQuantity(quantity));
+  }
 }
