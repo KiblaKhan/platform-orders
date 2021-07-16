@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -331,6 +332,12 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     assertEquals(itemId3, orderDto.getItems().get(2).getEntryData());
     assertEquals(orderDto.getItems().get(1).getOrderItemId(), orderDto.getItems().get(2).getParentOrderItemId());
     assertEquals(3, orderDto.getItems().size());
+    assertThat(orderDto.getItems().get(0).getEntryData()).isEqualTo(itemId1);
+    assertThat(orderDto.getItems().get(0).getEntryMethod()).isEqualTo(EntryMethodDto.SCANNED);
+    assertThat(orderDto.getItems().get(1).getEntryData()).isEqualTo(itemId2);
+    assertThat(orderDto.getItems().get(1).getEntryMethod()).isEqualTo(EntryMethodDto.AUTOMATIC);
+    assertThat(orderDto.getItems().get(2).getEntryData()).isEqualTo(itemId3);
+    assertThat(orderDto.getItems().get(2).getEntryMethod()).isEqualTo(EntryMethodDto.AUTOMATIC);
   }
 
   @Test

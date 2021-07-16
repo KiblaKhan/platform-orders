@@ -560,7 +560,7 @@ components:
           description: object to store additional attributes
         entryData:
           type: string
-          description: SKU or Barcode registered by the operator
+          description: SKU or Barcode registered by the operator or the itemId if the item is a linked item
         entryMethod:
           $ref: '#/components/schemas/EntryMethod'
         currencyCode:
