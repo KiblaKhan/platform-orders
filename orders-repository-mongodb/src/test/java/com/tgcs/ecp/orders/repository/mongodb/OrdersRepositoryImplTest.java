@@ -1,11 +1,11 @@
 package com.tgcs.ecp.orders.repository.mongodb;
 
+import com.tgcs.ecp.domain.common.valueobjects.Metadata;
 import com.tgcs.ecp.framework.common.exception.IdempotencyException;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
-import com.tgcs.ecp.domain.common.valueobjects.Metadata;
 import com.tgcs.ecp.orders.domain.validation.OrderValidationService;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
@@ -200,6 +200,7 @@ public class OrdersRepositoryImplTest
     assertNotNull(result);
     assertEquals(order, result);
     assertTrue(repository.findById(new OrderId(orderId), 1).isPresent());
+    assertThrows(IdempotencyException.class, () -> repository.findById(new OrderId(orderId), 10));
   }
 
   @Test

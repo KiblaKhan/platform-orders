@@ -1,9 +1,7 @@
 package com.tgcs.ecp.orders.application.handler;
 
-import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.orders.api.query.GetOrderQuery;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
-import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +13,6 @@ import java.util.Optional;
 import static org.junit.Assert.assertNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 

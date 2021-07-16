@@ -1,14 +1,13 @@
 package com.tgcs.ecp.orders.service;
 
 import com.tgcs.ecp.framework.common.exception.EcpException;
-import com.tgcs.ecp.framework.common.exception.NotFoundException;
+import com.tgcs.ecp.framework.common.exception.IdempotencyException;
 import com.tgcs.ecp.framework.mapper.config.MapperMapStructAutoConfig;
 import com.tgcs.ecp.items.api.client.http.config.ItemsClientGeneratedAutoConfig;
 import com.tgcs.ecp.items.api.client.http.config.ItemsClientProperties;
 import com.tgcs.ecp.items.api.command.CreateOrUpdateCatalogItemCommand;
 import com.tgcs.ecp.items.api.command.CreateOrUpdateCatalogItemCommandResponse;
 import com.tgcs.ecp.items.client.ItemsClient;
-import com.tgcs.ecp.items.domain.valueobjects.ItemLink;
 import com.tgcs.ecp.items.model.CatalogItemDto;
 import com.tgcs.ecp.model.common.CurrencyAmountDto;
 import com.tgcs.ecp.model.common.MetadataDto;
@@ -49,10 +48,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
@@ -326,8 +323,7 @@ public class OrdersServiceApplicationIT
       fail("Should have failed");
     } catch (ExecutionException exception)
     {
-      // TODO: this should actually return a 409 (Conflict), will be addressed in story B-62882.
-      assertTrue(exception.getCause() instanceof NotFoundException);
+      assertTrue(exception.getCause() instanceof IdempotencyException);
     }
   }
 

@@ -1,15 +1,12 @@
 package com.tgcs.ecp.orders.repository.mongodb;
 
 import com.tgcs.ecp.framework.common.exception.IdempotencyException;
-import com.tgcs.ecp.model.common.MetadataDto;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
-import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.Example;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -38,10 +35,7 @@ public class OrdersRepositoryImpl implements OrdersRepository
   {
     Objects.requireNonNull(id);
 
-    MetadataDto metadata = MetadataDto.builder().entityVersion(entityVersion).build();
-    OrderDto order = OrderDto.builder().orderId(id.getValue()).metadata(metadata).build();
-
-    return repository.findOne(Example.of(order)).map(mapper::convertToEntity);
+    return findById(id).map(recordFound -> idempotencyCheck(recordFound, entityVersion));
   }
 
   @Override
@@ -69,5 +63,23 @@ public class OrdersRepositoryImpl implements OrdersRepository
 
     var dto = mapper.convertToDto(order);
     return mapper.convertToEntity(repository.save(dto));
+  }
+
+  /**
+   * This utility method checks the version of the retrieved Root Aggregate against the provided one in the request.
+   * If the check fails an Idempotency Exception is raised.
+   *
+   * @param recordFound The Root Aggregate to be checked.
+   * @param entityVersion The version provided in the request.
+   * @return The Root Aggregate matching the version requested.
+   */
+  private Order idempotencyCheck(Order recordFound, int entityVersion)
+  {
+    if (entityVersion != recordFound.getMetadata().getEntityVersion())
+    {
+      throw new IdempotencyException();
+    }
+
+    return recordFound;
   }
 }

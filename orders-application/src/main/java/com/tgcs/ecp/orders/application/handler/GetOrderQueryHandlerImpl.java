@@ -1,13 +1,11 @@
 package com.tgcs.ecp.orders.application.handler;
 
-import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.orders.api.handler.GetOrderQueryHandler;
 import com.tgcs.ecp.orders.api.query.GetOrderQuery;
 import com.tgcs.ecp.orders.api.query.GetOrderQueryResponse;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
-import com.tgcs.ecp.orders.text.OrdersText;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

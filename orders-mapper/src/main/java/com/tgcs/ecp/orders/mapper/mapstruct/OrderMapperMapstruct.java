@@ -1,7 +1,7 @@
 package com.tgcs.ecp.orders.mapper.mapstruct;
 
-import com.tgcs.ecp.items.mapper.CatalogItemMapper;
 import com.tgcs.ecp.framework.mapper.mappers.CommonMapperMapStruct;
+import com.tgcs.ecp.items.mapper.CatalogItemMapper;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;

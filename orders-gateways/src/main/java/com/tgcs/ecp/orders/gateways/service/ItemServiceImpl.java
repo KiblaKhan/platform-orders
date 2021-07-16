@@ -1,6 +1,5 @@
 package com.tgcs.ecp.orders.gateways.service;
 
-import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
 import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.items.api.handler.GetCatalogItemQueryHandler;
 import com.tgcs.ecp.items.api.query.GetCatalogItemQuery;

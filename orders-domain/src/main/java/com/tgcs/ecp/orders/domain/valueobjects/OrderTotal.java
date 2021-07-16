@@ -148,25 +148,25 @@ public final class OrderTotal
 
     public Builder discountAmount(CurrencyAmount discountAmount)
     {
-      this.discountAmount = Objects.requireNonNull(discountAmount);
+      this.discountAmount = discountAmount;
       return this;
     }
 
     public Builder amountWithoutTax(CurrencyAmount amountWithoutTax)
     {
-      this.amountWithoutTax = Objects.requireNonNull(amountWithoutTax);
+      this.amountWithoutTax = amountWithoutTax;
       return this;
     }
 
     public Builder amount(CurrencyAmount amount)
     {
-      this.amount = Objects.requireNonNull(amount);
+      this.amount = amount;
       return this;
     }
 
     public Builder paidAmount(CurrencyAmount paidAmount)
     {
-      this.paidAmount = Objects.requireNonNull(paidAmount);
+      this.paidAmount = paidAmount;
       return this;
     }
 
