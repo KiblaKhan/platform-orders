@@ -94,7 +94,7 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
       {
         var item = itemService.getItem(childItem.getCatalogItemId().toString());
         var linkedItem = orderItemFactory.create(item, orderItem.getQuantity(),
-                childItem.getCatalogItemId().toString(),
+                null,
                 EntryMethodEnum.AUTOMATIC,
                 orderItem.getCurrency(),
                 new OrderItemInputAttributes(new HashMap<>()));
