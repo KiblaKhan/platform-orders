@@ -33,6 +33,8 @@ import static org.mockito.Mockito.when;
 
 public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
 {
+  private final Currency currencyEUR = Currency.getInstance("EUR");
+
   @MockBean
   private OrdersRepository repository;
 
@@ -60,17 +62,18 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     String catalogId = "66";
     String orderId = "123";
     String itemId = "1";
+    var unitPrice = new CurrencyAmount(currencyEUR, BigDecimal.TEN);
 
     CatalogItem catalogItem = CatalogItem
             .newBuilder()
             .catalogId(catalogId)
             .catalogItemId(itemId)
-            .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ONE))
+            .unitPrice(new CurrencyAmount(currencyEUR, BigDecimal.ONE))
             .build();
 
     when(itemService.getItem(itemId)).thenReturn(catalogItem);
 
-    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).build()));
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).currency(currencyEUR).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = AddItemToOrderCommand
@@ -124,7 +127,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     when(itemService.getItem(itemId1)).thenReturn(catalogItem1);
     when(itemService.getItem(itemId2)).thenReturn(catalogItem2);
 
-    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).build()));
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).currency(currencyEUR).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = AddItemToOrderCommand
@@ -211,7 +214,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     when(itemService.getItem(itemId3)).thenReturn(catalogItem3);
     when(itemService.getItem(itemId4)).thenReturn(catalogItem4);
 
-    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).build()));
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).currency(currencyEUR).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = AddItemToOrderCommand
@@ -299,7 +302,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     when(itemService.getItem(itemId2)).thenReturn(catalogItem2);
     when(itemService.getItem(itemId3)).thenReturn(catalogItem3);
 
-    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).build()));
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).currency(currencyEUR).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = AddItemToOrderCommand
@@ -346,7 +349,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
 
     when(itemService.getItem(itemId)).thenReturn(catalogItem);
 
-    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).build()));
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).currency(currencyEUR).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var inputAttributes = new HashMap<String, String>();
@@ -388,7 +391,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
 
     when(itemService.getItem(itemId)).thenReturn(catalogItem);
 
-    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).build()));
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).currency(currencyEUR).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var inputAttributes = new HashMap<String, String>();
@@ -422,7 +425,7 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
 
     when(itemService.getItem(itemId)).thenReturn(catalogItem);
 
-    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).build()));
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).currency(currencyEUR).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var inputAttributes = new HashMap<String, String>();

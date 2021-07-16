@@ -27,7 +27,7 @@ public class CreateOrderCommandHandlerImpl implements CreateOrderCommandHandler
   @Override
   public CreateOrderCommandResponse execute(CreateOrderCommand command)
   {
-    var order = orderFactory.create();
+    var order = orderFactory.create(command.getCurrencyCode());
 
     var persistedOrder = this.repository.save(order);
 

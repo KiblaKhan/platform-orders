@@ -280,7 +280,7 @@ public class OrdersServiceApplicationIT
 
   private OrderDto createNewOrder() throws Exception
   {
-    var createCommand = CreateOrderCommand.builder().build();
+    var createCommand = CreateOrderCommand.builder().currencyCode("EUR").build();
 
     var createResponse = (CreateOrderCommandResponse) client.dispatch(createCommand).get();
 

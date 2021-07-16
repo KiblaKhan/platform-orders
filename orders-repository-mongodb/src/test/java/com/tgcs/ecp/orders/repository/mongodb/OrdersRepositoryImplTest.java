@@ -7,6 +7,7 @@ import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.domain.common.valueobjects.Metadata;
 import com.tgcs.ecp.orders.domain.validation.OrderValidationService;
+import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import com.tgcs.ecp.spring.mongodb.MongoStringIdGeneratorImpl;
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,8 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
+
+import java.util.Currency;
 
 import static com.tgcs.ecp.testing.EcpDockerImage.MONGO;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,6 +43,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 })
 public class OrdersRepositoryImplTest
 {
+  private final Currency currencyEUR = Currency.getInstance("EUR");
+  
   @Container
   public static final MongoDBContainer mongo = new MongoDBContainer(MONGO.getDockerImageName());
 
@@ -65,6 +70,8 @@ public class OrdersRepositoryImplTest
     var orderId = stringIdGenerator.generateId();
     var order = Order.newBuilder()
             .orderId(orderId)
+            .totals(OrderTotal.newBuilder().currency(currencyEUR).build())
+            .currency(currencyEUR)
             .build();
     var result = repository.save(order);
 
@@ -84,6 +91,8 @@ public class OrdersRepositoryImplTest
     var orderId = stringIdGenerator.generateId();
     var order = Order.newBuilder()
             .orderId(orderId)
+            .totals(OrderTotal.newBuilder().currency(currencyEUR).build())
+            .currency(currencyEUR)
             .build();
 
     var result = repository.save(order);
@@ -103,6 +112,8 @@ public class OrdersRepositoryImplTest
     var order = Order.newBuilder()
             .orderId(orderId)
             .metadata(Metadata.newBuilder().entityVersion(1).build())
+            .totals(OrderTotal.newBuilder().currency(currencyEUR).build())
+            .currency(currencyEUR)
             .build();
 
     var result = repository.save(order);
@@ -112,7 +123,9 @@ public class OrdersRepositoryImplTest
 
     Order finalOrder = Order.newBuilder()
             .orderId(orderId)
+            .totals(OrderTotal.newBuilder().currency(currencyEUR).build())
             .metadata(Metadata.newBuilder().entityVersion(999).build())
+            .currency(currencyEUR)
             .build();
 
     assertThrows(IdempotencyException.class, () -> repository.save(finalOrder));
@@ -124,6 +137,8 @@ public class OrdersRepositoryImplTest
     var orderId = stringIdGenerator.generateId();
     var order = Order.newBuilder()
             .orderId(orderId)
+            .totals(OrderTotal.newBuilder().currency(currencyEUR).build())
+            .currency(currencyEUR)
             .build();
 
     repository.save(order);
@@ -145,6 +160,8 @@ public class OrdersRepositoryImplTest
     var orderId = stringIdGenerator.generateId();
     var order = Order.newBuilder()
             .orderId(orderId)
+            .totals(OrderTotal.newBuilder().currency(currencyEUR).build())
+            .currency(currencyEUR)
             .build();
     var result = repository.save(order);
 
@@ -174,6 +191,8 @@ public class OrdersRepositoryImplTest
     var orderId = stringIdGenerator.generateId();
     var order = Order.newBuilder()
             .orderId(orderId)
+            .totals(OrderTotal.newBuilder().currency(currencyEUR).build())
+            .currency(currencyEUR)
             .build();
 
     var result = repository.save(order);
@@ -198,6 +217,3 @@ public class OrdersRepositoryImplTest
     assertThrows(NullPointerException.class, () -> repository.findById(null, 0));
   }
 }
-
-
-

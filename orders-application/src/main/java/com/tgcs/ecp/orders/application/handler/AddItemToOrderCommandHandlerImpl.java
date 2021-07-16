@@ -62,7 +62,7 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
     CatalogItem item = itemService.getItem(command.getItemId());
 
     OrderItem orderItem = orderItemFactory.create(item, command.getQuantity(), command.getSkuId(),
-            entryMethodMapper.convertToEntity(command.getEntryMethod()), orderItemInputAttributes);
+            entryMethodMapper.convertToEntity(command.getEntryMethod()), order.getCurrency(), orderItemInputAttributes);
 
     orderValidationService.validateAddOrderItemToOrder(order, orderItem);
 
@@ -95,7 +95,9 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
       {
         var item = itemService.getItem(childItem.getCatalogItemId().toString());
         var linkedItem = orderItemFactory.create(item, orderItem.getQuantity(),
-                childItem.getCatalogItemId().toString(), EntryMethodEnum.AUTOMATIC,
+                childItem.getCatalogItemId().toString(),
+                EntryMethodEnum.AUTOMATIC,
+                orderItem.getCurrency(),
                 new OrderItemInputAttributes(new HashMap<>()));
         linkedItem.setParentOrderItemId(orderItem.getId());
         linkedItems.add(linkedItem);

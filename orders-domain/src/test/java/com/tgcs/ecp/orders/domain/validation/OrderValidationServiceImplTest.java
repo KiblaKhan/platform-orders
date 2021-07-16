@@ -20,12 +20,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 public class OrderValidationServiceImplTest
 {
   private final OrderValidationService orderValidationService = new OrderValidationServiceImpl();
-
+  private final Currency currencyEUR = Currency.getInstance("EUR");
+  
   @Test
   public void validateOrderItemOkayTest()
   {
     var order = Order.newBuilder()
             .orderId("66")
+            .currency(currencyEUR)
             .build();
 
     var catalogItem = CatalogItem.newBuilder()
@@ -37,7 +39,8 @@ public class OrderValidationServiceImplTest
     var orderItem = OrderItem.newBuilder()
             .orderItemId("123")
             .catalogItem(catalogItem)
-            .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(6.66)))
+            .unitPrice(new CurrencyAmount(currencyEUR, BigDecimal.valueOf(6.66)))
+            .currency(currencyEUR)
             .build();
 
     assertNotNull(orderItem);
@@ -50,18 +53,20 @@ public class OrderValidationServiceImplTest
   {
     var order = Order.newBuilder()
             .orderId("66")
+            .currency(currencyEUR)
             .build();
 
     var catalogItem = CatalogItem.newBuilder()
             .catalogItemId("123")
             .catalogId("1")
             .priceEntryRequired(true)
-            .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(6.66)))
+            .unitPrice(new CurrencyAmount(currencyEUR, BigDecimal.valueOf(6.66)))
             .build();
 
     var orderItem = OrderItem.newBuilder()
             .orderItemId("123")
             .catalogItem(catalogItem)
+            .currency(currencyEUR)
             .build();
 
     MissingInputException exception = assertThrows(MissingInputException.class, () -> orderValidationService.validateAddOrderItemToOrder(order, orderItem));
@@ -73,6 +78,7 @@ public class OrderValidationServiceImplTest
   {
     var order = Order.newBuilder()
             .orderId("66")
+            .currency(currencyEUR)
             .build();
 
     var catalogItem = CatalogItem.newBuilder()
@@ -84,7 +90,8 @@ public class OrderValidationServiceImplTest
     var orderItem = OrderItem.newBuilder()
             .orderItemId("123")
             .catalogItem(catalogItem)
-            .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(6.66)))
+            .unitPrice(new CurrencyAmount(currencyEUR, BigDecimal.valueOf(6.66)))
+            .currency(currencyEUR)
             .build();
 
     assertDoesNotThrow(() -> orderValidationService.validateAddOrderItemToOrder(order, orderItem));

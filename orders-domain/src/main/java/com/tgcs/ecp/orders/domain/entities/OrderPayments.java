@@ -6,6 +6,7 @@ import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Currency;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -13,9 +14,11 @@ import java.util.stream.Collectors;
 public class OrderPayments
 {
   private List<OrderPayment> paymentList;
+  private Currency currency;
 
-  public OrderPayments()
+  public OrderPayments(Currency currency)
   {
+    this.currency = currency;
     this.paymentList = new ArrayList<>();
   }
 
@@ -59,9 +62,9 @@ public class OrderPayments
     }
     else
     {
-      BigDecimal amountPaid = this.getPaidAmount();
+      CurrencyAmount amountPaid = this.getPaidAmount();
 
-      return amountPaid.compareTo(amount) >= 0;
+      return amountPaid.getAmount().compareTo(amount) >= 0;
     }
   }
 
@@ -76,13 +79,10 @@ public class OrderPayments
             .anyMatch(x -> x.getId().equals(Objects.requireNonNull(orderPaymentId)));
   }
 
-
-  public BigDecimal getPaidAmount()
+  public CurrencyAmount getPaidAmount()
   {
     return getActivePayments().stream()
             .map(OrderPayment::getAuthorizedAmount)
-            .map(CurrencyAmount::getAmount)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+            .reduce(new CurrencyAmount(currency, BigDecimal.ZERO), CurrencyAmount::add);
   }
-
 }

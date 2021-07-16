@@ -25,6 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(SpringExtension.class)
 public class OrderItemTest
 {
+  private final Currency currencyEUR = Currency.getInstance("EUR");
+  
   @Test
   public void orderItemTest()
   {
@@ -35,12 +37,13 @@ public class OrderItemTest
     var orderItem = OrderItem.newBuilder()
         .orderItemId(itemId)
         .catalogItem(catalogItem)
+        .currency(currencyEUR)
         .build();
 
     var quantity = BigDecimal.TEN;
     // var currency = new CurrencyAmount().setAmount(BigDecimal.ONE);
-    var unitPrice = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ONE);
-    var amount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN);
+    var unitPrice = new CurrencyAmount(currencyEUR, BigDecimal.ONE);
+    var amount = new CurrencyAmount(currencyEUR, BigDecimal.TEN);
     var tax = Tax.newBuilder().build();
     HashMap<String, Object> attributes = new HashMap<>();
     attributes.put("ciao", "test");
@@ -57,6 +60,7 @@ public class OrderItemTest
             .attributes(attributes)
             .entryData(itemId)
             .entryMethod(EntryMethodEnum.MANUAL)
+            .currency(currencyEUR)
             .build();
 
     assertNotNull(orderItem);
@@ -90,17 +94,20 @@ public class OrderItemTest
     var orderItem1 = OrderItem.newBuilder()
             .orderItemId(itemId)
             .catalogItem(catalogItem)
+            .currency(currencyEUR)
             .build();
 
     var orderItem2 = OrderItem.newBuilder()
             .orderItemId(itemId)
             .catalogItem(catalogItem)
             .voided(true)
+            .currency(currencyEUR)
             .build();
 
     var orderItem3 = OrderItem.newBuilder()
             .orderItemId(itemDiffId)
             .catalogItem(catalogItem)
+            .currency(currencyEUR)
             .build();
 
     assertTrue(orderItem1.equals(orderItem2));
@@ -131,6 +138,7 @@ public class OrderItemTest
             .orderItemId(orderItemId)
             .catalogItem(catalogItem)
             .voided(true)
+            .currency(currencyEUR)
             .build();
 
     assertThrows(EcpException.class, () -> orderItem.voidItem());
@@ -146,6 +154,7 @@ public class OrderItemTest
     var orderItem = OrderItem.newBuilder()
             .orderItemId(orderItemId)
             .catalogItem(catalogItem)
+            .currency(currencyEUR)
             .build();
 
     assertFalse(orderItem.isVoided());
@@ -158,7 +167,7 @@ public class OrderItemTest
   {
     var catalogItem = CatalogItem.newBuilder().catalogItemId("item").build();
 
-    var item = OrderItem.newBuilder().orderItemId("123").catalogItem(catalogItem).build();
+    var item = OrderItem.newBuilder().orderItemId("123").catalogItem(catalogItem).currency(currencyEUR).build();
 
     assertThrows(NullPointerException.class, () -> item.setQuantity(null));
   }
@@ -172,6 +181,7 @@ public class OrderItemTest
             .orderItemId(orderItemId)
             .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
             .voided(false)
+            .currency(currencyEUR)
             .build();
 
     assertThrows(EcpException.class, () -> orderItem.setQuantity(BigDecimal.valueOf(-10)));
@@ -186,6 +196,9 @@ public class OrderItemTest
             .orderItemId(orderItemId)
             .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
             .voided(true)
+            .amountWithoutTax(new CurrencyAmount(currencyEUR, BigDecimal.ONE))
+            .amount(new CurrencyAmount(currencyEUR, BigDecimal.ONE))
+            .currency(currencyEUR)
             .build();
 
     assertThrows(EcpException.class, () -> orderItem.setQuantity(BigDecimal.TEN));
@@ -200,6 +213,7 @@ public class OrderItemTest
     var orderItem = OrderItem.newBuilder()
             .orderItemId(itemId)
             .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(false).build())
+            .currency(currencyEUR)
             .build();
 
     assertThrows(EcpException.class, () -> orderItem.setQuantity(BigDecimal.TEN));
@@ -214,6 +228,7 @@ public class OrderItemTest
             .orderItemId(itemId)
             .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
             .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
             .build();
 
     assertNotNull(orderItem);
@@ -233,6 +248,7 @@ public class OrderItemTest
             .parentOrderItemId("123")
             .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
             .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
             .build();
 
     assertThat(orderItem.isChildItem()).isTrue();

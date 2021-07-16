@@ -19,19 +19,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(SpringExtension.class)
 public class OrderPaymentTest
 {
+  private final Currency currencyEUR = Currency.getInstance("EUR");
+  
   @Test
   public void orderPaymentTest()
   {
     var paymentId = "123";
     var tenderId = "66";
     var tender = Tender.newBuilder().tenderId(tenderId).build();
-    var authorizedAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN);
+    var authorizedAmount = new CurrencyAmount(currencyEUR, BigDecimal.TEN);
     HashMap<String, Object> attributes = new HashMap<>();
     attributes.put("ciao", "test");
 
 
     var orderPayment = OrderPayment.newBuilder()
             .orderPaymentId(paymentId)
+            .authorizedAmount(new CurrencyAmount(currencyEUR, BigDecimal.TEN))
             .build();
 
     assertNotNull(orderPayment);
@@ -58,9 +61,9 @@ public class OrderPaymentTest
     String paymentId = "123";
     String paymentDiffId = "66";
 
-    var orderPayment1 = OrderPayment.newBuilder().orderPaymentId(paymentId).build();
-    var orderPayment2 = OrderPayment.newBuilder().orderPaymentId(paymentId).voided(true).build();
-    var orderPayment3 = OrderPayment.newBuilder().orderPaymentId(paymentDiffId).build();
+    var orderPayment1 = OrderPayment.newBuilder().orderPaymentId(paymentId).authorizedAmount(new CurrencyAmount(currencyEUR, BigDecimal.TEN)).build();
+    var orderPayment2 = OrderPayment.newBuilder().orderPaymentId(paymentId).authorizedAmount(new CurrencyAmount(currencyEUR, BigDecimal.TEN)).voided(true).build();
+    var orderPayment3 = OrderPayment.newBuilder().orderPaymentId(paymentDiffId).authorizedAmount(new CurrencyAmount(currencyEUR, BigDecimal.TEN)).build();
 
     assertTrue(orderPayment1.equals(orderPayment2));
     assertFalse(orderPayment2.equals(orderPayment3));

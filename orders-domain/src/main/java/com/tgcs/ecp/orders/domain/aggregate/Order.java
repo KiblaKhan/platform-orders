@@ -1,6 +1,5 @@
 package com.tgcs.ecp.orders.domain.aggregate;
 
-import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.domain.common.valueobjects.Metadata;
 import com.tgcs.ecp.domain.core.AbstractEntity;
 import com.tgcs.ecp.domain.core.AggregateRoot;
@@ -30,10 +29,12 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   private OrderStateEnum orderState;
   private Map<String, Object> attributes;
   private Metadata metadata;
+  private Currency currency;
 
   private Order(Builder builder)
   {
     super(builder.orderId);
+    this.currency = Objects.requireNonNull(builder.currency);
     this.items = builder.items;
     this.payments = builder.payments;
     this.totals = builder.totals;
@@ -70,6 +71,11 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   public Map<String, Object> getAttributes()
   {
     return Collections.unmodifiableMap(attributes);
+  }
+
+  public Currency getCurrency()
+  {
+    return currency;
   }
 
   public Metadata getMetadata()
@@ -166,17 +172,17 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
     items.changeItemQuantity(orderItemId, quantity);
     updateTotals();
-
   }
 
   private void updateTotals()
   {
     // TODO: take into account the currency of the authorized payment
     totals = totals.newBuilderFromInstance()
+            .currency(currency)
             .itemCount(items.getActiveItemsCount())
-            .amount(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmount()))
-            .amountWithoutTax(new CurrencyAmount(Currency.getInstance("EUR"), items.getAmountWithoutTax()))
-            .paidAmount(new CurrencyAmount(Currency.getInstance("EUR"), payments.getPaidAmount()))
+            .amount(items.getAmount())
+            .amountWithoutTax(items.getAmountWithoutTax())
+            .paidAmount(payments.getPaidAmount())
             .build();
   }
 
@@ -198,16 +204,18 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     private OrderTotal totals;
     private OrderStateEnum orderState;
     private Map<String, Object> attributes;
+    private Currency currency;
     private Metadata metadata;
 
     private Builder()
     {
       this.orderId = null;
-      this.items = new OrderItems();
-      this.payments = new OrderPayments();
-      this.totals = OrderTotal.newBuilder().build();
+      this.items = null;
+      this.payments = null;
+      this.totals = null;
       this.orderState = OrderStateEnum.BASKET;
       this.attributes = new HashMap<>();
+      this.currency = null;
       this.metadata = Metadata.newBuilder().build();
     }
 
@@ -247,6 +255,12 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       return this;
     }
 
+    public Builder currency(Currency currency)
+    {
+      this.currency = Objects.requireNonNull(currency);
+      return this;
+    }
+
     public Builder metadata(Metadata metadata)
     {
       this.metadata = Objects.requireNonNull(metadata);
@@ -255,6 +269,20 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
     public Order build()
     {
+      Objects.requireNonNull(currency);
+
+      if (this.items == null)
+      {
+        this.items = new OrderItems(currency);
+      }
+
+      if (this.payments == null)
+      {
+        this.payments = new OrderPayments(currency);
+      }
+
+      this.totals = this.totals == null ? OrderTotal.newBuilder().currency(currency).build() : totals.newBuilderFromInstance().currency(currency).build();
+
       return new Order(this);
     }
   }

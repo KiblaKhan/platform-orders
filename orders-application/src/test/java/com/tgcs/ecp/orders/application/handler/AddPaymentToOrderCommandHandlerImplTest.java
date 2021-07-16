@@ -37,6 +37,8 @@ import static org.mockito.Mockito.when;
 
 public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
 {
+  private final Currency currencyEUR = Currency.getInstance("EUR");
+
   @MockBean
   private OrdersRepository repository;
 
@@ -69,9 +71,10 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
     var orderItem = OrderItem.newBuilder()
             .orderItemId("1")
             .catalogItem(catalogItem)
+            .currency(currencyEUR)
             .build();
 
-    var orderItems = new OrderItems();
+    var orderItems = new OrderItems(currencyEUR);
 
     orderItems.addOrderItem(orderItem);
 
@@ -79,6 +82,7 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
                             .orderId(orderId)
                             .items(orderItems)
                             .metadata(Metadata.newBuilder().build())
+                            .currency(currencyEUR)
                             .build();
 
     var tender = Tender.newBuilder()
@@ -102,7 +106,7 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
             .authorizedAmount(authorizedAmount)
             .build();
 
-    OrderPayments orderPayments = new OrderPayments();
+    OrderPayments orderPayments = new OrderPayments(currencyEUR);
     orderPayments.addPayment(orderPayment);
 
     var order2 = Order.newBuilder()
@@ -110,6 +114,7 @@ public class AddPaymentToOrderCommandHandlerImplTest extends BaseHandlerTest
             .items(orderItems)
             .metadata(Metadata.newBuilder().entityVersion(2).build())
             .payments(orderPayments)
+            .currency(currencyEUR)
             .build();
 
     when(repository.findById(any(), anyInt())).thenReturn(Optional.of(order));

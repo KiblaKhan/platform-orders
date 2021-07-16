@@ -3,11 +3,13 @@ package com.tgcs.ecp.orders.application.handler;
 import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.orders.api.command.SubmitOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
+import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
+import java.util.Currency;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -20,6 +22,8 @@ import static org.mockito.Mockito.when;
 
 public class SubmitOrderCommandHandlerImplTest extends BaseHandlerTest
 {
+  private final Currency currencyEUR = Currency.getInstance("EUR");
+
   @MockBean
   private OrdersRepository repository;
 
@@ -44,7 +48,7 @@ public class SubmitOrderCommandHandlerImplTest extends BaseHandlerTest
   {
     String orderId = "123";
 
-    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).build()));
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).currency(currencyEUR).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = SubmitOrderCommand.builder()

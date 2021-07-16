@@ -29,6 +29,8 @@ import static org.mockito.Mockito.when;
 @ExtendWith(SpringExtension.class)
 public class OrderItemFactoryImplTest
 {
+  private final Currency currencyEUR = Currency.getInstance("EUR");
+
   @MockBean
   private ItemService itemService;
 
@@ -57,7 +59,7 @@ public class OrderItemFactoryImplTest
 
     when(stringIdGenerator.generateId()).thenReturn("123");
 
-    OrderItem orderItem = orderItemFactory.create(catalogItem, quantity, "", EntryMethodEnum.MANUAL, inputAttributes);
+    OrderItem orderItem = orderItemFactory.create(catalogItem, quantity, "", EntryMethodEnum.MANUAL, currencyEUR, inputAttributes);
     assertNotNull(orderItem);
     assertEquals(orderItemId, orderItem.getId());
     assertEquals(itemId, orderItem.getItem().getId().getValue());
@@ -71,7 +73,7 @@ public class OrderItemFactoryImplTest
     OrderItemId orderItemId = new OrderItemId("123");
     String itemId = "1";
     BigDecimal quantity = BigDecimal.ONE;
-    CurrencyAmount amount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ONE);
+    CurrencyAmount amount = new CurrencyAmount(currencyEUR, BigDecimal.ONE);
     OrderItemInputAttributes inputAttributes = new OrderItemInputAttributes(new HashMap<>());
 
     CatalogItem catalogItem = CatalogItem.newBuilder()
@@ -81,7 +83,8 @@ public class OrderItemFactoryImplTest
 
     when(stringIdGenerator.generateId()).thenReturn("123");
 
-    OrderItem orderItem = orderItemFactory.create(catalogItem, quantity, itemId, EntryMethodEnum.MANUAL, inputAttributes);
+    OrderItem orderItem = orderItemFactory.create(catalogItem, quantity, itemId, EntryMethodEnum.MANUAL, currencyEUR,
+            inputAttributes);
     assertNotNull(orderItem);
     assertEquals(orderItemId, orderItem.getId());
     assertEquals(itemId, orderItem.getItem().getId().getValue());
@@ -97,7 +100,7 @@ public class OrderItemFactoryImplTest
   {
     String itemId = "1";
     BigDecimal quantity = BigDecimal.ONE;
-    CurrencyAmount amount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ONE);
+    CurrencyAmount amount = new CurrencyAmount(currencyEUR, BigDecimal.ONE);
     OrderItemInputAttributes inputAttributes = new OrderItemInputAttributes(new HashMap<>());
 
     CatalogItem catalogItem = CatalogItem.newBuilder()
@@ -105,6 +108,7 @@ public class OrderItemFactoryImplTest
             .unitPrice(amount)
             .build();
 
-    assertThrows(NullPointerException.class, () -> orderItemFactory.create(catalogItem, quantity, itemId, null, inputAttributes));
+    assertThrows(NullPointerException.class, () -> orderItemFactory.create(catalogItem, quantity, itemId, null,
+            currencyEUR, inputAttributes));
   }
 }

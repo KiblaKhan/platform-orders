@@ -18,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @ExtendWith(SpringExtension.class)
 public class OrderItemInputAttributesTest
 {
+  private final Currency currencyEUR = Currency.getInstance("EUR");
 
   @Test
   public void OrderItemInputAttributesTestOkay()
@@ -64,7 +65,7 @@ public class OrderItemInputAttributesTest
     var key = "unitPrice";
     var value = "6.66";
 
-    var currency = new CurrencyAmount(Currency.getInstance("EUR"), new BigDecimal(value));
+    var currency = new CurrencyAmount(currencyEUR, new BigDecimal(value));
 
     var inputAttributesMap = new HashMap<String, String>();
 
@@ -73,7 +74,7 @@ public class OrderItemInputAttributesTest
     var orderItemInputAttributes = new OrderItemInputAttributes(inputAttributesMap);
     assertNotNull(orderItemInputAttributes);
 
-    assertEquals(currency, orderItemInputAttributes.getCurrencyAmount(key));
+    assertEquals(currency, orderItemInputAttributes.getCurrencyAmount(key, currencyEUR));
 
   }
 

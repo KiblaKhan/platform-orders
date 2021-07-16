@@ -19,15 +19,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(SpringExtension.class)
 public class OrderPaymentsTest
 {
+  private final Currency currencyEUR = Currency.getInstance("EUR");
+  
   @Test
   public void isOverAmountTest()
   {
     var amount = BigDecimal.valueOf(66);
     var paymentId = "123";
-    var authAmount = new CurrencyAmount(Currency.getInstance("EUR"), amount);
+    var authAmount = new CurrencyAmount(currencyEUR, amount);
 
-    var payments = new OrderPayments();
-    var paymentEmpty = new OrderPayments();
+    var payments = new OrderPayments(currencyEUR);
+    var paymentEmpty = new OrderPayments(currencyEUR);
 
     var payment = OrderPayment.newBuilder()
             .orderPaymentId(paymentId)
@@ -47,14 +49,14 @@ public class OrderPaymentsTest
   {
     var paymentId = "123";
     var amount = BigDecimal.valueOf(66);
-    var authAmount = new CurrencyAmount(Currency.getInstance("EUR"), amount);
+    var authAmount = new CurrencyAmount(currencyEUR, amount);
 
     var payment = OrderPayment.newBuilder()
             .orderPaymentId(paymentId)
             .authorizedAmount(authAmount)
             .build();
 
-    var payments = new OrderPayments();
+    var payments = new OrderPayments(currencyEUR);
 
     payments.addPayment(payment);
 
@@ -67,7 +69,7 @@ public class OrderPaymentsTest
   {
     OrderPayment payment = null;
 
-    var payments = new OrderPayments();
+    var payments = new OrderPayments(currencyEUR);
 
     assertThrows(NullPointerException.class, () -> payments.addPayment(payment));
 
@@ -79,14 +81,14 @@ public class OrderPaymentsTest
     var paymentId = "123";
     var fakePaymentId = "456";
     var amount = BigDecimal.valueOf(66);
-    var authAmount = new CurrencyAmount(Currency.getInstance("EUR"), amount);
+    var authAmount = new CurrencyAmount(currencyEUR, amount);
 
     var payment = OrderPayment.newBuilder()
             .orderPaymentId(paymentId)
             .authorizedAmount(authAmount)
             .build();
 
-    var payments = new OrderPayments();
+    var payments = new OrderPayments(currencyEUR);
 
     payments.addPayment(payment);
 
@@ -100,9 +102,9 @@ public class OrderPaymentsTest
   {
     var paymentId = "123";
     var amount = BigDecimal.valueOf(66);
-    var authAmount = new CurrencyAmount(Currency.getInstance("EUR"), amount);
+    var authAmount = new CurrencyAmount(currencyEUR, amount);
 
-    var payments = new OrderPayments();
+    var payments = new OrderPayments(currencyEUR);
 
     var payment = OrderPayment.newBuilder()
             .orderPaymentId(paymentId)
@@ -121,17 +123,17 @@ public class OrderPaymentsTest
   {
     var paymentId = "123";
     var amount = BigDecimal.valueOf(66);
-    var authAmount = new CurrencyAmount(Currency.getInstance("EUR"), amount);
+    var authAmount = new CurrencyAmount(currencyEUR, amount);
 
     var secondPaymentId = "456";
     var secondAmount = BigDecimal.valueOf(34);
-    var secondAuthAmount = new CurrencyAmount(Currency.getInstance("EUR"), secondAmount);
+    var secondAuthAmount = new CurrencyAmount(currencyEUR, secondAmount);
 
     var thirdPaymentId = "789";
     var thirdAmount = BigDecimal.TEN;
-    var thidAuthAmount = new CurrencyAmount(Currency.getInstance("EUR"), thirdAmount);
+    var thidAuthAmount = new CurrencyAmount(currencyEUR, thirdAmount);
 
-    var payments = new OrderPayments();
+    var payments = new OrderPayments(currencyEUR);
 
     var payment = OrderPayment.newBuilder()
             .orderPaymentId(paymentId)
@@ -155,7 +157,7 @@ public class OrderPaymentsTest
 
     payments.addPayment(payment3);
 
-    assertEquals(BigDecimal.valueOf(100), payments.getPaidAmount());
+    assertEquals(BigDecimal.valueOf(100), payments.getPaidAmount().getAmount());
     assertEquals(3, payments.getPaymentsCount());
     assertEquals(2, payments.getActivePaymentsCount());
     assertTrue(payments.getActivePayments().contains(payment));

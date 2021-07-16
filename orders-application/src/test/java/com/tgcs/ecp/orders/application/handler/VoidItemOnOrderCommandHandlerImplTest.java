@@ -8,12 +8,14 @@ import com.tgcs.ecp.orders.api.command.VoidItemOnOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
+import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
 import java.math.BigDecimal;
+import java.util.Currency;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -29,6 +31,8 @@ import static org.mockito.Mockito.when;
 
 public class VoidItemOnOrderCommandHandlerImplTest extends BaseHandlerTest
 {
+  private final Currency currencyEUR = Currency.getInstance("EUR");
+
   @MockBean
   private OrdersRepository repository;
 
@@ -67,12 +71,15 @@ public class VoidItemOnOrderCommandHandlerImplTest extends BaseHandlerTest
             .orderItemId(itemId)
             .catalogItem(catalogItem)
             .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
             .build();
 
-    OrderItems orderItemList = new OrderItems();
+    OrderItems orderItemList = new OrderItems(currencyEUR);
     orderItemList.addOrderItem(orderItem);
 
-    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).items(orderItemList).build()));
+    when(repository.findById(any(), anyInt())).thenReturn(
+            Optional.of(
+                    Order.newBuilder().orderId(orderId).items(orderItemList).currency(currencyEUR).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = VoidItemOnOrderCommand.builder()
@@ -124,6 +131,7 @@ public class VoidItemOnOrderCommandHandlerImplTest extends BaseHandlerTest
             .orderItemId(itemId1)
             .catalogItem(catalogItem1)
             .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
             .build();
 
     OrderItem orderItem2 = OrderItem.newBuilder()
@@ -131,6 +139,7 @@ public class VoidItemOnOrderCommandHandlerImplTest extends BaseHandlerTest
             .parentOrderItemId(itemId1)
             .catalogItem(catalogItem2)
             .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
             .build();
 
     OrderItem orderItem3 = OrderItem.newBuilder()
@@ -138,14 +147,15 @@ public class VoidItemOnOrderCommandHandlerImplTest extends BaseHandlerTest
             .parentOrderItemId(itemId2)
             .catalogItem(catalogItem3)
             .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
             .build();
 
-    OrderItems orderItemList = new OrderItems();
+    OrderItems orderItemList = new OrderItems(currencyEUR);
     orderItemList.addOrderItem(orderItem1);
     orderItemList.addOrderItem(orderItem2);
     orderItemList.addOrderItem(orderItem3);
 
-    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).items(orderItemList).build()));
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).items(orderItemList).currency(currencyEUR).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = VoidItemOnOrderCommand.builder()
@@ -194,6 +204,7 @@ public class VoidItemOnOrderCommandHandlerImplTest extends BaseHandlerTest
             .orderItemId(itemId1)
             .catalogItem(catalogItem1)
             .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
             .build();
 
     OrderItem orderItem2 = OrderItem.newBuilder()
@@ -201,13 +212,14 @@ public class VoidItemOnOrderCommandHandlerImplTest extends BaseHandlerTest
             .parentOrderItemId(itemId1)
             .catalogItem(catalogItem2)
             .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
             .build();
 
-    OrderItems orderItemList = new OrderItems();
+    OrderItems orderItemList = new OrderItems(currencyEUR);
     orderItemList.addOrderItem(orderItem1);
     orderItemList.addOrderItem(orderItem2);
 
-    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).items(orderItemList).build()));
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).items(orderItemList).currency(currencyEUR).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = VoidItemOnOrderCommand.builder()

@@ -31,6 +31,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
   private Map<String, Object> attributes;
   private String entryData;
   private EntryMethodEnum entryMethod;
+  private Currency currency;
 
   private OrderItem(Builder builder)
   {
@@ -46,6 +47,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     attributes = builder.attributes;
     entryData = builder.entryData;
     entryMethod = builder.entryMethod;
+    currency = Objects.requireNonNull(builder.currency);
 
     updateTotals();
   }
@@ -191,6 +193,11 @@ public class OrderItem extends AbstractEntity<OrderItemId>
   {
     return this.parentOrderItemId != null;
   }
+  
+  public Currency getCurrency()
+  {
+    return currency;
+  }
 
   public static final class Builder
   {
@@ -206,6 +213,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     private Map<String, Object> attributes;
     private String entryData;
     private EntryMethodEnum entryMethod;
+    private Currency currency;
 
     private Builder()
     {
@@ -214,13 +222,14 @@ public class OrderItem extends AbstractEntity<OrderItemId>
       this.parentOrderItemId = null;
       this.unitPrice = null;
       this.quantity = BigDecimal.ZERO;
-      this.amountWithoutTax = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
-      this.amount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
+      this.amountWithoutTax = null;
+      this.amount = null;
       this.taxes = new ArrayList<>();
       this.voided = false;
       this.attributes = new HashMap<>();
       this.entryData = null;
       this.entryMethod = EntryMethodEnum.SCANNED;
+      this.currency = null;
     }
 
     public Builder orderItemId(String orderItemId)
@@ -244,6 +253,18 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     public Builder unitPrice(CurrencyAmount unitPrice)
     {
       this.unitPrice = unitPrice;
+      return this;
+    }
+
+    public Builder amountWithoutTax(CurrencyAmount amountWithoutTax)
+    {
+      this.amountWithoutTax = Objects.requireNonNull(amountWithoutTax);
+      return this;
+    }
+
+    public Builder amount(CurrencyAmount amount)
+    {
+      this.amount = Objects.requireNonNull(amount);
       return this;
     }
 
@@ -283,11 +304,16 @@ public class OrderItem extends AbstractEntity<OrderItemId>
       return this;
     }
 
+    public Builder currency(Currency currency)
+    {
+      this.currency = Objects.requireNonNull(currency);
+      return this;
+    }
+
     public OrderItem build()
     {
       return new OrderItem(this);
     }
-
   }
 
   protected void updateTotals()
@@ -296,8 +322,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     BigDecimal amount = this.quantity.multiply(this.unitPrice != null ? this.unitPrice.getAmount() : BigDecimal.ZERO);
     BigDecimal amountWithoutTax = amount;
 
-    this.amount = new CurrencyAmount(Currency.getInstance("EUR"), amount);
-    this.amountWithoutTax = new CurrencyAmount(Currency.getInstance("EUR"), amountWithoutTax);
+    this.amount = new CurrencyAmount(currency, amount);
+    this.amountWithoutTax = new CurrencyAmount(currency, amountWithoutTax);
   }
-
 }

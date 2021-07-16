@@ -26,10 +26,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class OrderTest
 {
+  private final Currency currencyEUR = Currency.getInstance("EUR");
+
   @Test
   public void orderConstructorTest()
   {
-    var order = Order.newBuilder().orderId("123").build();
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).build();
     assertEquals("123", order.getId().toString());
     assertNotNull(order.getItems());
     assertNotNull(order.getPayments());
@@ -44,7 +46,7 @@ public class OrderTest
   @Test
   public void addNullOrderItemThrows()
   {
-    var order = Order.newBuilder().orderId("123").build();
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).build();
     assertThrows(NullPointerException.class, () -> order.addOrderItem(null));
   }
 
@@ -54,6 +56,7 @@ public class OrderTest
     var order = Order.newBuilder()
             .orderId("123")
             .orderState(OrderStateEnum.COMPLETED)
+            .currency(currencyEUR)
             .build();
 
     var od = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
@@ -64,7 +67,7 @@ public class OrderTest
   @Test
   public void addSingleOrderItemOkay()
   {
-    var order = Order.newBuilder().orderId("123").build();
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).build();
     var od = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
 
     order.addOrderItem(od);
@@ -82,7 +85,7 @@ public class OrderTest
   @Test
   public void addMultipleOrderItemsOkay()
   {
-    var order = Order.newBuilder().orderId("123").build();
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).build();
     var od1 = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
     var od2 = createDummyOrderItem("n2", BigDecimal.valueOf(0.5), BigDecimal.valueOf(5));
 
@@ -103,7 +106,7 @@ public class OrderTest
   @Test
   public void addSameOrderItemTwiceFails()
   {
-    var order = Order.newBuilder().orderId("123").build();
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).build();
     var od1 = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
     var od2 = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
 
@@ -114,7 +117,7 @@ public class OrderTest
   @Test
   public void addNullOrderPaymentThrows()
   {
-    var order = Order.newBuilder().orderId("123").build();
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).build();
     assertThrows(NullPointerException.class, () -> order.addOrderPayment(null));
   }
 
@@ -124,6 +127,7 @@ public class OrderTest
     var order = Order.newBuilder()
             .orderId("123")
             .orderState(OrderStateEnum.COMPLETED)
+            .currency(currencyEUR)
             .build();
 
     var od = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
@@ -134,7 +138,7 @@ public class OrderTest
   @Test
   public void addSingleOrderPaymentOkay()
   {
-    var order = Order.newBuilder().orderId("123").build();
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).build();
     var od = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
 
     order.addOrderPayment(od);
@@ -150,7 +154,7 @@ public class OrderTest
   @Test
   public void addMultipleOrderPaymentsOkay()
   {
-    var order = Order.newBuilder().orderId("123").build();
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).build();
     var od1 = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
     var od2 = createDummyOrderPayment("n2", BigDecimal.valueOf(2), "t2");
 
@@ -167,7 +171,7 @@ public class OrderTest
   @Test
   public void addSameOrderPaymentTwiceFails()
   {
-    var order = Order.newBuilder().orderId("123").build();
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).build();
     var od1 = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
     var od2 = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
 
@@ -178,7 +182,7 @@ public class OrderTest
   @Test
   public void submitOrder()
   {
-    var order = Order.newBuilder().orderId("123").build();
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).build();
 
     var orderItem = createDummyOrderItem("item",BigDecimal.valueOf(5),BigDecimal.valueOf(2));
     order.addOrderItem(orderItem);
@@ -195,14 +199,16 @@ public class OrderTest
   public void submitOrderNotPaid()
   {
     var orderPayment = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
-    var orderPayments = new OrderPayments();
+    var orderPayments = new OrderPayments(currencyEUR);
     orderPayments.addPayment(orderPayment);
     var order = Order.newBuilder()
             .orderId("123")
+            .currency(currencyEUR)
             .payments(orderPayments)
             .totals(OrderTotal.newBuilder()
-                    .amount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
-                    .paidAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(9)))
+                    .currency(currencyEUR)
+                    .amount(new CurrencyAmount(currencyEUR, BigDecimal.TEN))
+                    .paidAmount(new CurrencyAmount(currencyEUR, BigDecimal.valueOf(9)))
                     .build())
             .build();
 
@@ -212,7 +218,7 @@ public class OrderTest
   @Test
   public void submitOrderAlreadyFinalized()
   {
-    var order = Order.newBuilder().orderId("123").orderState(OrderStateEnum.COMPLETED).build();
+    var order = Order.newBuilder().orderId("123").orderState(OrderStateEnum.COMPLETED).currency(currencyEUR).build();
     assertThrows(EcpException.class, order::submitOrder);
   }
 
@@ -228,11 +234,12 @@ public class OrderTest
   @Test
   public void setItems()
   {
-    var items = new OrderItems();
+    var items = new OrderItems(currencyEUR);
 
     var order = Order.newBuilder()
             .orderId("123")
             .items(items)
+            .currency(currencyEUR)
             .build();
 
     assertEquals(items, order.getItems());
@@ -249,8 +256,8 @@ public class OrderTest
   @Test
   public void setPayments()
   {
-    var payments = new OrderPayments();
-    var order = Order.newBuilder().orderId("123").payments(payments).build();
+    var payments = new OrderPayments(currencyEUR);
+    var order = Order.newBuilder().orderId("123").payments(payments).currency(currencyEUR).build();
 
     assertEquals(payments, order.getPayments());
   }
@@ -270,6 +277,7 @@ public class OrderTest
     var order = Order.newBuilder()
             .orderId("123")
             .metadata(metadata)
+            .currency(currencyEUR)
             .build();
 
     assertEquals(metadata, order.getMetadata());
@@ -287,10 +295,11 @@ public class OrderTest
   @Test
   public void setTotals()
   {
-    var totals = OrderTotal.newBuilder().build();
+    var totals = OrderTotal.newBuilder().currency(currencyEUR).build();
     var order = Order.newBuilder()
             .orderId("123")
             .totals(totals)
+            .currency(currencyEUR)
             .build();
 
     assertEquals(totals, order.getTotals());
@@ -311,7 +320,9 @@ public class OrderTest
     var map = new HashMap<String, Object>();
     var order = Order.newBuilder()
             .orderId("123")
-            .attributes(map).build();
+            .attributes(map)
+            .currency(currencyEUR)
+            .build();
 
     assertEquals(map, order.getAttributes());
   }
@@ -331,6 +342,7 @@ public class OrderTest
     var order = Order.newBuilder()
             .orderId("123")
             .orderState(OrderStateEnum.SUBMITTED)
+            .currency(currencyEUR)
             .build();
 
     assertEquals(OrderStateEnum.SUBMITTED, order.getOrderState());
@@ -344,6 +356,7 @@ public class OrderTest
     var order = Order.newBuilder()
             .orderId("123")
             .orderState(OrderStateEnum.COMPLETED)
+            .currency(currencyEUR)
             .build();
 
     var item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.valueOf(2));
@@ -359,6 +372,7 @@ public class OrderTest
     var order = Order.newBuilder()
             .orderId("123")
             .orderState(OrderStateEnum.BASKET)
+            .currency(currencyEUR)
             .build();
 
     var item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
@@ -384,15 +398,17 @@ public class OrderTest
             .orderItemId("444")
             .catalogItem(CatalogItem.newBuilder().catalogItemId("1").quantityChangeAllowed(true).build())
             .voided(false)
+            .currency(currencyEUR)
             .build();
 
-    var items = new OrderItems();
+    var items = new OrderItems(currencyEUR);
     items.addOrderItem(orderItem);
 
     var order = Order.newBuilder()
             .orderId("123")
             .orderState(OrderStateEnum.COMPLETED)
             .items(items)
+            .currency(currencyEUR)
             .build();
 
     assertThrows(EcpException.class, () -> order.changeItemQuantity(orderItemId, BigDecimal.ONE));
@@ -406,6 +422,7 @@ public class OrderTest
     var order = Order.newBuilder()
             .orderId("123")
             .orderState(OrderStateEnum.BASKET)
+            .currency(currencyEUR)
             .build();
 
     var item = createDummyOrderItem("n1", BigDecimal.ONE, BigDecimal.ONE);
@@ -430,9 +447,10 @@ public class OrderTest
     return OrderItem.newBuilder()
             .orderItemId(orderItemId)
             .catalogItem(CatalogItem.newBuilder().catalogItemId("item").quantityChangeAllowed(true).build())
-            .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), unitPrice))
+            .unitPrice(new CurrencyAmount(currencyEUR, unitPrice))
             .quantity(quantity)
             .voided(voided)
+            .currency(currencyEUR)
             .build();
   }
 
@@ -440,7 +458,7 @@ public class OrderTest
   {
     return OrderPayment.newBuilder()
             .orderPaymentId(orderPaymentId)
-            .authorizedAmount(new CurrencyAmount(Currency.getInstance("EUR"), authorizedAmount))
+            .authorizedAmount(new CurrencyAmount(currencyEUR, authorizedAmount))
             .tender(Tender.newBuilder().tenderId(tenderId).build())
             .build();
   }

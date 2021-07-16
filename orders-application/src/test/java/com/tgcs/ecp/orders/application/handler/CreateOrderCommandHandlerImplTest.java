@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
+import java.util.Currency;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
@@ -14,6 +16,8 @@ import static org.mockito.Mockito.when;
 
 public class CreateOrderCommandHandlerImplTest extends BaseHandlerTest
 {
+  private final Currency currencyEUR = Currency.getInstance("EUR");
+
   @MockBean
   private OrdersRepository repository;
 
@@ -23,11 +27,12 @@ public class CreateOrderCommandHandlerImplTest extends BaseHandlerTest
   @Test
   public void createOrderTest()
   {
-    Order order = Order.newBuilder().orderId("123").build();
+    Order order = Order.newBuilder().orderId("123").currency(currencyEUR).build();
     when(repository.save(any())).thenReturn(order);
 
     var request = CreateOrderCommand
         .builder()
+        .currencyCode(currencyEUR.getCurrencyCode())
         .build();
 
     var response = handler.execute(request);
@@ -36,6 +41,6 @@ public class CreateOrderCommandHandlerImplTest extends BaseHandlerTest
     var orderDto = response.getOrderDto();
     assertNotNull(orderDto);
     assertEquals("123", orderDto.getOrderId());
+    assertEquals(currencyEUR.getCurrencyCode(), order.getCurrency().getCurrencyCode());
   }
-
 }

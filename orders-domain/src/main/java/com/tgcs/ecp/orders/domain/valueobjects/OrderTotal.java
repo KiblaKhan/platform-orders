@@ -18,9 +18,11 @@ public final class OrderTotal
   private final CurrencyAmount changeDue;
   private final int itemCount;
   private final List<Tax> taxes;
+  private final Currency currency;
 
   private OrderTotal(Builder builder)
   {
+    currency = builder.currency;
     discountAmount = builder.discountAmount;
     amountWithoutTax = builder.amountWithoutTax;
     amount = builder.amount;
@@ -75,6 +77,11 @@ public final class OrderTotal
     return Collections.unmodifiableList(taxes);
   }
 
+  public Currency getCurrency()
+  {
+    return currency;
+  }
+
   @Override
   public boolean equals(Object o)
   {
@@ -94,7 +101,8 @@ public final class OrderTotal
         Objects.equals(this.paidAmount, totals.paidAmount) &&
         Objects.equals(this.changeDue, totals.changeDue) &&
         Objects.equals(this.itemCount, totals.itemCount) &&
-        Objects.equals(this.taxes, totals.taxes);
+        Objects.equals(this.taxes, totals.taxes) &&
+        Objects.equals(this.currency, totals.currency);
   }
 
   @Override
@@ -112,16 +120,18 @@ public final class OrderTotal
     private CurrencyAmount changeDue;
     private int itemCount;
     private List<Tax> taxes;
+    private Currency currency;
 
     private Builder()
     {
-      this.discountAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
-      this.amountWithoutTax = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
-      this.amount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
-      this.paidAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
-      this.changeDue = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
+      this.discountAmount = null;
+      this.amountWithoutTax = null;
+      this.amount = null;
+      this.paidAmount = null;
+      this.changeDue = null;
       this.itemCount = 0;
       this.taxes = new ArrayList<>();
+      this.currency = null;
     }
 
     private Builder(OrderTotal oldTotals)
@@ -133,6 +143,7 @@ public final class OrderTotal
       this.changeDue = oldTotals.getChangeDue();
       this.itemCount = oldTotals.getItemCount();
       this.taxes = oldTotals.getTaxes();
+      this.currency = oldTotals.getCurrency();
     }
 
     public Builder discountAmount(CurrencyAmount discountAmount)
@@ -150,15 +161,20 @@ public final class OrderTotal
     public Builder amount(CurrencyAmount amount)
     {
       this.amount = Objects.requireNonNull(amount);
-      this.changeDue = new CurrencyAmount(Currency.getInstance("EUR"), this.paidAmount.getAmount().subtract(this.amount.getAmount()));
       return this;
     }
 
     public Builder paidAmount(CurrencyAmount paidAmount)
     {
       this.paidAmount = Objects.requireNonNull(paidAmount);
-      this.changeDue = new CurrencyAmount(Currency.getInstance("EUR"), this.paidAmount.getAmount().subtract(this.amount.getAmount()));
       return this;
+    }
+
+    private void updateChangeDue()
+    {
+      Objects.requireNonNull(this.paidAmount);
+      Objects.requireNonNull(this.amount);
+      this.changeDue = this.paidAmount.subtract(this.amount);
     }
 
     public Builder itemCount(int itemCount)
@@ -173,11 +189,25 @@ public final class OrderTotal
       return this;
     }
 
+    public Builder currency(Currency currency)
+    {
+      this.currency = Objects.requireNonNull(currency);
+      return this;
+    }
+
     public OrderTotal build()
     {
+      Objects.requireNonNull(this.currency);
+
+      this.amount = new CurrencyAmount(this.currency, this.amount == null ? BigDecimal.ZERO : this.amount.getAmount());
+      this.paidAmount = new CurrencyAmount(this.currency, this.paidAmount == null ? BigDecimal.ZERO : this.paidAmount.getAmount());
+      this.changeDue = new CurrencyAmount(this.currency, this.changeDue == null ? BigDecimal.ZERO : this.changeDue.getAmount());
+      this.discountAmount = new CurrencyAmount(this.currency, this.discountAmount == null ? BigDecimal.ZERO : this.discountAmount.getAmount());
+      this.amountWithoutTax = new CurrencyAmount(this.currency, this.amountWithoutTax == null ? BigDecimal.ZERO : this.amountWithoutTax.getAmount());
+
+      updateChangeDue();
+
       return new OrderTotal(this);
     }
   }
-
-
 }

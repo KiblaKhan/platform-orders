@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
+import java.util.Currency;
 import java.util.Objects;
 
 public class OrderItemFactoryImpl implements OrderItemFactory
@@ -24,7 +25,8 @@ public class OrderItemFactoryImpl implements OrderItemFactory
   }
 
   @Override
-  public OrderItem create(CatalogItem item, BigDecimal quantity, String skuId, EntryMethodEnum entryMethod, OrderItemInputAttributes inputAttributes)
+  public OrderItem create(CatalogItem item, BigDecimal quantity, String skuId, EntryMethodEnum entryMethod,
+                          Currency currency, OrderItemInputAttributes inputAttributes)
   {
     var orderItemId = this.stringIdGenerator.generateId();
 
@@ -32,7 +34,7 @@ public class OrderItemFactoryImpl implements OrderItemFactory
 
     if (inputAttributes.hasInputKey(OrderItemInputAttributes.InputAttributesKeys.UNIT_PRICE.getValue()))
     {
-      unitPrice = inputAttributes.getCurrencyAmount(OrderItemInputAttributes.InputAttributesKeys.UNIT_PRICE.getValue());
+      unitPrice = inputAttributes.getCurrencyAmount(OrderItemInputAttributes.InputAttributesKeys.UNIT_PRICE.getValue(), currency);
     }
     else
     {
@@ -46,6 +48,7 @@ public class OrderItemFactoryImpl implements OrderItemFactory
             .unitPrice(unitPrice)
             .entryData((skuId != null && !skuId.isEmpty()) ? skuId : item.getId().getValue())
             .entryMethod(Objects.requireNonNull(entryMethod))
+            .currency(currency)
             .build();
   }
 }

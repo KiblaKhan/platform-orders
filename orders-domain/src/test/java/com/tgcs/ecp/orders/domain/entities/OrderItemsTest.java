@@ -20,18 +20,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class OrderItemsTest
 {
-
+  private final Currency currencyEUR = Currency.getInstance("EUR");
+  
   @Test
   public void getItemsListTest()
   {
     var itemId = "123";
-    var items = new OrderItems();
+    var items = new OrderItems(currencyEUR);
 
     var catalogItem = CatalogItem.newBuilder().catalogItemId("item").build();
 
     var orderItem = OrderItem.newBuilder()
             .orderItemId(itemId)
             .catalogItem(catalogItem)
+            .currency(currencyEUR)
             .build();
 
     items.addOrderItem(orderItem);
@@ -50,10 +52,10 @@ public class OrderItemsTest
 
     var catalogItem = CatalogItem.newBuilder().catalogItemId("item").build();
 
-    var orderItem1 = OrderItem.newBuilder().orderItemId(orderItemId1).catalogItem(catalogItem).quantity(BigDecimal.ONE).build();
-    var orderItem2 = OrderItem.newBuilder().orderItemId(orderItemId2).catalogItem(catalogItem).quantity(BigDecimal.valueOf(2)).voided(true).build();
+    var orderItem1 = OrderItem.newBuilder().orderItemId(orderItemId1).catalogItem(catalogItem).quantity(BigDecimal.ONE).currency(currencyEUR).build();
+    var orderItem2 = OrderItem.newBuilder().orderItemId(orderItemId2).catalogItem(catalogItem).quantity(BigDecimal.valueOf(2)).voided(true).currency(currencyEUR).build();
 
-    var items = new OrderItems();
+    var items = new OrderItems(currencyEUR);
 
     items.addOrderItem(orderItem1);
     items.addOrderItem(orderItem2);
@@ -71,10 +73,10 @@ public class OrderItemsTest
 
     var catalogItem = CatalogItem.newBuilder().catalogItemId("item").build();
 
-    var orderItem1 = OrderItem.newBuilder().orderItemId(orderItemId1).catalogItem(catalogItem).build();
-    var orderItem2 = OrderItem.newBuilder().orderItemId(orderItemId2).catalogItem(catalogItem).voided(true).build();
+    var orderItem1 = OrderItem.newBuilder().orderItemId(orderItemId1).catalogItem(catalogItem).currency(currencyEUR).build();
+    var orderItem2 = OrderItem.newBuilder().orderItemId(orderItemId2).catalogItem(catalogItem).voided(true).currency(currencyEUR).build();
 
-    var items = new OrderItems();
+    var items = new OrderItems(currencyEUR);
 
     items.addOrderItem(orderItem1);
     items.addOrderItem(orderItem2);
@@ -102,19 +104,25 @@ public class OrderItemsTest
     var orderItem1 = OrderItem.newBuilder()
             .orderItemId(itemId1)
             .catalogItem(catalogItem1)
-            .quantity(BigDecimal.ONE).build();
+            .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
+            .build();
     var orderItem2 = OrderItem.newBuilder()
             .orderItemId(itemId2)
             .parentOrderItemId(itemId1)
             .catalogItem(catalogItem2)
-            .quantity(BigDecimal.ONE).build();
+            .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
+            .build();
     var orderItem3 = OrderItem.newBuilder()
             .orderItemId(itemId3)
             .parentOrderItemId(itemId2)
             .catalogItem(catalogItem3)
-            .quantity(BigDecimal.ONE).build();
+            .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
+            .build();
 
-    OrderItems orderItemList = new OrderItems();
+    OrderItems orderItemList = new OrderItems(currencyEUR);
     orderItemList.addOrderItem(orderItem1);
     orderItemList.addOrderItem(orderItem2);
     orderItemList.addOrderItem(orderItem3);
@@ -130,8 +138,8 @@ public class OrderItemsTest
     var orderItemId = "123";
     var catalogItem = CatalogItem.newBuilder().catalogItemId("item").build();
 
-    var orderItem = OrderItem.newBuilder().orderItemId(orderItemId).catalogItem(catalogItem).build();
-    var items = new OrderItems();
+    var orderItem = OrderItem.newBuilder().orderItemId(orderItemId).catalogItem(catalogItem).currency(currencyEUR).build();
+    var items = new OrderItems(currencyEUR);
     items.addOrderItem(orderItem);
 
     assertNotNull(items);
@@ -150,32 +158,34 @@ public class OrderItemsTest
     var orderItem = OrderItem.newBuilder()
             .orderItemId(orderItemId)
             .catalogItem(catalogItem)
-            .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
+            .unitPrice(new CurrencyAmount(currencyEUR, BigDecimal.TEN))
             .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
             .build();
 
     var orderItemId2 = "123";
     var orderItem2 = OrderItem.newBuilder()
             .orderItemId(orderItemId2)
             .catalogItem(catalogItem)
-            .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(5)))
+            .unitPrice(new CurrencyAmount(currencyEUR, BigDecimal.valueOf(5)))
             .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
             .build();
 
-    var items = new OrderItems();
+    var items = new OrderItems(currencyEUR);
     items.addOrderItem(orderItem);
     items.addOrderItem(orderItem2);
 
     assertNotNull(items);
 
-    assertEquals(BigDecimal.valueOf(15), items.getAmount());
-    assertEquals(BigDecimal.valueOf(15), items.getAmountWithoutTax());
+    assertEquals(BigDecimal.valueOf(15), items.getAmount().getAmount());
+    assertEquals(BigDecimal.valueOf(15), items.getAmountWithoutTax().getAmount());
   }
 
   @Test
   public void voidItemNullTest()
   {
-    var items = new OrderItems();
+    var items = new OrderItems(currencyEUR);
 
     assertThrows(NullPointerException.class, () -> items.voidOrderItem(null));
   }
@@ -185,7 +195,7 @@ public class OrderItemsTest
   {
     var orderItemId = "444";
 
-    var items = new OrderItems();
+    var items = new OrderItems(currencyEUR);
 
     assertThrows(UnknownOrderItemException.class, () -> items.voidOrderItem(new OrderItemId(orderItemId)));
   }
@@ -199,12 +209,13 @@ public class OrderItemsTest
 
     var orderItem = OrderItem.newBuilder()
             .orderItemId(orderItemId)
-            .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
+            .unitPrice(new CurrencyAmount(currencyEUR, BigDecimal.TEN))
             .catalogItem(catalogItem)
             .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
             .build();
 
-    var items = new OrderItems();
+    var items = new OrderItems(currencyEUR);
     items.addOrderItem(orderItem);
 
     assertNotNull(items.getItemById(new OrderItemId(orderItemId)).get());
@@ -231,19 +242,25 @@ public class OrderItemsTest
     var orderItem1 = OrderItem.newBuilder()
             .orderItemId(itemId1)
             .catalogItem(catalogItem1)
-            .quantity(BigDecimal.ONE).build();
+            .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
+            .build();
     var orderItem2 = OrderItem.newBuilder()
             .orderItemId(itemId2)
             .parentOrderItemId(itemId1)
             .catalogItem(catalogItem2)
-            .quantity(BigDecimal.ONE).build();
+            .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
+            .build();
     var orderItem3 = OrderItem.newBuilder()
             .orderItemId(itemId3)
             .parentOrderItemId(itemId2)
             .catalogItem(catalogItem3)
-            .quantity(BigDecimal.ONE).build();
+            .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
+            .build();
 
-    OrderItems orderItemList = new OrderItems();
+    OrderItems orderItemList = new OrderItems(currencyEUR);
     orderItemList.addOrderItem(orderItem1);
     orderItemList.addOrderItem(orderItem2);
     orderItemList.addOrderItem(orderItem3);
@@ -257,7 +274,7 @@ public class OrderItemsTest
   @Test
   public void changeItemQuantityNullParametersTest()
   {
-    var items = new OrderItems();
+    var items = new OrderItems(currencyEUR);
 
     var orderItemId = new OrderItemId("123");
 
@@ -271,7 +288,7 @@ public class OrderItemsTest
   {
     var orderItemId = new OrderItemId("444");
 
-    var items = new OrderItems();
+    var items = new OrderItems(currencyEUR);
 
     assertThrows(UnknownOrderItemException.class, () -> items.changeItemQuantity(orderItemId, BigDecimal.TEN));
   }
@@ -285,9 +302,10 @@ public class OrderItemsTest
             .catalogItem(CatalogItem.newBuilder().catalogItemId("456").quantityChangeAllowed(true).build())
             .orderItemId(orderItemId)
             .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
             .build();
 
-    var items = new OrderItems();
+    var items = new OrderItems(currencyEUR);
     items.addOrderItem(orderItem);
     assertEquals(BigDecimal.ONE, items.getItems().get(0).getQuantity());
 
@@ -312,19 +330,25 @@ public class OrderItemsTest
     var orderItem1 = OrderItem.newBuilder()
             .orderItemId(itemId1)
             .catalogItem(catalogItem1)
-            .quantity(BigDecimal.ONE).build();
+            .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
+            .build();
     var orderItem2 = OrderItem.newBuilder()
             .orderItemId(itemId2)
             .parentOrderItemId(itemId1)
             .catalogItem(catalogItem2)
-            .quantity(BigDecimal.ONE).build();
+            .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
+            .build();
     var orderItem3 = OrderItem.newBuilder()
             .orderItemId(itemId3)
             .parentOrderItemId(itemId2)
             .catalogItem(catalogItem3)
-            .quantity(BigDecimal.ONE).build();
+            .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
+            .build();
 
-    OrderItems orderItemList = new OrderItems();
+    OrderItems orderItemList = new OrderItems(currencyEUR);
     orderItemList.addOrderItem(orderItem1);
     orderItemList.addOrderItem(orderItem2);
     orderItemList.addOrderItem(orderItem3);
@@ -360,10 +384,10 @@ public class OrderItemsTest
             .catalogItemId(catalogItemId2)
             .build();
 
-    var orderItem1 = OrderItem.newBuilder().orderItemId(orderItemId1).quantity(BigDecimal.ONE).catalogItem(catalogItem2).build();
-    var orderItem2 = OrderItem.newBuilder().orderItemId(orderItemId2).quantity(BigDecimal.valueOf(2)).catalogItem(catalogItem1).build();
+    var orderItem1 = OrderItem.newBuilder().orderItemId(orderItemId1).quantity(BigDecimal.ONE).catalogItem(catalogItem2).currency(currencyEUR).build();
+    var orderItem2 = OrderItem.newBuilder().orderItemId(orderItemId2).quantity(BigDecimal.valueOf(2)).catalogItem(catalogItem1).currency(currencyEUR).build();
 
-    var items = new OrderItems();
+    var items = new OrderItems(currencyEUR);
 
     items.addOrderItem(orderItem1);
     items.addOrderItem(orderItem2);

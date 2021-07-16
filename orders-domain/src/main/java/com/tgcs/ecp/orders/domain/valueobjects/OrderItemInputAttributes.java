@@ -39,11 +39,11 @@ public class OrderItemInputAttributes
     return inputAttributes.getOrDefault(key, null);
   }
 
-  public CurrencyAmount getCurrencyAmount(String key)
+  public CurrencyAmount getCurrencyAmount(String key, Currency currency)
   {
     Objects.requireNonNull(key);
 
-    return new CurrencyAmount(Currency.getInstance("EUR"),
+    return new CurrencyAmount(currency,
             new BigDecimal(Objects.requireNonNull(this.getInputKey(key))));
   }
 

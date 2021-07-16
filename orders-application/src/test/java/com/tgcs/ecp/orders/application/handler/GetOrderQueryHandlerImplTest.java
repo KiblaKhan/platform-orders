@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 
+import java.util.Currency;
 import java.util.Optional;
 
 import static org.junit.Assert.assertNull;
@@ -20,6 +21,8 @@ import static org.mockito.Mockito.when;
 
 public class GetOrderQueryHandlerImplTest extends BaseHandlerTest
 {
+  private final Currency currencyEUR = Currency.getInstance("EUR");
+
   @MockBean
   private OrdersRepository repository;
 
@@ -30,7 +33,7 @@ public class GetOrderQueryHandlerImplTest extends BaseHandlerTest
   public void orderFoundTest()
   {
     when(repository.findById(any())).thenReturn(
-        Optional.of(Order.newBuilder().orderId("123").build()));
+        Optional.of(Order.newBuilder().orderId("123").currency(currencyEUR).build()));
 
     var request = new GetOrderQuery
         .GetOrderQueryBuilder()

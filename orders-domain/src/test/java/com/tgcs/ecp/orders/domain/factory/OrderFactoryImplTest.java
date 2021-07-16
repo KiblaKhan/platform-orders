@@ -26,11 +26,13 @@ public class OrderFactoryImplTest
   public void createOrderTest()
   {
     var id = "123";
-    when(stringIdGenerator.generateId()).thenReturn("123");
+    var currencyCode = "EUR";
+    when(stringIdGenerator.generateId()).thenReturn(id);
 
-    var order = factory.create();
+    var order = factory.create(currencyCode);
 
     assertNotNull(order);
     assertEquals(id, order.getId().toString());
+    assertEquals(currencyCode, order.getCurrency().getCurrencyCode());
   }
 }

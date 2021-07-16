@@ -9,6 +9,7 @@ import com.tgcs.ecp.orders.text.OrdersText;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Currency;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -17,9 +18,11 @@ import java.util.stream.Collectors;
 public class OrderItems
 {
   private List<OrderItem> itemList;
+  private Currency currency;
 
-  public OrderItems()
+  public OrderItems(Currency currency)
   {
+    this.currency = currency;
     this.itemList = new ArrayList<>();
   }
 
@@ -92,20 +95,18 @@ public class OrderItems
             .anyMatch(i -> i.getId().equals(Objects.requireNonNull(orderItemId)));
   }
 
-  public BigDecimal getAmount()
+  public CurrencyAmount getAmount()
   {
     return getActiveItems().stream()
             .map(OrderItem::getAmount)
-            .map(CurrencyAmount::getAmount)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+            .reduce(new CurrencyAmount(currency, BigDecimal.ZERO), CurrencyAmount::add);
   }
 
-  public BigDecimal getAmountWithoutTax()
+  public CurrencyAmount getAmountWithoutTax()
   {
     return getActiveItems().stream()
             .map(OrderItem::getAmountWithoutTax)
-            .map(CurrencyAmount::getAmount)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+            .reduce(new CurrencyAmount(currency, BigDecimal.ZERO), CurrencyAmount::add);
   }
 
   public void voidOrderItem(OrderItemId orderItemId)

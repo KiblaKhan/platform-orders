@@ -20,6 +20,13 @@ paths:
         - order
       operationId: createOrder
       x-ecp-operation-type: command
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+        description: item add request object
+        required: true
       responses:
         200:
           description: Order created.
@@ -404,6 +411,15 @@ components:
       scheme: bearer
 
   schemas:
+    CreateOrderRequest:
+      type: object
+      required:
+        - currencyCode
+      properties:
+        currencyCode:
+          type: string
+          description: currency code in ISO 4217
+
     AddItemRequest:
       type: object
       required:
@@ -488,6 +504,9 @@ components:
           type: object
           additionalProperties: {}
           description: object to store additional attributes
+        currencyCode:
+          type: string
+          description: currency code in ISO 4217
 
     OrderItem:
       type: object
@@ -530,6 +549,9 @@ components:
           description: SKU or Barcode registered by the operator
         entryMethod:
           $ref: '#/components/schemas/EntryMethod'
+        currencyCode:
+          type: string
+          description: currency code in ISO 4217
 
     OrderPayment:
       type: object
@@ -576,6 +598,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Tax'
+        currencyCode:
+          type: string
+          description: currency code in ISO 4217
 
     Tax:
       type: object

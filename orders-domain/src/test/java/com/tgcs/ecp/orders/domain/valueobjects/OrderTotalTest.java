@@ -19,20 +19,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(SpringExtension.class)
 public class OrderTotalTest
 {
+  private final Currency currencyEUR = Currency.getInstance("EUR");
+  
   @Test
   public void orderTotalTest()
   {
-    var orderTotal = OrderTotal.newBuilder().build();
-    var currencyDefault = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
-    String euro = "EUR";
     String us = "USD";
+
+    var orderTotal = OrderTotal.newBuilder().currency(currencyEUR).build();
+    var currencyDefault = new CurrencyAmount(currencyEUR, BigDecimal.ZERO);
 
     int itemCount = 10;
 
+    var discountAmount = new CurrencyAmount(currencyEUR, BigDecimal.ONE);
 
-    var discountAmount = new CurrencyAmount(Currency.getInstance(euro), BigDecimal.ONE);
-
-    var amount = new CurrencyAmount(Currency.getInstance(euro), BigDecimal.TEN);
+    var amount = new CurrencyAmount(currencyEUR, BigDecimal.TEN);
 
     assertNotNull(orderTotal);
     assertEquals(currencyDefault, orderTotal.getDiscountAmount());
@@ -55,6 +56,7 @@ public class OrderTotalTest
             .build();
 
     orderTotal = OrderTotal.newBuilder()
+            .currency(currencyEUR)
             .discountAmount(discountAmount)
             .amountWithoutTax(amount)
             .amount(amount)
@@ -74,13 +76,13 @@ public class OrderTotalTest
   @Test
   public void orderTotalEqualsTest()
   {
-    var orderTotals1 = OrderTotal.newBuilder().build();
-    var orderTotals2 = OrderTotal.newBuilder().build();
+    var orderTotals1 = OrderTotal.newBuilder().currency(currencyEUR).build();
+    var orderTotals2 = OrderTotal.newBuilder().currency(currencyEUR).build();
 
     assertTrue(orderTotals1.equals(orderTotals1));
     assertTrue(orderTotals1.equals(orderTotals2));
 
-    orderTotals2  = OrderTotal.newBuilder().amountWithoutTax(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN)).build();
+    orderTotals2  = OrderTotal.newBuilder().amountWithoutTax(new CurrencyAmount(currencyEUR, BigDecimal.TEN)).currency(currencyEUR).build();
 
     assertFalse(orderTotals1.equals(orderTotals2));
     assertFalse(orderTotals1.equals(null));

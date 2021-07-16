@@ -5,9 +5,7 @@ import com.tgcs.ecp.domain.core.AbstractEntity;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 
-import java.math.BigDecimal;
 import java.util.Collections;
-import java.util.Currency;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -22,7 +20,7 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
   private OrderPayment(Builder builder)
   {
     super(builder.orderPaymentId);
-    authorizedAmount = builder.authorizedAmount;
+    authorizedAmount = Objects.requireNonNull(builder.authorizedAmount);
     tender = builder.tender;
     voided = builder.voided;
     attributes = builder.attributes;
@@ -64,7 +62,7 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
     private Builder()
     {
       this.orderPaymentId = null;
-      this.authorizedAmount = new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO);
+      this.authorizedAmount = null;
       this.tender = null;
       this.voided = false;
       this.attributes = new HashMap<>();

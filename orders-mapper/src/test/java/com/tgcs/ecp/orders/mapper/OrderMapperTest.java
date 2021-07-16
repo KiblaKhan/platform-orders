@@ -28,6 +28,7 @@ import com.tgcs.ecp.orders.model.EntryMethodDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.orders.model.OrderItemDto;
 import com.tgcs.ecp.orders.model.OrderPaymentDto;
+import com.tgcs.ecp.orders.model.OrderTotalDto;
 import com.tgcs.ecp.orders.model.TaxDto;
 import com.tgcs.ecp.orders.model.TenderDto;
 import org.junit.jupiter.api.BeforeEach;
@@ -93,6 +94,7 @@ public class OrderMapperTest
     add("123456");
   }};
 
+  private final Currency currencyEUR = Currency.getInstance("EUR");
 
   @MockBean
   StringIdGenerator stringIdGenerator;
@@ -126,7 +128,7 @@ public class OrderMapperTest
 
     Tax tax = Tax.newBuilder()
         .indicator(taxIndicator)
-        .taxAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(0.2)))
+        .taxAmount(new CurrencyAmount(currencyEUR, BigDecimal.valueOf(0.2)))
         .taxGroup(taxGroup)
         .rateType(taxRateType)
         .attributes(additional)
@@ -134,14 +136,15 @@ public class OrderMapperTest
 
     OrderItem orderItem = OrderItem.newBuilder()
         .orderItemId(orderItemId)
+        .currency(currencyEUR)
         .catalogItem(catalogItem)
         .taxes(Arrays.asList(tax))
         .quantity(BigDecimal.valueOf(2))
-        .unitPrice(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(5)))
+        .unitPrice(new CurrencyAmount(currencyEUR, BigDecimal.valueOf(5)))
         .attributes(additional)
         .build();
 
-    OrderItems orderItems = new OrderItems();
+    OrderItems orderItems = new OrderItems(currencyEUR);
     orderItems.addOrderItem(orderItem);
 
     Tender tender = Tender.newBuilder()
@@ -159,7 +162,7 @@ public class OrderMapperTest
         .attributes(additional)
         .build();
 
-    OrderPayments orderPayments = new OrderPayments();
+    OrderPayments orderPayments = new OrderPayments(currencyEUR);
     orderPayments.addPayment(orderPayment);
 
     Metadata metadata = Metadata.newBuilder()
@@ -170,15 +173,17 @@ public class OrderMapperTest
         .build();
 
     OrderTotal total = OrderTotal.newBuilder()
-        .amountWithoutTax(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
-        .amount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.TEN))
-        .paidAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.valueOf(11)))
-        .discountAmount(new CurrencyAmount(Currency.getInstance("EUR"), BigDecimal.ZERO))
+        .currency(currencyEUR)
+        .amountWithoutTax(new CurrencyAmount(currencyEUR, BigDecimal.TEN))
+        .amount(new CurrencyAmount(currencyEUR, BigDecimal.TEN))
+        .paidAmount(new CurrencyAmount(currencyEUR, BigDecimal.valueOf(11)))
+        .discountAmount(new CurrencyAmount(currencyEUR, BigDecimal.ZERO))
         .itemCount(2)
         .build();
 
     var order = Order.newBuilder()
         .orderId(orderId)
+        .currency(currencyEUR)
         .orderState(OrderStateEnum.BASKET)
         .items(orderItems)
         .payments(orderPayments)
@@ -193,6 +198,7 @@ public class OrderMapperTest
     assertEquals(orderId, orderDto.getOrderId());
     assertEquals(OrderDto.OrderStateEnum.BASKET, orderDto.getOrderState());
     assertEquals(additional, orderDto.getAttributes());
+    assertEquals("EUR", orderDto.getCurrencyCode());
 
     assertNotNull(orderDto.getMetadata());
     var metadataDto = orderDto.getMetadata();
@@ -209,6 +215,7 @@ public class OrderMapperTest
     assertEquals(BigDecimal.TEN, totalsDto.getAmountWithoutTax());
     assertEquals(BigDecimal.ONE, totalsDto.getChangeDue());
     assertEquals(BigDecimal.valueOf(2), totalsDto.getItemCount());
+    assertEquals("EUR", totalsDto.getCurrencyCode());
 
     assertNotNull(orderDto.getItems());
     var orderItemDto = orderDto.getItems().get(0);
@@ -218,6 +225,7 @@ public class OrderMapperTest
     assertEquals(BigDecimal.valueOf(2), orderItemDto.getQuantity());
     assertEquals(BigDecimal.valueOf(5), orderItemDto.getUnitPrice());
     assertEquals(additional, orderDto.getAttributes());
+    assertEquals("EUR", orderItemDto.getCurrencyCode());
 
     var itemDto = orderItemDto.getItem();
     assertEquals(catalogId, itemDto.getCatalogId());
@@ -313,6 +321,7 @@ public class OrderMapperTest
         .unitPrice(BigDecimal.valueOf(5))
         .attributes(additional)
         .entryMethod(EntryMethodDto.MANUAL)
+        .currencyCode("EUR")
         .build();
 
     var tenderDto = TenderDto.builder()
@@ -337,6 +346,7 @@ public class OrderMapperTest
         .paidAmount(BigDecimal.ZERO)
         .discountAmount(BigDecimal.ZERO)
         .itemCount(BigDecimal.valueOf(2))
+        .currencyCode("EUR")
         .build();
 
     var orderDto = OrderDto.builder()
@@ -347,6 +357,7 @@ public class OrderMapperTest
         .metadata(metadataDto)
         .totals(totalsDto)
         .attributes(additional)
+        .currencyCode("EUR")
         .build();
 
     var order = mapper.convertToEntity(orderDto);
@@ -354,6 +365,7 @@ public class OrderMapperTest
     assertNotNull(order.getItems());
     assertNotNull(order.getPayments());
     assertEquals(additional, order.getAttributes());
+    assertEquals(currencyEUR, order.getCurrency());
 
     var metadata = order.getMetadata();
 
@@ -371,6 +383,7 @@ public class OrderMapperTest
     assertEquals(BigDecimal.valueOf(-10), totals.getChangeDue().getAmount());
     assertEquals(BigDecimal.ZERO, totals.getDiscountAmount().getAmount());
     assertEquals(2, totals.getItemCount());
+    assertEquals(currencyEUR, totals.getCurrency());
 
     assertEquals(orderId, order.getId().getValue());
     assertEquals(OrderStateEnum.BASKET, order.getOrderState());
@@ -383,6 +396,7 @@ public class OrderMapperTest
     assertEquals(BigDecimal.valueOf(2), orderItem.getQuantity());
     assertEquals(BigDecimal.valueOf(5), orderItem.getUnitPrice().getAmount());
     assertEquals(additional, orderItem.getAttributes());
+    assertEquals(currencyEUR, orderItem.getCurrency());
 
     assertNotNull(orderItem.getTaxes().get(0));
     var orderItemTax = orderItem.getTaxes().get(0);
@@ -435,6 +449,7 @@ public class OrderMapperTest
   {
     var order = Order.newBuilder()
         .orderId(orderId)
+        .currency(currencyEUR)
         .orderState(OrderStateEnum.SUBMITTED)
         .build();
 
@@ -444,6 +459,7 @@ public class OrderMapperTest
 
     order = Order.newBuilder()
         .orderId(orderId)
+        .currency(currencyEUR)
         .orderState(OrderStateEnum.CANCELLED)
         .build();
 
@@ -452,6 +468,7 @@ public class OrderMapperTest
 
     order = Order.newBuilder()
         .orderId(orderId)
+        .currency(currencyEUR)
         .orderState(OrderStateEnum.CHECKOUT)
         .build();
 
@@ -460,6 +477,7 @@ public class OrderMapperTest
 
     order = Order.newBuilder()
         .orderId(orderId)
+        .currency(currencyEUR)
         .orderState(OrderStateEnum.EXPIRED)
         .build();
 
@@ -468,6 +486,7 @@ public class OrderMapperTest
 
     order = Order.newBuilder()
         .orderId(orderId)
+        .currency(currencyEUR)
         .orderState(OrderStateEnum.COMPLETED)
         .build();
 
@@ -478,7 +497,8 @@ public class OrderMapperTest
   @Test
   public void mapperEnumToEntityTest()
   {
-    OrderDto orderDto = OrderDto.builder().orderId(orderId).build();
+    OrderDto orderDto =
+            OrderDto.builder().orderId(orderId).currencyCode("EUR").totals(new OrderTotalDto.OrderTotalDtoBuilder().currencyCode("EUR").build()).build();
     orderDto.setOrderState(OrderDto.OrderStateEnum.SUBMITTED);
     var order = mapper.convertToEntity(orderDto);
     assertNotNull(order);
