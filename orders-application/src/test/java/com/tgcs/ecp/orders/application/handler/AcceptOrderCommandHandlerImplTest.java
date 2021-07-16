@@ -1,9 +1,8 @@
 package com.tgcs.ecp.orders.application.handler;
 
 import com.tgcs.ecp.framework.common.exception.NotFoundException;
-import com.tgcs.ecp.orders.api.command.SubmitOrderCommand;
+import com.tgcs.ecp.orders.api.command.AcceptOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
-import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +19,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
-public class SubmitOrderCommandHandlerImplTest extends BaseHandlerTest
+public class AcceptOrderCommandHandlerImplTest extends BaseHandlerTest
 {
   private final Currency currencyEUR = Currency.getInstance("EUR");
 
@@ -28,14 +27,14 @@ public class SubmitOrderCommandHandlerImplTest extends BaseHandlerTest
   private OrdersRepository repository;
 
   @Autowired
-  private SubmitOrderCommandHandlerImpl handler;
+  private AcceptOrderCommandHandlerImpl handler;
 
   @Test
-  public void submitOrderNotFoundTest()
+  public void acceptOrderNotFoundTest()
   {
     when(repository.findById(any())).thenReturn(Optional.empty());
 
-    var request = SubmitOrderCommand.builder()
+    var request = AcceptOrderCommand.builder()
             .orderId("123")
             .entityVersion(1)
             .build();
@@ -44,14 +43,14 @@ public class SubmitOrderCommandHandlerImplTest extends BaseHandlerTest
   }
 
   @Test
-  public void submitOrderOkayTest()
+  public void acceptOrderOkayTest()
   {
     String orderId = "123";
 
     when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).currency(currencyEUR).build()));
     when(repository.save(any())).then(returnsFirstArg());
 
-    var request = SubmitOrderCommand.builder()
+    var request = AcceptOrderCommand.builder()
             .orderId("123")
             .entityVersion(1)
             .build();

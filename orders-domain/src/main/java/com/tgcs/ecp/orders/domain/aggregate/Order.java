@@ -127,11 +127,11 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     updateTotals();
   }
 
-  public void submitOrder()
+  public void acceptOrder()
   {
     if (isOrderFinalized())
     {
-      throw new EcpException(OrdersText.orderSubmitOtherState(getId(), orderState));
+      throw new EcpException(OrdersText.orderAcceptOtherState(getId(), orderState));
     }
 
     if (!payments.isEqualOrOverAmount(totals.getAmount().getAmount()))
@@ -139,7 +139,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       throw new EcpException(OrdersText.orderNotFullyPaid(getId()));
     }
 
-    updateState(OrderStateEnum.SUBMITTED);
+    updateState(OrderStateEnum.ACCEPTED);
 
     // TODO: Perform additional logic (e.g. order preparation, delivery, etc.). For the time being, we just move the order to completed state here.
     updateState(OrderStateEnum.COMPLETED);

@@ -1,7 +1,6 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
-import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.exception.UnknownOrderItemException;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
@@ -11,7 +10,6 @@ import java.math.BigDecimal;
 import java.util.Currency;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;

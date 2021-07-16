@@ -5,6 +5,7 @@
 |Date|Author|Status|Description|
 |---|---|---|---|
 |23/04/2021|ES|Draft|Initial working draft|
+|16/07/2021|EN|Draft|Changed `SUBMITTED` to `ACCEPTED` orderState|
 
 ## Domain model
 
@@ -55,7 +56,7 @@ object Order <<Root aggregate>> {
 object OrderStateEnum {
   - BASKET
   - CHECKOUT
-  - SUBMITTED
+  - ACCEPTED
   - EXPIRED
   - CANCELLED
   - COMPLETED

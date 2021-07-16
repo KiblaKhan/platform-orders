@@ -450,12 +450,12 @@ public class OrderMapperTest
     var order = Order.newBuilder()
         .orderId(orderId)
         .currency(currencyEUR)
-        .orderState(OrderStateEnum.SUBMITTED)
+        .orderState(OrderStateEnum.ACCEPTED)
         .build();
 
     var orderDto = mapper.convertToDto(order);
     assertNotNull(orderDto);
-    assertEquals(OrderDto.OrderStateEnum.SUBMITTED, orderDto.getOrderState());
+    assertEquals(OrderDto.OrderStateEnum.ACCEPTED, orderDto.getOrderState());
 
     order = Order.newBuilder()
         .orderId(orderId)
@@ -499,10 +499,10 @@ public class OrderMapperTest
   {
     OrderDto orderDto =
             OrderDto.builder().orderId(orderId).currencyCode("EUR").totals(new OrderTotalDto.OrderTotalDtoBuilder().currencyCode("EUR").build()).build();
-    orderDto.setOrderState(OrderDto.OrderStateEnum.SUBMITTED);
+    orderDto.setOrderState(OrderDto.OrderStateEnum.ACCEPTED);
     var order = mapper.convertToEntity(orderDto);
     assertNotNull(order);
-    assertEquals(OrderStateEnum.SUBMITTED, order.getOrderState());
+    assertEquals(OrderStateEnum.ACCEPTED, order.getOrderState());
 
     orderDto.setOrderState(OrderDto.OrderStateEnum.CANCELLED);
     order = mapper.convertToEntity(orderDto);

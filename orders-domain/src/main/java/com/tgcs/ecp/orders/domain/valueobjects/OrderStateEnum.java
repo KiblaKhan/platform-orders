@@ -6,7 +6,7 @@ public enum OrderStateEnum
 
   CHECKOUT("CHECKOUT"),
 
-  SUBMITTED("SUBMITTED"),
+  ACCEPTED("ACCEPTED"),
 
   EXPIRED("EXPIRED"),
 

@@ -369,13 +369,13 @@ paths:
               schema:
                 $ref: 'common-openapi.yaml#/components/schemas/EcpError'
 
-  /orders/{orderId}/{entityVersion}/submit:
+  /orders/{orderId}/{entityVersion}/accept:
     post:
       summary: >
-        Operation to submit an Order. Will attempt to submit the order.
+        Operation to accept an Order. Will attempt to accept the order.
       tags:
         - order
-      operationId: submitOrder
+      operationId: acceptOrder
       x-ecp-operation-type: command
       parameters:
         - in: path
@@ -392,7 +392,7 @@ paths:
             type: integer
       responses:
         200:
-          description: Order submitted.
+          description: Order accepted.
           content:
             application/json:
               schema:
@@ -493,10 +493,24 @@ components:
           $ref: '#/components/schemas/OrderTotal'
         orderState:
           type: string
+          description: |
+            The state the order is currently in. Possible states are as follows:
+
+            BASKET: A basket is created from touchpoints within the commerce channels. Commerce channels can "cancel"  checkout in order to continue shopping.
+
+            CHECKOUT: For touchpoints operating within the scope of "transactions" (cashier on POS, customer at SCO / payment station).
+
+            ACCEPTED: The checkout process is finished and the order is accepted OR the order is received from an external system.
+
+            COMPLETED: If an accepted order requires no further processing (e.g. order contains only carry items), then the order is completed OR when the fulfillment process for the order can be considered completed.
+
+            EXPIRED: Commerce baskets can expire when no activity is recorded after a specified timeframe.
+
+            CANCELLED: When the order has been cancelled. Only orders not COMPLETED can be cancelled.
           enum:
             - BASKET
             - CHECKOUT
-            - SUBMITTED
+            - ACCEPTED
             - EXPIRED
             - CANCELLED
             - COMPLETED

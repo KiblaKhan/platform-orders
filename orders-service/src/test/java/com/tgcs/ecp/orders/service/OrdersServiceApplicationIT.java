@@ -13,6 +13,8 @@ import com.tgcs.ecp.model.common.CurrencyAmountDto;
 import com.tgcs.ecp.model.common.MetadataDto;
 import com.tgcs.ecp.model.common.MultilingualTextDto;
 import com.tgcs.ecp.orders.api.client.http.config.OrdersClientGeneratedAutoConfig;
+import com.tgcs.ecp.orders.api.command.AcceptOrderCommand;
+import com.tgcs.ecp.orders.api.command.AcceptOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommand;
@@ -21,8 +23,6 @@ import com.tgcs.ecp.orders.api.command.ChangeItemQuantityCommand;
 import com.tgcs.ecp.orders.api.command.ChangeItemQuantityCommandResponse;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommand;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommandResponse;
-import com.tgcs.ecp.orders.api.command.SubmitOrderCommand;
-import com.tgcs.ecp.orders.api.command.SubmitOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.VoidItemOnOrderCommand;
 import com.tgcs.ecp.orders.api.command.VoidItemOnOrderCommandResponse;
 import com.tgcs.ecp.orders.api.query.GetOrderQuery;
@@ -55,7 +55,6 @@ import java.util.concurrent.ExecutionException;
 
 import static com.tgcs.ecp.testing.EcpDockerImage.MONGO;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.InstanceOfAssertFactories.BIG_DECIMAL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -166,9 +165,9 @@ public class OrdersServiceApplicationIT
 
     assertNotNull(orderWithPayment);
 
-    var orderSubmitted = submitOrder(orderWithPayment);
+    var orderAccepted = acceptOrder(orderWithPayment);
 
-    assertNotNull(orderSubmitted);
+    assertNotNull(orderAccepted);
   }
 
   @Test
@@ -211,8 +210,8 @@ public class OrdersServiceApplicationIT
 
     addItemIdempotencyFailure(newOrder);
 
-    var submittedOrder = submitOrder(newOrder);
-    orderDoubleSubmitFailure(submittedOrder);
+    var acceptedOrder = acceptOrder(newOrder);
+    orderDoubleAcceptFailure(acceptedOrder);
   }
 
   private void addCatalogItem(final String catalogItemId) throws ExecutionException, InterruptedException
@@ -290,16 +289,16 @@ public class OrdersServiceApplicationIT
   }
 
   @Test
-  private void orderDoubleSubmitFailure(OrderDto orderDto) throws Exception
+  private void orderDoubleAcceptFailure(OrderDto orderDto) throws Exception
   {
-    var submitOrderCommand = SubmitOrderCommand.builder()
+    var acceptOrderCommand = AcceptOrderCommand.builder()
         .orderId(orderDto.getOrderId())
         .entityVersion(orderDto.getMetadata().getEntityVersion())
         .build();
 
     try
     {
-      client.dispatch(submitOrderCommand).get();
+      client.dispatch(acceptOrderCommand).get();
       fail("Should have failed");
     } catch (ExecutionException exception)
     {
@@ -499,17 +498,17 @@ public class OrdersServiceApplicationIT
     assertNull(getOrderResponse.getOrderDto());
   }
 
-  private OrderDto submitOrder(OrderDto orderDto) throws Exception
+  private OrderDto acceptOrder(OrderDto orderDto) throws Exception
   {
-    var submitOrderCommand = SubmitOrderCommand.builder()
+    var acceptOrderCommand = AcceptOrderCommand.builder()
         .orderId(orderDto.getOrderId())
         .entityVersion(orderDto.getMetadata().getEntityVersion())
         .build();
 
-    var submitOrderCommandResponse = (SubmitOrderCommandResponse) client.dispatch(submitOrderCommand).get();
-    assertNotNull(submitOrderCommandResponse);
+    var acceptOrderCommandResponse = (AcceptOrderCommandResponse) client.dispatch(acceptOrderCommand).get();
+    assertNotNull(acceptOrderCommandResponse);
 
-    return submitOrderCommandResponse.getOrderDto();
+    return acceptOrderCommandResponse.getOrderDto();
 
   }
 

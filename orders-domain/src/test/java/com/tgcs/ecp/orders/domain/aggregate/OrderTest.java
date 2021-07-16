@@ -180,7 +180,7 @@ public class OrderTest
   }
 
   @Test
-  public void submitOrder()
+  public void acceptOrder()
   {
     var order = Order.newBuilder().orderId("123").currency(currencyEUR).build();
 
@@ -190,13 +190,13 @@ public class OrderTest
     var orderPayment = createDummyOrderPayment("payment", BigDecimal.valueOf(10),"t1");
     order.addOrderPayment(orderPayment);
 
-    order.submitOrder();
+    order.acceptOrder();
 
     assertEquals(OrderStateEnum.COMPLETED, order.getOrderState());
   }
 
   @Test
-  public void submitOrderNotPaid()
+  public void acceptOrderNotPaid()
   {
     var orderPayment = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
     var orderPayments = new OrderPayments(currencyEUR);
@@ -212,14 +212,14 @@ public class OrderTest
                     .build())
             .build();
 
-    assertThrows(EcpException.class, order::submitOrder);
+    assertThrows(EcpException.class, order::acceptOrder);
   }
 
   @Test
-  public void submitOrderAlreadyFinalized()
+  public void acceptOrderAlreadyFinalized()
   {
     var order = Order.newBuilder().orderId("123").orderState(OrderStateEnum.COMPLETED).currency(currencyEUR).build();
-    assertThrows(EcpException.class, order::submitOrder);
+    assertThrows(EcpException.class, order::acceptOrder);
   }
 
   @Test
@@ -341,11 +341,11 @@ public class OrderTest
   {
     var order = Order.newBuilder()
             .orderId("123")
-            .orderState(OrderStateEnum.SUBMITTED)
+            .orderState(OrderStateEnum.ACCEPTED)
             .currency(currencyEUR)
             .build();
 
-    assertEquals(OrderStateEnum.SUBMITTED, order.getOrderState());
+    assertEquals(OrderStateEnum.ACCEPTED, order.getOrderState());
   }
 
   @Test
