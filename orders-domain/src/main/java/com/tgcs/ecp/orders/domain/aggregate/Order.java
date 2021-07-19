@@ -10,6 +10,7 @@ import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.text.OrdersText;
@@ -88,6 +89,11 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     return orderState == OrderStateEnum.COMPLETED;
   }
 
+  protected boolean isOrderActive()
+  {
+    return (orderState == OrderStateEnum.BASKET || orderState == OrderStateEnum.CHECKOUT);
+  }
+
   public void addOrderItem(OrderItem orderItem)
   {
     Objects.requireNonNull(orderItem);
@@ -156,7 +162,6 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     }
 
     items.voidOrderItem(orderItemId);
-
     updateTotals();
   }
 
@@ -171,6 +176,19 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     }
 
     items.changeItemQuantity(orderItemId, quantity);
+    updateTotals();
+  }
+
+  public void voidOrderPayment(OrderPaymentId orderPaymentId)
+  {
+    Objects.requireNonNull(orderPaymentId);
+
+    if (!isOrderActive())
+    {
+      throw new EcpException(OrdersText.orderVoidPaymentOtherState(orderPaymentId, getId(), orderState));
+    }
+
+    payments.voidOrderPayment(orderPaymentId);
     updateTotals();
   }
 

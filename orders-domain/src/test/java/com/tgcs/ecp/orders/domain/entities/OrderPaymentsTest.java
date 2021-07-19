@@ -1,6 +1,7 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.orders.domain.exception.UnknownOrderPaymentException;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -8,11 +9,11 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
 import java.util.Currency;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -161,8 +162,22 @@ public class OrderPaymentsTest
     assertEquals(3, payments.getPaymentsCount());
     assertEquals(2, payments.getActivePaymentsCount());
     assertTrue(payments.getActivePayments().contains(payment));
-    assertNull(payments.getPaymentById(new OrderPaymentId("987654321")));
-
+    assertEquals(Optional.empty(), payments.getPaymentById(new OrderPaymentId("987654321")));
   }
 
+  @Test
+  public void voidNullPaymentExceptionTest()
+  {
+    var payments = new OrderPayments(currencyEUR);
+
+    assertThrows(NullPointerException.class, () -> payments.voidOrderPayment(null));
+  }
+
+  @Test
+  public void voidPaymentNotPresentExceptionTest()
+  {
+    var payments = new OrderPayments(currencyEUR);
+
+    assertThrows(UnknownOrderPaymentException.class, () -> payments.voidOrderPayment(new OrderPaymentId("123")));
+  }
 }

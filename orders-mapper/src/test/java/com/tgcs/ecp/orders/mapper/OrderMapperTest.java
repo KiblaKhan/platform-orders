@@ -426,8 +426,8 @@ public class OrderMapperTest
     assertEquals(alias, catalogItem.getAliases());
 
     var orderPayments = order.getPayments();
-    assertNotNull(orderPayments.getPaymentById(new OrderPaymentId(paymentId)));
-    var orderPayment = orderPayments.getPaymentById(new OrderPaymentId(paymentId));
+    assertNotNull(orderPayments.getPaymentById(new OrderPaymentId(paymentId)).get());
+    var orderPayment = orderPayments.getPaymentById(new OrderPaymentId(paymentId)).get();
     assertEquals(paymentId, orderPayment.getId().getValue());
     assertFalse(orderPayment.isVoided());
     assertEquals(BigDecimal.valueOf(6), orderPayment.getAuthorizedAmount().getAmount());
