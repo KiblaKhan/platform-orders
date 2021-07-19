@@ -25,6 +25,8 @@ import com.tgcs.ecp.orders.api.command.CreateOrderCommand;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.VoidItemOnOrderCommand;
 import com.tgcs.ecp.orders.api.command.VoidItemOnOrderCommandResponse;
+import com.tgcs.ecp.orders.api.command.VoidPaymentOnOrderCommand;
+import com.tgcs.ecp.orders.api.command.VoidPaymentOnOrderCommandResponse;
 import com.tgcs.ecp.orders.api.query.GetOrderQuery;
 import com.tgcs.ecp.orders.api.query.GetOrderQueryResponse;
 import com.tgcs.ecp.orders.client.OrdersClient;
@@ -165,7 +167,17 @@ public class OrdersServiceApplicationIT
 
     assertNotNull(orderWithPayment);
 
-    var orderAccepted = acceptOrder(orderWithPayment);
+    var orderWithSecondPayment = addPayment(orderWithPayment, tenderId, authorizedAmount);
+
+    assertNotNull(orderWithSecondPayment);
+
+    var voidedOrderPaymentId = orderWithSecondPayment.getPayments().get(1).getOrderPaymentId();
+
+    var orderWithVoidedPayment = voidPayment(orderWithSecondPayment, voidedOrderPaymentId);
+
+    assertNotNull(orderWithVoidedPayment);
+
+    var orderAccepted = acceptOrder(orderWithVoidedPayment);
 
     assertNotNull(orderAccepted);
   }
@@ -405,6 +417,29 @@ public class OrdersServiceApplicationIT
 
     return responseDto;
   }
+
+  private OrderDto voidPayment(OrderDto orderDto, String orderPaymentId) throws Exception
+  {
+    var voidPaymentCommand = VoidPaymentOnOrderCommand.builder()
+            .orderId(orderDto.getOrderId())
+            .orderPaymentId(orderPaymentId)
+            .entityVersion(orderDto.getMetadata().getEntityVersion())
+            .build();
+
+    var voidResponse = (VoidPaymentOnOrderCommandResponse) client.dispatch(voidPaymentCommand).get();
+
+    assertNotNull(voidResponse);
+    var responseDto = voidResponse.getOrderDto();
+    assertNotNull(responseDto);
+
+    var lastOrderPayment = responseDto.getPayments().get(responseDto.getPayments().size() - 1);
+
+    assertNotNull(lastOrderPayment);
+    assertTrue(lastOrderPayment.getVoided());
+
+    return responseDto;
+  }
+
 
   private OrderDto changeItemQuantity(OrderDto orderDto, String itemId, BigDecimal quantity) throws Exception
   {

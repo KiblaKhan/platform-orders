@@ -1,7 +1,9 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
+import com.tgcs.ecp.orders.text.OrdersText;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -78,4 +80,33 @@ public class OrderPaymentTest
     assertThrows(NullPointerException.class, () -> OrderPayment.newBuilder().orderPaymentId(paymentId).tender(null).build());
     assertThrows(NullPointerException.class, () -> OrderPayment.newBuilder().orderPaymentId(paymentId).attributes(null).build());
   }
+
+  @Test
+  public void orderPaymentVoidPaymentAlreadyVoidedTest()
+  {
+    var payment = OrderPayment.newBuilder()
+            .orderPaymentId("123")
+            .authorizedAmount(new CurrencyAmount(currencyEUR, BigDecimal.TEN))
+            .voided(true)
+            .tender(Tender.newBuilder().tenderId("1").build())
+            .build();
+
+    EcpException exception = assertThrows(EcpException.class, payment::voidPayment);
+    assertEquals(OrdersText.orderVoidPaymentAlreadyVoided().getDefaultMessage(), exception.getMessage());
+  }
+
+  @Test
+  public void orderPaymentVoidPaymentOkayTest()
+  {
+    var payment = OrderPayment.newBuilder()
+            .orderPaymentId("123")
+            .authorizedAmount(new CurrencyAmount(currencyEUR, BigDecimal.TEN))
+            .voided(false)
+            .tender(Tender.newBuilder().tenderId("1").build())
+            .build();
+
+    payment.voidPayment();
+    assertTrue(payment.isVoided());
+  }
+
 }

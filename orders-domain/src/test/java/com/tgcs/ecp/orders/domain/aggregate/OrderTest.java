@@ -437,6 +437,19 @@ public class OrderTest
     assertEquals(2, order.getTotals().getItemCount());
   }
 
+  @Test
+  public void isOrderActiveTest()
+  {
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.BASKET).build();
+    assertTrue(order.isOrderActive());
+
+    order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.CHECKOUT).build();
+    assertTrue(order.isOrderActive());
+
+    order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.COMPLETED).build();
+    assertFalse(order.isOrderActive());
+  }
+
   private OrderItem createDummyOrderItem(String orderItemId, BigDecimal unitPrice, BigDecimal quantity)
   {
     return createDummyOrderItem(orderItemId, unitPrice, quantity, false);

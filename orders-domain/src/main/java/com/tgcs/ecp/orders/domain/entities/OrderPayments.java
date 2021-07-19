@@ -1,7 +1,9 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.orders.domain.exception.UnknownOrderPaymentException;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
+import com.tgcs.ecp.orders.text.OrdersText;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -9,6 +11,7 @@ import java.util.Collections;
 import java.util.Currency;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class OrderPayments
@@ -46,12 +49,11 @@ public class OrderPayments
     return getActivePayments().size();
   }
 
-  public OrderPayment getPaymentById(OrderPaymentId orderPaymentId)
+  public Optional<OrderPayment> getPaymentById(OrderPaymentId orderPaymentId)
   {
     return paymentList.stream()
             .filter(p -> p.getId().equals(Objects.requireNonNull(orderPaymentId)))
-            .findAny()
-            .orElse(null);
+            .findAny();
   }
 
   public boolean isEqualOrOverAmount(BigDecimal amount)
@@ -85,4 +87,15 @@ public class OrderPayments
             .map(OrderPayment::getAuthorizedAmount)
             .reduce(new CurrencyAmount(currency, BigDecimal.ZERO), CurrencyAmount::add);
   }
+
+  public void voidOrderPayment(OrderPaymentId orderPaymentId)
+  {
+    Objects.requireNonNull(orderPaymentId);
+
+    getPaymentById(orderPaymentId)
+            .ifPresentOrElse(OrderPayment::voidPayment, () -> {
+              throw new UnknownOrderPaymentException(OrdersText.orderPaymentNotPresent());
+            });
+  }
+
 }

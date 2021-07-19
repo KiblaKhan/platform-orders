@@ -2,8 +2,10 @@ package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.domain.core.AbstractEntity;
+import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
+import com.tgcs.ecp.orders.text.OrdersText;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -24,6 +26,16 @@ public class OrderPayment extends AbstractEntity<OrderPaymentId>
     tender = builder.tender;
     voided = builder.voided;
     attributes = builder.attributes;
+  }
+
+  public void voidPayment()
+  {
+    if (this.isVoided())
+    {
+      throw new EcpException(OrdersText.orderVoidPaymentAlreadyVoided());
+    }
+
+    this.voided = true;
   }
 
   public static Builder newBuilder()
