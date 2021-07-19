@@ -88,6 +88,21 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     return orderState == OrderStateEnum.COMPLETED;
   }
 
+  protected boolean isOrderCancelled()
+  {
+    return orderState == OrderStateEnum.CANCELLED;
+  }
+
+  protected boolean isOrderAccepted()
+  {
+    return orderState == OrderStateEnum.ACCEPTED;
+  }
+
+  protected boolean isOrderInBasket()
+  {
+    return orderState == OrderStateEnum.BASKET;
+  }
+
   public void addOrderItem(OrderItem orderItem)
   {
     Objects.requireNonNull(orderItem);
@@ -144,6 +159,23 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     // TODO: Perform additional logic (e.g. order preparation, delivery, etc.). For the time being, we just move the order to completed state here.
     updateState(OrderStateEnum.COMPLETED);
 
+  }
+
+  public void cancelOrder()
+  {
+    if (isOrderCancelled())
+    {
+      throw new EcpException(OrdersText.orderCancelOrderAlreadyCancelled());
+    }
+
+    if (isOrderFinalized())
+    {
+      throw new EcpException(OrdersText.orderCancelOrderInvalidState());
+    }
+
+    if (isOrderAccepted() || isOrderInBasket()) {
+      //void payments
+    }
   }
 
   public void voidOrderItem(OrderItemId orderItemId)

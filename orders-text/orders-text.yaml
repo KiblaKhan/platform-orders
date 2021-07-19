@@ -22,3 +22,5 @@ textMessages:
     order-change-item-already-voided: "OrderItem is already voided."
     order-add-item-input-attributes-invalid-value: "Invalid input value for key ${key}."
     order-void-item-not-allowed: "OrderItem cannot be voided."
+    order-cancel-order-already-cancelled: "Order is already cancelled."
+    order-cancel-order-invalid-state: "Impossible to cancel order, invalid state."
