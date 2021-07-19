@@ -27,3 +27,4 @@ textMessages:
     order-void-payment-already-voided: "The OrderPayment is already voided."
     order-cancel-order-already-cancelled: "Order is already cancelled."
     order-cancel-order-invalid-state: "Impossible to cancel order, invalid state."
+    order-cancel-order-payment-not-voided: "Impossible to cancel order, payment is not voided"

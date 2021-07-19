@@ -179,8 +179,16 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       throw new EcpException(OrdersText.orderCancelOrderInvalidState());
     }
 
-    if (isOrderAccepted() || isOrderInBasket()) {
-      //void payments
+    if (isOrderAccepted() || isOrderInBasket())
+    {
+      payments.getPayments().forEach(i -> {
+        if (!i.isVoided())
+        {
+          throw new EcpException(OrdersText.orderCancelOrderPaymentNotVoided());
+        }
+      });
+
+      updateState(OrderStateEnum.CANCELLED);
     }
   }
 
@@ -331,7 +339,8 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
         this.payments = new OrderPayments(currency);
       }
 
-      this.totals = this.totals == null ? OrderTotal.newBuilder().currency(currency).build() : totals.newBuilderFromInstance().currency(currency).build();
+      this.totals =
+              this.totals == null ? OrderTotal.newBuilder().currency(currency).build() : totals.newBuilderFromInstance().currency(currency).build();
 
       return new Order(this);
     }
