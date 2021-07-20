@@ -1,11 +1,10 @@
 var XMLHttpRequest = require("xmlhttprequest").XMLHttpRequest;
 
-var minNrOfVersionToKeep = 3;
-var numWeeksToKeep = 6;
-var TGCS_ORGANIZATION="tgcs-ecp"
+var minNrOfVersionsToKeep = 3;
+var minNrOfWeeksToKeep = 6;
 
-var image_name = process.argv[2]  
-var auth_TOKEN = process.argv[3]
+var image_name = process.env.CONTAINER_IMAGE_NAME
+var auth_TOKEN = process.env.GITHUB_TOKEN
 
 function sendRestRequest(requestType, url, requestBody){
   var xhr = new XMLHttpRequest();
@@ -33,9 +32,9 @@ function hasErrors(response){
   return false
 }
 
-function getImagesOlderThan(allPackages, minNrOfVersionToKeep, maxDateOfVersionsToKeep){
+function getImagesOlderThan(allPackages, minNrOfVersionsToKeep, maxDateOfVersionsToKeep){
  nrOfPackages = Object.keys(allPackages).length;
- maxNrToDelete = nrOfPackages - minNrOfVersionToKeep
+ maxNrToDelete = nrOfPackages - minNrOfVersionsToKeep
 
  if (maxNrToDelete < 1){
    return []
@@ -56,12 +55,17 @@ function getImagesOlderThan(allPackages, minNrOfVersionToKeep, maxDateOfVersions
 
 function getImagesToDelete(){
   let maxDateOfVersionsToKeep = new Date()
-  maxDateOfVersionsToKeep.setDate(new Date().getDate() - numWeeksToKeep * 7);
+  maxDateOfVersionsToKeep.setDate(new Date().getDate() - minNrOfWeeksToKeep * 7);
   console.log("Getting images...")
   var url =  "https://api.github.com/orgs/tgcs-ecp/packages/container/" + image_name + "/versions"
   var response = sendRestRequest("GET", url, null)
+
+  if(hasErrors(response)){
+    return []
+  }
+
   var jsonResponse=JSON.parse(response.responseText);
-  let packagesToDelete = getImagesOlderThan(jsonResponse, minNrOfVersionToKeep, maxDateOfVersionsToKeep)
+  let packagesToDelete = getImagesOlderThan(jsonResponse, minNrOfVersionsToKeep, maxDateOfVersionsToKeep)
   console.log("A number of " + packagesToDelete.length + " images will  be deleted")
   return packagesToDelete
 };
@@ -70,7 +74,7 @@ function deleteImages(imagesToDelete){
   for(var img of imagesToDelete){
     console.log("Trying to delete: ", img['id'])
     url =  "https://api.github.com/orgs/tgcs-ecp/packages/container/" + image_name + "/versions/" + img['id']
-    response = sendRestRequest("DELETE", url, null) 
+    response = sendRestRequest("DELETE", url, null)
     console.log("Response: ", response)
     if(!hasErrors(response)) {
           console.log("Deleted")
@@ -78,8 +82,10 @@ function deleteImages(imagesToDelete){
   }
 
 };
-  
-console.log("Cleanup starting")
+
+console.log("Cleanup starting: ", new Date())
+
 var imageVersionsToDelete = getImagesToDelete()
 deleteImages(imageVersionsToDelete)
-console.log("Cleanup finished")
+
+console.log("Cleanup finished: ", new Date())

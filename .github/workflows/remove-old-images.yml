@@ -2,7 +2,7 @@ name: Cleanup old images
 
 on:
   schedule:
-    # Schedule Minute / Hour / Day of the month / Month / Day of Week
+    # UTC Time - Schedule Minute / Hour / Day of the month / Month / Day of Week
     - cron:  '0 4 * * 1'
   workflow_dispatch:
 
@@ -30,8 +30,10 @@ jobs:
         run: |
           npm install xmlhttprequest
 
-      # Run script to clean the old images
       - name: Run javascsript script for deleting old images
-        run: node '.github/workflows/scripts/delete-old-images.js' ${{ steps.get-image-name.outputs.image_name }} secrets.CROSS_REPO_TOKEN
+        run: node '.github/workflows/scripts/delete-old-images.js'
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.CROSS_REPO_TOKEN }} # needs cross-repo token so we can delete files
+          CONTAINER_IMAGE_NAME:  ${{ steps.get-image-name.outputs.image_name }}
 
