@@ -73,7 +73,7 @@ paths:
   /orders/{orderId}/{entityVersion}/cancel:
     post:
       summary: >
-        Operation to cancel a Order. Will attempt to cancel the order if any associated payments are voided.
+        Operation to cancel a Order. Will attempt to cancel the order if all associated payments are voided.
       tags:
         - order
       operationId: cancelOrder

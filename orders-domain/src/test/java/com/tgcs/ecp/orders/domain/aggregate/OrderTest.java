@@ -444,23 +444,23 @@ public class OrderTest
   public void isOrderActiveTest()
   {
     var order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.BASKET).build();
-    assertTrue(order.isOrderActive());
+    assertTrue(order.isActive());
 
     order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.CHECKOUT).build();
-    assertTrue(order.isOrderActive());
+    assertTrue(order.isActive());
 
     order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.COMPLETED).build();
-    assertFalse(order.isOrderActive());
+    assertFalse(order.isActive());
   }
 
   @Test
   public void isOrderFinalizedTest()
   {
     var order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.CANCELLED).build();
-    assertThat(order.isOrderFinalized()).isTrue();
+    assertThat(order.isFinalized()).isTrue();
 
     order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.COMPLETED).build();
-    assertThat(order.isOrderFinalized()).isTrue();
+    assertThat(order.isFinalized()).isTrue();
   }
 
   private OrderItem createDummyOrderItem(String orderItemId, BigDecimal unitPrice, BigDecimal quantity)
@@ -496,7 +496,7 @@ public class OrderTest
 
     order.cancel();
 
-    assertThat(order.isOrderFinalized()).isTrue();
+    assertThat(order.isFinalized()).isTrue();
     assertThat(order.getOrderState()).isEqualByComparingTo(OrderStateEnum.CANCELLED);
 
     assertThatThrownBy(order::cancel).isInstanceOf(EcpException.class).hasMessageContaining("Impossible to cancel order, invalid state.");
@@ -510,7 +510,7 @@ public class OrderTest
     var payment = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
     order.addOrderPayment(payment);
 
-    assertThatThrownBy(order::cancel).isInstanceOf(EcpException.class).hasMessageContaining("Impossible to cancel order, payment is not voided");
+    assertThatThrownBy(order::cancel).isInstanceOf(EcpException.class).hasMessageContaining("Impossible to cancel order, one or more payments are not voided");
   }
 
   @Test

@@ -26,4 +26,4 @@ textMessages:
     order-payment-not-present: "OrderPayment is not present in the order."
     order-void-payment-already-voided: "The OrderPayment is already voided."
     order-cancel-order-invalid-state: "Impossible to cancel order, invalid state."
-    order-cancel-order-payment-not-voided: "Impossible to cancel order, payment is not voided"
+    order-cancel-order-payment-not-voided: "Impossible to cancel order, one or more payments are not voided"
