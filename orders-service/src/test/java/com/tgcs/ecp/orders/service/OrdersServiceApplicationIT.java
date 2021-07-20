@@ -19,6 +19,8 @@ import com.tgcs.ecp.orders.api.command.AddItemToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddItemToOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommand;
 import com.tgcs.ecp.orders.api.command.AddPaymentToOrderCommandResponse;
+import com.tgcs.ecp.orders.api.command.CancelOrderCommand;
+import com.tgcs.ecp.orders.api.command.CancelOrderCommandResponse;
 import com.tgcs.ecp.orders.api.command.ChangeItemQuantityCommand;
 import com.tgcs.ecp.orders.api.command.ChangeItemQuantityCommandResponse;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommand;
@@ -30,6 +32,7 @@ import com.tgcs.ecp.orders.api.command.VoidPaymentOnOrderCommandResponse;
 import com.tgcs.ecp.orders.api.query.GetOrderQuery;
 import com.tgcs.ecp.orders.api.query.GetOrderQueryResponse;
 import com.tgcs.ecp.orders.client.OrdersClient;
+import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.model.EntryMethodDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.spring.config.SpringAutoConfig;
@@ -57,6 +60,7 @@ import java.util.concurrent.ExecutionException;
 
 import static com.tgcs.ecp.testing.EcpDockerImage.MONGO;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -180,6 +184,18 @@ public class OrdersServiceApplicationIT
     var orderAccepted = acceptOrder(orderWithVoidedPayment);
 
     assertNotNull(orderAccepted);
+  }
+
+  @Test
+  public void cancelOrderTest() throws Exception
+  {
+    var newOrder = createNewOrder();
+
+    var cancelledOrder = cancelOrder(newOrder);
+    assertThat(cancelledOrder.getOrderState()).isEqualTo(OrderDto.OrderStateEnum.CANCELLED);
+
+    assertThatThrownBy(() -> cancelOrder(cancelledOrder)).isInstanceOf(ExecutionException.class).hasMessageContaining("Impossible to cancel order, " +
+            "invalid state.");
   }
 
   @Test
@@ -316,7 +332,6 @@ public class OrdersServiceApplicationIT
     {
       assertTrue(exception.getCause() instanceof EcpException);
     }
-
   }
 
   private void addItemIdempotencyFailure(OrderDto orderDto) throws Exception
@@ -545,6 +560,19 @@ public class OrdersServiceApplicationIT
 
     return acceptOrderCommandResponse.getOrderDto();
 
+  }
+
+  private OrderDto cancelOrder(OrderDto orderDto) throws Exception
+  {
+    var cancelledOrderCommand = CancelOrderCommand.builder()
+            .orderId(orderDto.getOrderId())
+            .entityVersion(orderDto.getMetadata().getEntityVersion())
+            .build();
+
+    var cancelledOrderCommandResponse = (CancelOrderCommandResponse) client.dispatch(cancelledOrderCommand).get();
+    assertThat(cancelledOrderCommandResponse).isNotNull();
+
+    return cancelledOrderCommandResponse.getOrderDto();
   }
 
 }

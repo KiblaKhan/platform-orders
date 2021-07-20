@@ -86,12 +86,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   protected boolean isOrderFinalized()
   {
-    return orderState == OrderStateEnum.COMPLETED;
-  }
-
-  protected boolean isOrderCancelled()
-  {
-    return orderState == OrderStateEnum.CANCELLED;
+    return orderState == OrderStateEnum.COMPLETED || orderState == OrderStateEnum.CANCELLED;
   }
 
   protected boolean isOrderAccepted()
@@ -169,11 +164,6 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   public void cancelOrder()
   {
-    if (isOrderCancelled())
-    {
-      throw new EcpException(OrdersText.orderCancelOrderAlreadyCancelled());
-    }
-
     if (isOrderFinalized())
     {
       throw new EcpException(OrdersText.orderCancelOrderInvalidState());
