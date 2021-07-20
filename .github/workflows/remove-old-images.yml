@@ -3,7 +3,7 @@ name: Cleanup old images
 on:
   schedule:
     # UTC Time - Schedule Minute / Hour / Day of the month / Month / Day of Week
-    - cron:  '0 4 * * 1'
+    - cron:  '0 1 * * 1'
   workflow_dispatch:
 
 jobs:
