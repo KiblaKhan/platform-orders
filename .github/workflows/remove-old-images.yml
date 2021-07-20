@@ -1,0 +1,37 @@
+name: Validate pull request
+
+on:
+  schedule:
+    # Schedule Minute / Hour / Day of the month / Month / Day of Week
+    - cron:  '0 4 * * 1'
+  workflow_dispatch:
+
+jobs:
+  remove_old_images:
+    name: Remove old images
+    runs-on: ubuntu-latest
+    steps:
+      # set-up Maven's settings.xml file
+      - uses: actions/setup-java@v1
+        with:
+          java-version: 11
+
+      # clone the repo to build
+      - uses: actions/checkout@v2
+
+      # get the container image name from pom.xml, this only works for the container.name property defined in the top level project
+      - name: Get container image name
+        id: get-image-name
+        run: echo "::set-output name=image_name::$(mvn help:evaluate -Dexpression=container.name -q -DforceStdout)"
+        shell: bash
+
+      # Install tool for javascript
+      - name: Install tool for sending http requests
+        run: |
+          npm install xmlhttprequest
+
+      # Run script to clean the old images
+      - name: Run javascsript script for deleting old images
+        run: node '@.github/workflows/scripts/delete-old-images.js' ${{ steps.get-image-name.outputs.image_name }} secrets.CROSS_REPO_TOKEN
+        shell: bash
+
