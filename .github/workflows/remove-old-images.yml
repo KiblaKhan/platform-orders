@@ -28,9 +28,9 @@ jobs:
       # Install tool for javascript
       - name: Install tool for sending http requests
         run: |
-          npm install xmlhttprequest
+          npm install axios
 
-      - name: Run javascsript script for deleting old images
+      - name: Run JS script for deleting old images
         run: node '.github/workflows/scripts/delete-old-images.js'
         shell: bash
         env:
