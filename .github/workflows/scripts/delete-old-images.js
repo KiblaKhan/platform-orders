@@ -24,7 +24,7 @@ function hasErrors(response){
 
   jsonResponse = JSON.parse(response.responseText)
   if ('errors' in jsonResponse){
-    console.log("Query has mistakes")
+    console.log("Server responded with error")
     console.log(jsonResponse.errors)
     return true
   }
