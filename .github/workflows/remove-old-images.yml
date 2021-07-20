@@ -1,4 +1,4 @@
-name: Validate pull request
+name: Cleanup old images
 
 on:
   schedule:
@@ -32,6 +32,6 @@ jobs:
 
       # Run script to clean the old images
       - name: Run javascsript script for deleting old images
-        run: node '@.github/workflows/scripts/delete-old-images.js' ${{ steps.get-image-name.outputs.image_name }} secrets.CROSS_REPO_TOKEN
+        run: node '.github/workflows/scripts/delete-old-images.js' ${{ steps.get-image-name.outputs.image_name }} secrets.CROSS_REPO_TOKEN
         shell: bash
 
