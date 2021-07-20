@@ -1,7 +1,7 @@
 var XMLHttpRequest = require("xmlhttprequest").XMLHttpRequest;
 
-var minNrOfVersionToKeep = 5;
-var numWeeksToKeep = 4;
+var minNrOfVersionToKeep = 3;
+var numWeeksToKeep = 6;
 var TGCS_ORGANIZATION="tgcs-ecp"
 
 var image_name = process.argv[2]  
