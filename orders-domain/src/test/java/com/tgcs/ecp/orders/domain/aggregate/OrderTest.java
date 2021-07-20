@@ -494,12 +494,12 @@ public class OrderTest
   {
     var order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.BASKET).build();
 
-    order.cancelOrder();
+    order.cancel();
 
     assertThat(order.isOrderFinalized()).isTrue();
     assertThat(order.getOrderState()).isEqualByComparingTo(OrderStateEnum.CANCELLED);
 
-    assertThatThrownBy(order::cancelOrder).isInstanceOf(EcpException.class).hasMessageContaining("Impossible to cancel order, invalid state.");
+    assertThatThrownBy(order::cancel).isInstanceOf(EcpException.class).hasMessageContaining("Impossible to cancel order, invalid state.");
   }
 
   @Test
@@ -510,7 +510,7 @@ public class OrderTest
     var payment = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
     order.addOrderPayment(payment);
 
-    assertThatThrownBy(order::cancelOrder).isInstanceOf(EcpException.class).hasMessageContaining("Impossible to cancel order, payment is not voided");
+    assertThatThrownBy(order::cancel).isInstanceOf(EcpException.class).hasMessageContaining("Impossible to cancel order, payment is not voided");
   }
 
   @Test
@@ -522,7 +522,7 @@ public class OrderTest
     order.addOrderPayment(payment);
     order.getPayments().voidOrderPayment(payment.getId());
 
-    order.cancelOrder();
+    order.cancel();
 
     assertThat(order.getOrderState()).isEqualByComparingTo(OrderStateEnum.CANCELLED);
   }

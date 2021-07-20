@@ -68,7 +68,7 @@ public class CancelOrderCommandHandlerImplTest extends BaseHandlerTest
 
     var orderDto = response.getOrderDto();
     assertThat(orderDto).isNotNull();
-    assertThat(orderDto.getOrderState()).isEqualByComparingTo(OrderDto.OrderStateEnum.CANCELLED);
+    assertThat(orderDto.getOrderState()).isEqualTo(OrderDto.OrderStateEnum.CANCELLED);
   }
 
   @Test
@@ -122,6 +122,6 @@ public class CancelOrderCommandHandlerImplTest extends BaseHandlerTest
 
     var orderDto = response.getOrderDto();
     assertThat(orderDto).isNotNull();
-    assertThat(orderDto.getOrderState()).isEqualByComparingTo(OrderDto.OrderStateEnum.CANCELLED);
+    assertThat(orderDto.getOrderState()).isEqualTo(OrderDto.OrderStateEnum.CANCELLED);
   }
 }

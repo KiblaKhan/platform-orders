@@ -3,7 +3,6 @@ package com.tgcs.ecp.orders.application.handler;
 import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.orders.api.command.CancelOrderCommand;
 import com.tgcs.ecp.orders.api.command.CancelOrderCommandResponse;
-import com.tgcs.ecp.orders.api.command.VoidItemOnOrderCommandResponse;
 import com.tgcs.ecp.orders.api.handler.CancelOrderCommandHandler;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
@@ -15,7 +14,7 @@ import org.slf4j.LoggerFactory;
 public class CancelOrderCommandHandlerImpl implements CancelOrderCommandHandler
 {
 
-  private static final Logger logger = LoggerFactory.getLogger(VoidItemOnOrderCommandHandlerImpl.class);
+  private static final Logger logger = LoggerFactory.getLogger(CancelOrderCommandHandlerImpl.class);
 
   private final OrdersRepository repository;
   private final OrderMapper mapper;
@@ -33,7 +32,7 @@ public class CancelOrderCommandHandlerImpl implements CancelOrderCommandHandler
             .findById(new OrderId(command.getOrderId()), command.getEntityVersion())
             .orElseThrow(() -> new NotFoundException(OrdersText.orderNotFound(command.getOrderId())));
 
-    order.cancelOrder();
+    order.cancel();
 
     var persistedOrder = repository.save(order);
 

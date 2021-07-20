@@ -89,12 +89,12 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     return orderState == OrderStateEnum.COMPLETED || orderState == OrderStateEnum.CANCELLED;
   }
 
-  protected boolean isOrderAccepted()
+  protected boolean isAccepted()
   {
     return orderState == OrderStateEnum.ACCEPTED;
   }
 
-  protected boolean isOrderInBasket()
+  protected boolean isInBasket()
   {
     return orderState == OrderStateEnum.BASKET;
   }
@@ -162,14 +162,14 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   }
 
-  public void cancelOrder()
+  public void cancel()
   {
     if (isOrderFinalized())
     {
       throw new EcpException(OrdersText.orderCancelOrderInvalidState());
     }
 
-    if (isOrderAccepted() || isOrderInBasket())
+    if (isAccepted() || isInBasket())
     {
       payments.getPayments().forEach(i -> {
         if (!i.isVoided())
