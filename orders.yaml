@@ -70,10 +70,10 @@ paths:
               schema:
                 $ref: 'common-openapi.yaml#/components/schemas/EcpError'
 
-  /orders/{orderId}/{entityVersion}/cancellation:
+  /orders/{orderId}/{entityVersion}/cancel:
     post:
       summary: >
-        Operation to cancel a Order. Will attempt to cancel the order and void any associated payments to effectively undo the order.
+        Operation to cancel a Order. Will attempt to cancel the order if all associated payments are voided.
       tags:
         - order
       operationId: cancelOrder
