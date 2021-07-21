@@ -1,0 +1,39 @@
+name: Cleanup old images
+
+on:
+  schedule:
+    # UTC Time - Schedule Minute / Hour / Day of the month / Month / Day of Week
+    - cron:  '0 1 * * 1'
+  workflow_dispatch:
+
+jobs:
+  remove_old_images:
+    name: Remove old images
+    runs-on: ubuntu-latest
+    steps:
+      # set-up Maven's settings.xml file
+      - uses: actions/setup-java@v1
+        with:
+          java-version: 11
+
+      # clone the repo to build
+      - uses: actions/checkout@v2
+
+      # get the container image name from pom.xml, this only works for the container.name property defined in the top level project
+      - name: Get container image name
+        id: get-image-name
+        run: echo "::set-output name=image_name::$(mvn help:evaluate -Dexpression=container.name -q -DforceStdout)"
+        shell: bash
+
+      # Install tool for javascript
+      - name: Install tool for sending http requests
+        run: |
+          npm install axios
+
+      - name: Run JS script for deleting old images
+        run: node '.github/workflows/scripts/delete-old-images.js'
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.DELETE_PACKAGES_TOKEN }}
+          CONTAINER_IMAGE_NAME:  ${{ steps.get-image-name.outputs.image_name }}
+
