@@ -74,6 +74,7 @@ jobs:
           template: '@.github/workflows/templates/trivy-junit.tpl'
           output: 'trivy-report-os.xml'
           vuln-type: 'os'
+          severity: 'HIGH,CRITICAL'
 
       - name: Publish vulnerability scan report (OS)
         if: ${{ always() }}
