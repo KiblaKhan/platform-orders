@@ -195,7 +195,7 @@ public class OrdersServiceApplicationIT
     assertThat(cancelledOrder.getOrderState()).isEqualTo(OrderDto.OrderStateEnum.CANCELLED);
 
     assertThatThrownBy(() -> cancelOrder(cancelledOrder)).isInstanceOf(ExecutionException.class).hasMessageContaining("Impossible to cancel order, " +
-            "invalid state.");
+            "Order is in invalid state CANCELLED.");
   }
 
   @Test

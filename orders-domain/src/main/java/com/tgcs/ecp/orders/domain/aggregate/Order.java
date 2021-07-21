@@ -177,7 +177,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     }
     else
     {
-      throw new EcpException(OrdersText.orderCancelInvalidState());
+      throw new EcpException(OrdersText.orderCancelInvalidState(orderState));
     }
   }
 
