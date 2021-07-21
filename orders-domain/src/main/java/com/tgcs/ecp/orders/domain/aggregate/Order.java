@@ -164,12 +164,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   public void cancel()
   {
-    if (isFinalized())
-    {
-      throw new EcpException(OrdersText.orderCancelOrderInvalidState());
-    }
-
-    if (isAccepted() || isInBasketState())
+    if (isAccepted() || isActive())
     {
       payments.getPayments().forEach(i -> {
         if (!i.isVoided())
@@ -179,6 +174,10 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       });
 
       updateState(OrderStateEnum.CANCELLED);
+    }
+    else
+    {
+      throw new EcpException(OrdersText.orderCancelInvalidState());
     }
   }
 
