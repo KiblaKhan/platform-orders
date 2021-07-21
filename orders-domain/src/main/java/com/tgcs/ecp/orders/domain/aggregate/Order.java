@@ -84,12 +84,22 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     return metadata;
   }
 
-  protected boolean isOrderFinalized()
+  protected boolean isFinalized()
   {
-    return orderState == OrderStateEnum.COMPLETED;
+    return orderState == OrderStateEnum.COMPLETED || orderState == OrderStateEnum.CANCELLED;
   }
 
-  protected boolean isOrderActive()
+  protected boolean isAccepted()
+  {
+    return orderState == OrderStateEnum.ACCEPTED;
+  }
+
+  protected boolean isInBasketState()
+  {
+    return orderState == OrderStateEnum.BASKET;
+  }
+
+  protected boolean isActive()
   {
     return (orderState == OrderStateEnum.BASKET || orderState == OrderStateEnum.CHECKOUT);
   }
@@ -98,7 +108,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   {
     Objects.requireNonNull(orderItem);
 
-    if (isOrderFinalized())
+    if (isFinalized())
     {
       throw new EcpException(OrdersText.orderAddItemOtherState(orderItem.getId(), getId(), orderState));
     }
@@ -118,7 +128,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   {
     Objects.requireNonNull(orderPayment);
 
-    if (isOrderFinalized())
+    if (isFinalized())
     {
       throw new EcpException(OrdersText.orderAddPaymentOtherState(orderPayment.getId(), getId(), orderState));
     }
@@ -135,7 +145,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   public void acceptOrder()
   {
-    if (isOrderFinalized())
+    if (isFinalized())
     {
       throw new EcpException(OrdersText.orderAcceptOtherState(getId(), orderState));
     }
@@ -152,11 +162,30 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   }
 
+  public void cancel()
+  {
+    if (isAccepted() || isActive())
+    {
+      payments.getPayments().forEach(i -> {
+        if (!i.isVoided())
+        {
+          throw new EcpException(OrdersText.orderCancelOrderPaymentNotVoided());
+        }
+      });
+
+      updateState(OrderStateEnum.CANCELLED);
+    }
+    else
+    {
+      throw new EcpException(OrdersText.orderCancelInvalidState(orderState));
+    }
+  }
+
   public void voidOrderItem(OrderItemId orderItemId)
   {
     Objects.requireNonNull(orderItemId);
 
-    if (isOrderFinalized())
+    if (isFinalized())
     {
       throw new EcpException(OrdersText.orderVoidItemOtherState(orderItemId, getId(), orderState));
     }
@@ -170,7 +199,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     Objects.requireNonNull(orderItemId);
     Objects.requireNonNull(quantity);
 
-    if (isOrderFinalized())
+    if (isFinalized())
     {
       throw new EcpException(OrdersText.orderChangeItemQuantityOtherState(orderItemId.toString(), getId(), orderState));
     }
@@ -183,7 +212,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   {
     Objects.requireNonNull(orderPaymentId);
 
-    if (!isOrderActive())
+    if (!isActive())
     {
       throw new EcpException(OrdersText.orderVoidPaymentOtherState(orderPaymentId, getId(), orderState));
     }
@@ -299,7 +328,8 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
         this.payments = new OrderPayments(currency);
       }
 
-      this.totals = this.totals == null ? OrderTotal.newBuilder().currency(currency).build() : totals.newBuilderFromInstance().currency(currency).build();
+      this.totals =
+              this.totals == null ? OrderTotal.newBuilder().currency(currency).build() : totals.newBuilderFromInstance().currency(currency).build();
 
       return new Order(this);
     }

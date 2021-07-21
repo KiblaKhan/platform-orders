@@ -9,6 +9,7 @@ import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
+import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
@@ -18,6 +19,8 @@ import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.HashMap;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -441,13 +444,23 @@ public class OrderTest
   public void isOrderActiveTest()
   {
     var order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.BASKET).build();
-    assertTrue(order.isOrderActive());
+    assertTrue(order.isActive());
 
     order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.CHECKOUT).build();
-    assertTrue(order.isOrderActive());
+    assertTrue(order.isActive());
 
     order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.COMPLETED).build();
-    assertFalse(order.isOrderActive());
+    assertFalse(order.isActive());
+  }
+
+  @Test
+  public void isOrderFinalizedTest()
+  {
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.CANCELLED).build();
+    assertThat(order.isFinalized()).isTrue();
+
+    order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.COMPLETED).build();
+    assertThat(order.isFinalized()).isTrue();
   }
 
   private OrderItem createDummyOrderItem(String orderItemId, BigDecimal unitPrice, BigDecimal quantity)
@@ -474,6 +487,79 @@ public class OrderTest
             .authorizedAmount(new CurrencyAmount(currencyEUR, authorizedAmount))
             .tender(Tender.newBuilder().tenderId(tenderId).build())
             .build();
+  }
+
+  @Test
+  public void cancelOrderTest()
+  {
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.BASKET).build();
+
+    order.cancel();
+
+    assertThat(order.isFinalized()).isTrue();
+    assertThat(order.getOrderState()).isEqualByComparingTo(OrderStateEnum.CANCELLED);
+
+    assertThatThrownBy(order::cancel).isInstanceOf(EcpException.class).hasMessageContaining("Impossible to cancel order, Order is in invalid state " +
+            "CANCELLED.");
+  }
+
+  @Test
+  public void cancelOrderPaymentNotVoidedTest()
+  {
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.BASKET).build();
+
+    var payment = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
+    order.addOrderPayment(payment);
+
+    assertThatThrownBy(order::cancel).isInstanceOf(EcpException.class).hasMessageContaining("Impossible to cancel order, one or more payments are " +
+            "not voided.");
+  }
+
+  @Test
+  public void cancelOrderPaymentVoidedTest()
+  {
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.BASKET).build();
+
+    var payment = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
+    order.addOrderPayment(payment);
+    order.getPayments().voidOrderPayment(payment.getId());
+
+    order.cancel();
+
+    assertThat(order.getOrderState()).isEqualByComparingTo(OrderStateEnum.CANCELLED);
+  }
+
+  @Test
+  public void voidPaymentToFinalizedOrderTest()
+  {
+    var orderPaymentId = new OrderPaymentId("444");
+
+    var order = Order.newBuilder()
+            .orderId("123")
+            .orderState(OrderStateEnum.COMPLETED)
+            .currency(currencyEUR)
+            .build();
+
+    assertThatThrownBy(() -> order.voidOrderPayment(orderPaymentId)).isInstanceOf(EcpException.class);
+  }
+
+  @Test
+  public void voidPaymentTest()
+  {
+    var orderPaymentId = new OrderPaymentId("n1");
+    var order = Order.newBuilder()
+            .orderId("123")
+            .orderState(OrderStateEnum.BASKET)
+            .currency(currencyEUR)
+            .build();
+
+    var orderPayment = createDummyOrderPayment("n1", BigDecimal.ONE, "tender");
+
+    order.addOrderPayment(orderPayment);
+    assertThat(order.getTotals().getPaidAmount().getAmount()).isEqualTo(BigDecimal.ONE);
+
+    order.voidOrderPayment(orderPaymentId);
+    assertThat(order.getPayments().getPaymentById(orderPaymentId).get().isVoided()).isTrue();
   }
 
 }
