@@ -37,7 +37,6 @@ async function getImagesToDelete() {
 function deleteImages(imagesToDelete) {
   console.log(`A number of ${imagesToDelete.length} images will be deleted`);
 
-  console.log(imagesToDelete);
   imagesToDelete.forEach(image => {
     const url = `https://api.github.com/orgs/${packageOwner}/packages/container/${imageName}/versions/${image['id']}`;
 
