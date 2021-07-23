@@ -1,6 +1,7 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.orders.domain.exception.UnknownOrderPaymentException;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.text.OrdersText;
@@ -94,7 +95,7 @@ public class OrderPayments
 
     getPaymentById(orderPaymentId)
             .ifPresentOrElse(OrderPayment::voidPayment, () -> {
-              throw new UnknownOrderPaymentException(OrdersText.orderPaymentNotPresent());
+              throw new NotFoundException(OrdersText.orderPaymentNotPresent());
             });
   }
 
