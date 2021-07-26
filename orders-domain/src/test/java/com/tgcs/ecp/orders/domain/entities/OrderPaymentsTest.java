@@ -2,7 +2,6 @@ package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.framework.common.exception.NotFoundException;
-import com.tgcs.ecp.orders.domain.exception.UnknownOrderPaymentException;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
