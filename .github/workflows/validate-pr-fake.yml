@@ -1,0 +1,22 @@
+name: Pull Request Fake validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.gitignore'
+      - '*.md'
+      - 'docs/**'
+      - '.github/**'
+
+jobs:
+  validate_pr:
+    # Validate PR when changes doesn't affect build
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      # Step to fake validate build
+      - name: Log workflow file
+        run: echo "Fake Validation"
+        shell: bash
