@@ -31,6 +31,14 @@ jobs:
           # restore keys are relevant when a cache cannot be found using the exact key: on cache miss, a partial match with the restore keys is attempted
           restore-keys: ${{ runner.os }}-m2
 
+      # build the Maven project using 1 thread per CPU core
+      - name: Build Maven project
+        run: mvn clean compile
+        env:
+          GITHUB_TOKEN: ${{ secrets.CROSS_REPO_TOKEN }} # needs cross-repo token so Maven can access packages of other repos
+          CONTAINER_REGISTRY_USER: ${{ github.repository_owner }}
+          CONTAINER_REGISTRY_PASSWORD: ${{ secrets.CROSS_REPO_TOKEN }} # needs cross-repo token so can pull images from other repos, the need for this should be temporary
+
       # get the container image name from pom.xml, this only works for the container.name property defined in the top level project
       - name: Get container image name
         id: get-image-name
