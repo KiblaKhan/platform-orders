@@ -27,3 +27,4 @@ textMessages:
     order-void-payment-already-voided: "The OrderPayment is already voided."
     order-cancel-invalid-state: "Impossible to cancel order, Order is in invalid state ${state}."
     order-cancel-order-payment-not-voided: "Impossible to cancel order, one or more payments are not voided."
+    order-add-item-blocked-for-sale: "Impossible to add ${OrderItemDescription}, item is blocked for sale."

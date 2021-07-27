@@ -2,6 +2,7 @@ package com.tgcs.ecp.orders.domain.aggregate;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.domain.common.valueobjects.Metadata;
+import com.tgcs.ecp.domain.common.valueobjects.MultilingualText;
 import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
@@ -562,4 +563,26 @@ public class OrderTest
     assertThat(order.getPayments().getPaymentById(orderPaymentId).get().isVoided()).isTrue();
   }
 
+  @Test
+  public void addItemBlockedForSale()
+  {
+    var order = Order.newBuilder()
+            .orderId("123")
+            .currency(currencyEUR)
+            .build();
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId("111")
+            .catalogItem(CatalogItem.newBuilder()
+                    .catalogItemId("item")
+                    .quantityChangeAllowed(true)
+                    .description(MultilingualText.newBuilder("coke").build())
+                    .blockedForSale(true)
+                    .build())
+            .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
+            .build();
+
+    assertThatThrownBy(() -> order.addOrderItem(orderItem)).isInstanceOf(EcpException.class).hasMessageContaining("item is blocked for sale");
+  }
 }
