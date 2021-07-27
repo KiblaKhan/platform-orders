@@ -8,6 +8,7 @@ import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
+import com.tgcs.ecp.orders.testhelpers.OrderForTestFactory;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -58,26 +59,8 @@ public class VoidItemOnOrderCommandHandlerImplTest extends BaseHandlerTest
     String orderId = "123";
     String itemId = "1";
 
-    CatalogItem catalogItem = CatalogItem
-            .newBuilder()
-            .catalogId(catalogId)
-            .catalogItemId(itemId)
-            .quantityChangeAllowed(true)
-            .build();
-
-    OrderItem orderItem = OrderItem.newBuilder()
-            .orderItemId(itemId)
-            .catalogItem(catalogItem)
-            .quantity(BigDecimal.ONE)
-            .currency(currencyEUR)
-            .build();
-
-    OrderItems orderItemList = new OrderItems(currencyEUR);
-    orderItemList.addOrderItem(orderItem);
-
-    when(repository.findById(any(), anyInt())).thenReturn(
-            Optional.of(
-                    Order.newBuilder().orderId(orderId).items(orderItemList).currency(currencyEUR).build()));
+    Order order = OrderForTestFactory.createOrderWithItem(orderId, itemId, catalogId);
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(order));
     when(repository.save(any())).then(returnsFirstArg());
 
     var request = VoidItemOnOrderCommand.builder()
@@ -94,6 +77,23 @@ public class VoidItemOnOrderCommandHandlerImplTest extends BaseHandlerTest
     assertEquals(orderId, orderDto.getOrderId());
     assertEquals(itemId, orderDto.getItems().get(0).getItem().getItemId());
     assertTrue(orderDto.getItems().get(0).getVoided());
+  }
+
+  @Test
+  public void voidItemNotInOrderThrowsNotFoundTest()
+  {
+    Order order = OrderForTestFactory.createOrderWithItem("123", "1", "66");
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(order));
+    when(repository.save(any())).then(returnsFirstArg());
+
+    var request = VoidItemOnOrderCommand.builder()
+        .orderId(order.getId().getValue())
+        .entityVersion(1)
+        .orderItemId("ItemIdNotInOrder")
+        .build();
+
+    assertThrows(NotFoundException.class, () -> handler.execute(request));
+
   }
 
   @Test
