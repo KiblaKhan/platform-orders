@@ -4,5 +4,5 @@ import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 
 public interface ItemService
 {
-  CatalogItem getItem(String itemId);
+  CatalogItem getItem(String skuId);
 }

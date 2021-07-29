@@ -21,6 +21,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.Arrays;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -62,6 +63,32 @@ public class ItemServiceImplTest
     when(catalogItemQueryHandler.execute(any())).thenReturn(GetCatalogItemQueryResponse.builder().catalogItemDto(itemDto).build());
 
     CatalogItem item = itemService.getItem("1");
+    assertNotNull(item);
+    assertEquals("1", item.getId().getValue());
+  }
+
+  @Test
+  public void itemByAliasTest()
+  {
+    var itemDto = CatalogItemDto.builder()
+        .catalogItemId("1")
+        .aliases(Arrays.asList("testAlias"))
+        .minimumQuantity(new BigDecimal("1"))
+        .maximumQuantity(new BigDecimal("10000"))
+        .salesUnitOfMeasure("EACH")
+        .metadata(MetadataDto.builder()
+            .creationTimestamp(OffsetDateTime.now())
+            .modelVersion("0.0.1")
+            .lastModificationUser("TOTO")
+            .lastModificationTimestamp(OffsetDateTime.now())
+            .build())
+        .description(Map.of("default", MultilingualTextDto.builder().text("Item 123").languageCode("default").build()))
+        .catalogId("CATALOG_1")
+        .build();
+
+    when(catalogItemQueryHandler.execute(any())).thenReturn(GetCatalogItemQueryResponse.builder().catalogItemDto(itemDto).build());
+
+    CatalogItem item = itemService.getItem("testAlias");
     assertNotNull(item);
     assertEquals("1", item.getId().getValue());
   }

@@ -58,7 +58,7 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
 
     OrderItemInputAttributes orderItemInputAttributes = new OrderItemInputAttributes(command.getInputAttributes());
 
-    CatalogItem item = itemService.getItem(command.getItemId());
+    CatalogItem item = itemService.getItem(command.getSkuId());
 
     OrderItem orderItem = orderItemFactory.create(item, command.getQuantity(), command.getSkuId(),
             entryMethodMapper.convertToEntity(command.getEntryMethod()), order.getCurrency(), orderItemInputAttributes);
