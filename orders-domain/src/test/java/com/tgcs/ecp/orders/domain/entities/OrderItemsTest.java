@@ -1,8 +1,8 @@
 package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
+import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
-import com.tgcs.ecp.orders.domain.exception.UnknownOrderItemException;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import org.junit.jupiter.api.Test;
 
@@ -195,7 +195,7 @@ public class OrderItemsTest
 
     var items = new OrderItems(currencyEUR);
 
-    assertThrows(UnknownOrderItemException.class, () -> items.voidOrderItem(new OrderItemId(orderItemId)));
+    assertThrows(NotFoundException.class, () -> items.voidOrderItem(new OrderItemId(orderItemId)));
   }
 
   @Test
@@ -288,7 +288,7 @@ public class OrderItemsTest
 
     var items = new OrderItems(currencyEUR);
 
-    assertThrows(UnknownOrderItemException.class, () -> items.changeItemQuantity(orderItemId, BigDecimal.TEN));
+    assertThrows(NotFoundException.class, () -> items.changeItemQuantity(orderItemId, BigDecimal.TEN));
   }
 
   @Test

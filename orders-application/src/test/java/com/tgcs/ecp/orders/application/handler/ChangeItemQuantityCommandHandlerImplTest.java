@@ -8,6 +8,7 @@ import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItems;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
+import com.tgcs.ecp.orders.testhelpers.OrderForTestFactory;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -93,6 +94,25 @@ public class ChangeItemQuantityCommandHandlerImplTest extends BaseHandlerTest
     assertEquals(orderId, orderDto.getOrderId());
     assertEquals(itemId, orderDto.getItems().get(0).getItem().getItemId());
     assertEquals(BigDecimal.TEN, orderDto.getItems().get(0).getQuantity());
+  }
+
+  @Test
+  public void changeItemQuantityItemNotInOrderThrowsNotFoundTest()
+  {
+    Order order = OrderForTestFactory.createOrderWithItem("123", "1","66");
+
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(order));
+    when(repository.save(any())).then(returnsFirstArg());
+
+    var request = ChangeItemQuantityCommand.builder()
+        .orderId("123")
+        .entityVersion(1)
+        .orderItemId("NotInOrderId")
+        .quantity(BigDecimal.TEN)
+        .build();
+
+    assertThrows(NotFoundException.class, () -> handler.execute(request));
+
   }
 
   @Test

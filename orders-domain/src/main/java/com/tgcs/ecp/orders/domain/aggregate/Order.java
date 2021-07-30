@@ -118,6 +118,11 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       throw new EcpException(OrdersText.duplicateOrderItem(orderItem.getId(), getId()));
     }
 
+    if (orderItem.getItem().isBlockedForSale())
+    {
+      throw new EcpException(OrdersText.orderAddItemBlockedForSale(orderItem.getItem().getDescription()));
+    }
+
     items.addOrderItem(orderItem);
 
     updateTotals();

@@ -2,7 +2,7 @@ package com.tgcs.ecp.orders.domain.entities;
 
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.framework.common.exception.EcpException;
-import com.tgcs.ecp.orders.domain.exception.UnknownOrderItemException;
+import com.tgcs.ecp.framework.common.exception.NotFoundException;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.text.OrdersText;
 
@@ -115,7 +115,7 @@ public class OrderItems
 
     getItemById(orderItemId)
             .ifPresentOrElse(this::voidOrderItem, () -> {
-              throw new UnknownOrderItemException(OrdersText.orderVoidItemNotPresent());
+              throw new NotFoundException(OrdersText.orderVoidItemNotPresent());
             });
   }
 
@@ -136,7 +136,7 @@ public class OrderItems
 
     getItemById(orderItemId)
             .ifPresentOrElse(i -> changeItemQuantity(i, quantity), () -> {
-              throw new UnknownOrderItemException(OrdersText.orderChangeItemQuantityItemNotPresent());
+              throw new NotFoundException(OrdersText.orderChangeItemQuantityItemNotPresent());
             });
   }
 
