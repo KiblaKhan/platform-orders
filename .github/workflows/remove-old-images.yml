@@ -24,6 +24,8 @@ jobs:
         id: get-image-name
         run: echo "::set-output name=image_name::$(mvn help:evaluate -Dexpression=container.name -q -DforceStdout)"
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.CROSS_REPO_TOKEN }} # needs cross-repo token so Maven can access packages of other repos
 
       # Install tool for javascript
       - name: Install tool for sending http requests
