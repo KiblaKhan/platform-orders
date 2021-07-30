@@ -27,13 +27,13 @@ public class ItemServiceImpl implements ItemService
   }
 
   @Override
-  public CatalogItem getItem(String skuId)
+  public CatalogItem getItem(String itemIdentifier)
   {
     logger.trace("ItemServiceImpl::getItem");
 
     logger.trace("build catalogItemQuery");
     var query = GetCatalogItemQuery.builder()
-        .catalogItemSkuId(skuId)
+        .catalogItemIdentifier(itemIdentifier)
         .build();
 
     logger.trace("execute catalogItemQuery");
@@ -54,7 +54,7 @@ public class ItemServiceImpl implements ItemService
     if (catalogItemDto == null)
     {
       logger.trace("Ooops itemNotFound Exception");
-      throw new EcpException(OrdersText.itemNotFound(skuId));
+      throw new EcpException(OrdersText.itemNotFound(itemIdentifier));
     }
 
     logger.trace("ItemServiceImpl::getItem return catalogItem");
