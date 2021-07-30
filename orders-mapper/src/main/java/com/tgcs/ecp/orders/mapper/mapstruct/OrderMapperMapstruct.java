@@ -1,6 +1,8 @@
 package com.tgcs.ecp.orders.mapper.mapstruct;
 
 import com.tgcs.ecp.framework.mapper.mappers.CommonMapperMapStruct;
+import com.tgcs.ecp.framework.mapper.mappers.CurrencyMapperContext;
+import com.tgcs.ecp.framework.mapper.mappers.CurrencyMapperContextImpl;
 import com.tgcs.ecp.items.mapper.CatalogItemMapper;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
@@ -13,17 +15,17 @@ import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.orders.model.OrderItemDto;
 import com.tgcs.ecp.orders.model.OrderPaymentDto;
 import com.tgcs.ecp.orders.model.OrderTotalDto;
+import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.NullValueMappingStrategy;
 
 import java.util.ArrayList;
-import java.util.Currency;
 import java.util.List;
 
 
-@Mapper(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT, uses = { CommonMapperMapStruct.class, CatalogItemMapper.class,
-    EntryMethodMapperMapstruct.class })
+@Mapper(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT, uses = {CommonMapperMapStruct.class, CatalogItemMapper.class,
+    EntryMethodMapperMapstruct.class})
 public interface OrderMapperMapstruct extends OrderMapper
 {
   @Mapping(target = "orderId", source = "id.value")
@@ -42,67 +44,22 @@ public interface OrderMapperMapstruct extends OrderMapper
   @Mapping(target = "currencyCode", source = "currency")
   OrderTotalDto convertToDto(OrderTotal total);
 
-  @Mapping(target = "orderId", source = "orderId")
+  default Order convertToEntity(OrderDto order)
+  {
+    return convertToEntity(order, new CurrencyMapperContextImpl(order.getCurrencyCode()));
+  }
+
   @Mapping(target = "currency", source = "currencyCode")
-  @Mapping(target = "items", source = ".")
-  @Mapping(target = "payments", source = ".")
-  Order convertToEntity(OrderDto order);
+  Order convertToEntity(OrderDto order, @Context CurrencyMapperContext currencyMapperContext);
 
   @Mapping(target = "catalogItem", source = "item")
   @Mapping(target = "currency", source = "item.currencyCode")
-  OrderItem convertToEntity(OrderItemDto item);
+  OrderItem convertToEntity(OrderItemDto item, @Context CurrencyMapperContext currencyMapperContext);
 
-  OrderPayment convertToEntity(OrderPaymentDto payment);
+  OrderPayment convertToEntity(OrderPaymentDto payment, @Context CurrencyMapperContext currencyMapperContext);
 
   @Mapping(target = "currency", source = "currencyCode")
-  OrderTotal convertToEntity(OrderTotalDto total);
-
-
-  //  @Mapping(target = "salesUnitOfMeasure", source = "salesUnitOfMeasure.uom")
-  //  @Mapping(target = "itemId", source = "id.value")
-  //  @Mapping(target = "catalogId", source = "catalogId.value")
-  //  CatalogItemDto convertToCatalogItemDto(CatalogItem entity);
-  //
-  //  @Mapping(target = "catalogItemId", source = "itemId")
-  //  @Mapping(target = "salesUnitOfMeasure.uom", source = "salesUnitOfMeasure")
-  //  CatalogItem catalogItemDtoToCatalogItem(CatalogItemDto itemDto);
-
-  //  @Mapping(target = "description", ignore = true)
-  //  UnitOfMeasure stringToUnitOfMeasure(String uom);
-
-  // region linked items
-
-  //  default List<String> mapLinkedItemsToDto(List<ItemLink> linkedItems)
-  //  {
-  //    List<String> linkedItemsDto = new ArrayList<>();
-  //
-  //    if (linkedItems != null)
-  //    {
-  //      for (ItemLink itemLink : linkedItems)
-  //      {
-  //        linkedItemsDto.add(itemLink.getCatalogItemId().getValue());
-  //      }
-  //    }
-  //
-  //    return linkedItemsDto;
-  //  }
-
-
-  //  default List<ItemLink>  mapLinkedItemsFromDto(List<String> linkedItemsDto)
-  //  {
-  //    var linkedItems = new ArrayList<ItemLink>();
-  //
-  //    if (linkedItemsDto != null)
-  //    {
-  //      for (String linkedItem : linkedItemsDto)
-  //      {
-  //        linkedItems.add(ItemLink.newBuilder().catalogItemId(linkedItem).build());
-  //      }
-  //    }
-  //
-  //    return linkedItems;
-  //
-  //  }
+  OrderTotal convertToEntity(OrderTotalDto total, @Context CurrencyMapperContext currencyMapperContext);
 
   // region OrderPayments
 
@@ -122,15 +79,15 @@ public interface OrderMapperMapstruct extends OrderMapper
   }
 
 
-  default OrderPayments mapPaymentsFromDto(OrderDto order)
+  default OrderPayments mapPaymentsFromDto(List<OrderPaymentDto> paymentsDto, @Context CurrencyMapperContext currencyMapperContext)
   {
-    var payments = new OrderPayments(Currency.getInstance(order.getCurrencyCode()));
+    var payments = new OrderPayments(currencyMapperContext.getCurrency());
 
-    if (order.getPayments() != null)
+    if (paymentsDto != null)
     {
-      for (OrderPaymentDto paymentDto : order.getPayments())
+      for (OrderPaymentDto paymentDto : paymentsDto)
       {
-        payments.addPayment(convertToEntity(paymentDto));
+        payments.addPayment(convertToEntity(paymentDto, currencyMapperContext));
       }
     }
 
@@ -155,15 +112,15 @@ public interface OrderMapperMapstruct extends OrderMapper
     return itemsDto;
   }
 
-  default OrderItems mapItemsFromDto(OrderDto order)
+  default OrderItems mapItemsFromDto(List<OrderItemDto> itemsDto, @Context CurrencyMapperContext currencyMapperContext)
   {
-    OrderItems items = new OrderItems(Currency.getInstance(order.getCurrencyCode()));
+    OrderItems items = new OrderItems(currencyMapperContext.getCurrency());
 
-    if (order.getItems() != null)
+    if (itemsDto != null)
     {
-      for (OrderItemDto itemDto : order.getItems())
+      for (OrderItemDto itemDto : itemsDto)
       {
-        items.addOrderItem(convertToEntity(itemDto));
+        items.addOrderItem(convertToEntity(itemDto, currencyMapperContext));
       }
     }
     return items;
