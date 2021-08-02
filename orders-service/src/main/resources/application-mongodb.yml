@@ -2,7 +2,7 @@ spring:
   data:
     mongodb:
       host: ${MONGODB_ADDRESS:localhost}
-      port: ${MONGODB_PORT:27117}
+      port: ${MONGODB_PORT:27017}
       authentication-database: ${MONGODB_AUTH_DB:admin}
       database: ${MONGODB_DATABASE:ecp}
       username: ${MONGODB_USERNAME:conn_ecp}

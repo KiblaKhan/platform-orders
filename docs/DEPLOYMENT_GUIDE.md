@@ -17,7 +17,7 @@ The only prerequisite at the moment is the existence of a **MongoDB instance** a
 | Environment variable name | Default value | Comment |
 | --- | --- | --- |
 | MONGODB_ADDRESS | localhost | `MongoDB` address. |
-| MONGODB_PORT | 27117 | `MongoDB` port. |
+| MONGODB_PORT | 27017 | `MongoDB` port. |
 | MONGODB_DATABASE | ecp | the name of the database used to persist the data. |
 | MONGODB_USERNAME | conn_ecp | username for the database. |
 | MONGODB_PASSWORD | ecp123456 | password for the user. |
@@ -54,7 +54,7 @@ services:
     hostname: mongodb
     restart: unless-stopped
     ports:
-      - 27117:27017
+      - 27017:27017
     environment:
       - MONGO_INITDB_DATABASE=ecp
       - MONGO_INITDB_ROOT_USERNAME=conn_ecp
