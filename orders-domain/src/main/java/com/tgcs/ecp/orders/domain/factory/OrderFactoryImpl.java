@@ -14,8 +14,10 @@ public class OrderFactoryImpl implements OrderFactory
     this.stringIdGenerator = stringIdGenerator;
   }
 
-  public Order create(String currencyCode)
+  public Order create(Currency currency)
   {
-    return Order.newBuilder().orderId(this.stringIdGenerator.generateId()).currency(Currency.getInstance(currencyCode)).build();
+    return Order.newBuilder()
+        .orderId(this.stringIdGenerator.generateId())
+        .currency(currency).build();
   }
 }

@@ -1,5 +1,6 @@
 package com.tgcs.ecp.orders.application.handler;
 
+import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommand;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
@@ -9,8 +10,10 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 
 import java.util.Currency;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -42,5 +45,21 @@ public class CreateOrderCommandHandlerImplTest extends BaseHandlerTest
     assertNotNull(orderDto);
     assertEquals("123", orderDto.getOrderId());
     assertEquals(currencyEUR.getCurrencyCode(), order.getCurrency().getCurrencyCode());
+  }
+
+  @Test
+  public void createOrderWithInvalidCurrencyTest()
+  {
+    var request = CreateOrderCommand
+        .builder()
+        .currencyCode("INV_CUR")
+        .build();
+
+    var ecpException = assertThrows(EcpException.class, () -> handler.execute(request));
+
+    assertThat(ecpException.getTextMessage().getKey().getCode()).isEqualTo("field-validation-error");
+    assertThat(ecpException.getTextMessage().getPlaceholderValues().get("value")).isEqualTo("INV_CUR");
+    assertThat(ecpException.getTextMessage().getPlaceholderValues().get("fieldName")).isEqualTo("currencyCode");
+
   }
 }

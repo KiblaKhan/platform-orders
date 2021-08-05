@@ -1,5 +1,6 @@
 package com.tgcs.ecp.orders.application.handler;
 
+import com.tgcs.ecp.framework.common.CurrencyUtil;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommand;
 import com.tgcs.ecp.orders.api.command.CreateOrderCommandResponse;
 import com.tgcs.ecp.orders.api.handler.CreateOrderCommandHandler;
@@ -27,7 +28,9 @@ public class CreateOrderCommandHandlerImpl implements CreateOrderCommandHandler
   @Override
   public CreateOrderCommandResponse execute(CreateOrderCommand command)
   {
-    var order = orderFactory.create(command.getCurrencyCode());
+    var currency = CurrencyUtil.requireValidCurrency("currencyCode", command.getCurrencyCode());
+
+    var order = orderFactory.create(currency);
 
     var persistedOrder = this.repository.save(order);
 

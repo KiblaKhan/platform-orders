@@ -8,6 +8,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
+import java.util.Currency;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
@@ -26,13 +28,13 @@ public class OrderFactoryImplTest
   public void createOrderTest()
   {
     var id = "123";
-    var currencyCode = "EUR";
+    var currency = Currency.getInstance("EUR");
     when(stringIdGenerator.generateId()).thenReturn(id);
 
-    var order = factory.create(currencyCode);
+    var order = factory.create(currency);
 
     assertNotNull(order);
     assertEquals(id, order.getId().toString());
-    assertEquals(currencyCode, order.getCurrency().getCurrencyCode());
+    assertEquals(currency, order.getCurrency());
   }
 }
