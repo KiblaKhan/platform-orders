@@ -585,4 +585,27 @@ public class OrderTest
 
     assertThatThrownBy(() -> order.addOrderItem(orderItem)).isInstanceOf(EcpException.class).hasMessageContaining("item is blocked for sale");
   }
+
+  @Test
+  public void addItemNegativePriceTest()
+  {
+    var order = Order.newBuilder()
+            .orderId("123")
+            .currency(currencyEUR)
+            .build();
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId("111")
+            .catalogItem(CatalogItem.newBuilder()
+                    .catalogItemId("item")
+                    .negativePrice(true)
+                    .build())
+            .quantity(BigDecimal.ONE)
+            .unitPrice(new CurrencyAmount(currencyEUR, BigDecimal.TEN))
+            .currency(currencyEUR)
+            .build();
+
+    order.addOrderItem(orderItem);
+    assertThat(order.getTotals().getAmount().getAmount()).isEqualTo(BigDecimal.TEN.negate());
+  }
 }

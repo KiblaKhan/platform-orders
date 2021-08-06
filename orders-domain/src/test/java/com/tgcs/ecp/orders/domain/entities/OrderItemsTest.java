@@ -207,8 +207,8 @@ public class OrderItemsTest
 
     var orderItem = OrderItem.newBuilder()
             .orderItemId(orderItemId)
-            .unitPrice(new CurrencyAmount(currencyEUR, BigDecimal.TEN))
             .catalogItem(catalogItem)
+            .unitPrice(new CurrencyAmount(currencyEUR, BigDecimal.TEN))
             .quantity(BigDecimal.ONE)
             .currency(currencyEUR)
             .build();
