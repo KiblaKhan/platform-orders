@@ -22,6 +22,7 @@ import java.util.HashMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+import static org.assertj.core.api.InstanceOfAssertFactories.BIG_DECIMAL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -583,7 +584,11 @@ public class OrderTest
             .currency(currencyEUR)
             .build();
 
-    assertThatThrownBy(() -> order.addOrderItem(orderItem)).isInstanceOf(EcpException.class).hasMessageContaining("item is blocked for sale");
+    EcpException ecpException = assertThrows(EcpException.class, () -> order.addOrderItem(orderItem));
+
+    assertThat(ecpException.getTextMessage().getDefaultMessage()).isEqualTo("Impossible to add ${OrderItemDescription}, item is blocked for sale.");
+    assertThat(ecpException.getTextMessage().getKey().getCode()).isEqualTo("order-add-item-blocked-for-sale");
+    assertThat(ecpException.getTextMessage().getPlaceholderValues().get("OrderItemDescription")).isEqualTo(MultilingualText.newBuilder("coke").build());
   }
 
   @Test
@@ -607,5 +612,27 @@ public class OrderTest
 
     order.addOrderItem(orderItem);
     assertThat(order.getTotals().getAmount().getAmount()).isEqualTo(BigDecimal.TEN.negate());
+  }
+
+  @Test
+  public void addItemNegativePriceFlagNullPriceTest()
+  {
+    var order = Order.newBuilder()
+            .orderId("123")
+            .currency(currencyEUR)
+            .build();
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId("111")
+            .catalogItem(CatalogItem.newBuilder()
+                    .catalogItemId("item")
+                    .negativePrice(true)
+                    .build())
+            .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
+            .build();
+
+    order.addOrderItem(orderItem);
+    assertThat(order.getTotals().getAmount().getAmount()).isEqualTo(BigDecimal.ZERO);
   }
 }

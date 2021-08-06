@@ -268,4 +268,19 @@ public class OrderItemTest
 
     assertThat(orderItem.getUnitPrice().getAmount()).isEqualTo(BigDecimal.TEN.negate());
   }
+
+  @Test
+  public void noPriceNegativePriceItemTest()
+  {
+    var item = CatalogItem.newBuilder().catalogItemId("123").negativePrice(true).build();
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId("123")
+            .catalogItem(item)
+            .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
+            .build();
+
+    assertThat(orderItem.getUnitPrice()).isNull();
+  }
 }
