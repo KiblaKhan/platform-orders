@@ -29,3 +29,5 @@ textMessages:
     order-cancel-order-payment-not-voided: "Impossible to cancel order, one or more payments are not voided."
     order-add-item-blocked-for-sale: "Impossible to add ${OrderItemDescription}, item is blocked for sale."
     order-total-negative: "Impossible to pay order, the total is negative."
+    order-add-item-price-null: "Impossible to add item to order, price is null."
+

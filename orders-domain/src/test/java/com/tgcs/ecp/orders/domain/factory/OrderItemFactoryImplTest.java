@@ -20,6 +20,7 @@ import java.math.BigDecimal;
 import java.util.Currency;
 import java.util.HashMap;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -108,7 +109,30 @@ public class OrderItemFactoryImplTest
             .unitPrice(amount)
             .build();
 
+    when(stringIdGenerator.generateId()).thenReturn("123");
+
     assertThrows(NullPointerException.class, () -> orderItemFactory.create(catalogItem, quantity, itemId, null,
             currencyEUR, inputAttributes));
+  }
+
+  @Test
+  public void createOrderItemNegativePriceTest()
+  {
+    String itemId = "1";
+    BigDecimal quantity = BigDecimal.ONE;
+    CurrencyAmount amount = new CurrencyAmount(currencyEUR, BigDecimal.valueOf(2));
+    OrderItemInputAttributes inputAttributes = new OrderItemInputAttributes(new HashMap<>());
+
+    CatalogItem catalogItem = CatalogItem.newBuilder()
+            .catalogItemId(itemId)
+            .unitPrice(amount)
+            .negativePrice(true)
+            .build();
+
+    when(stringIdGenerator.generateId()).thenReturn("123");
+
+    var orderItem = orderItemFactory.create(catalogItem, quantity, "", EntryMethodEnum.MANUAL, currencyEUR, inputAttributes);
+
+    assertThat(orderItem.getUnitPrice().getAmount()).isEqualTo(BigDecimal.valueOf(2).negate());
   }
 }

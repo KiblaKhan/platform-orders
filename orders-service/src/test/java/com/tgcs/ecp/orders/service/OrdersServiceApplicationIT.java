@@ -135,14 +135,14 @@ public class OrdersServiceApplicationIT
   {
     var itemId = "111";
 
-    addCatalogItem(itemId);
+    addCatalogItem(itemId, false, BigDecimal.valueOf(1.5));
 
     var newOrder = createNewOrder();
 
     var quantity = new BigDecimal(2);
 
     var orderWithItem = addItem(newOrder, itemId, quantity, itemId, EntryMethodDto.MANUAL);
-    assertEquals(new BigDecimal("3.00"), orderWithItem.getItems().get(0).getAmount());
+    assertEquals(new BigDecimal("3.0"), orderWithItem.getItems().get(0).getAmount());
     assertEquals(itemId, orderWithItem.getItems().get(0).getEntryData());
     assertEquals(EntryMethodDto.MANUAL, orderWithItem.getItems().get(0).getEntryMethod());
 
@@ -154,7 +154,7 @@ public class OrdersServiceApplicationIT
 
     var voidingItem = "222";
 
-    addCatalogItem(voidingItem);
+    addCatalogItem(voidingItem, false, BigDecimal.valueOf(1.5));
 
     retrievedOrder = addItem(orderWithChangedQuantity, voidingItem, quantity, null, EntryMethodDto.SCANNED);
     assertEquals(voidingItem, retrievedOrder.getItems().get(1).getEntryData());
@@ -202,7 +202,7 @@ public class OrdersServiceApplicationIT
   public void addOrderWithLinkedItems() throws Exception
   {
     var itemId = "333";
-    addCatalogItem(itemId);
+    addCatalogItem(itemId, false, BigDecimal.valueOf(1.5));
 
     var itemWithLinkedItemsId = "444";
     addCatalogItemWithLinkedItems(itemWithLinkedItemsId, List.of(itemId));
@@ -242,7 +242,7 @@ public class OrdersServiceApplicationIT
     orderDoubleAcceptFailure(acceptedOrder);
   }
 
-  private void addCatalogItem(final String catalogItemId) throws ExecutionException, InterruptedException
+  private void addCatalogItem(final String catalogItemId, boolean negativePrice, BigDecimal price) throws ExecutionException, InterruptedException
   {
     var newCatalogItemDto = CatalogItemDto.builder()
         .catalogItemId(catalogItemId)
@@ -251,7 +251,8 @@ public class OrdersServiceApplicationIT
         .maximumQuantity(new BigDecimal("10000"))
         .quantityChangeAllowed(true)
         .salesUnitOfMeasure("EACH")
-        .unitPrice(new BigDecimal("1.50"))
+        .unitPrice(price)
+        .negativePrice(negativePrice)
         .metadata(MetadataDto.builder()
             .creationTimestamp(OffsetDateTime.now())
             .modelVersion("0.0.1")
@@ -575,4 +576,23 @@ public class OrdersServiceApplicationIT
     return cancelledOrderCommandResponse.getOrderDto();
   }
 
+  @Test
+  public void orderWithNegativePriceItem() throws Exception
+  {
+    var itemId = "111";
+    addCatalogItem(itemId, true, BigDecimal.valueOf(2));
+
+    var newOrder = createNewOrder();
+    var quantity = BigDecimal.ONE;
+    var order = addItem(newOrder, itemId, quantity, "", EntryMethodDto.MANUAL);
+
+    assertThat(order.getTotals().getAmount()).isEqualTo(BigDecimal.valueOf(2).negate());
+
+    var itemId2 = "112";
+    addCatalogItem(itemId2, false, BigDecimal.valueOf(3));
+
+    var orderWithItems = addItem(order, itemId2, quantity, "", EntryMethodDto.MANUAL);
+
+    assertThat(orderWithItems.getTotals().getAmount()).isEqualTo(BigDecimal.valueOf(1));
+  }
 }
