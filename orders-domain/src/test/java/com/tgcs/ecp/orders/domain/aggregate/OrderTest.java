@@ -635,4 +635,32 @@ public class OrderTest
     order.addOrderItem(orderItem);
     assertThat(order.getTotals().getAmount().getAmount()).isEqualTo(BigDecimal.ZERO);
   }
+
+  @Test
+  public void payOrderNegativeTotalThrowsExceptionTest()
+  {
+    var order = Order.newBuilder()
+            .orderId("123")
+            .currency(currencyEUR)
+            .build();
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId("111")
+            .catalogItem(CatalogItem.newBuilder()
+                    .catalogItemId("item")
+                    .negativePrice(true)
+                    .build())
+            .quantity(BigDecimal.ONE)
+            .unitPrice(new CurrencyAmount(currencyEUR, BigDecimal.TEN))
+            .currency(currencyEUR)
+            .build();
+
+    order.addOrderItem(orderItem);
+    var orderPayment = createDummyOrderPayment("n1", BigDecimal.ONE, "tender");
+
+    EcpException ecpException = assertThrows(EcpException.class, () -> order.addOrderPayment(orderPayment));
+
+    assertThat(ecpException.getTextMessage().getDefaultMessage()).isEqualTo("Impossible to pay order, the total is negative.");
+    assertThat(ecpException.getTextMessage().getKey().getCode()).isEqualTo("order-total-negative");
+  }
 }

@@ -138,6 +138,11 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       throw new EcpException(OrdersText.duplicateOrderPayment(orderPayment.getId(), getId()));
     }
 
+    if (this.totals.getAmount().getAmount().compareTo(BigDecimal.ZERO) < 0)
+    {
+      throw new EcpException(OrdersText.orderTotalNegative());
+    }
+
     payments.addPayment(orderPayment);
 
     updateTotals();
@@ -153,11 +158,6 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     if (!payments.isEqualOrOverAmount(totals.getAmount().getAmount()))
     {
       throw new EcpException(OrdersText.orderNotFullyPaid(getId()));
-    }
-
-    if (this.totals.getAmount().getAmount().compareTo(BigDecimal.ZERO) < 0)
-    {
-      throw new EcpException(OrdersText.priceRequiredUserMessage());
     }
 
     updateState(OrderStateEnum.ACCEPTED);
