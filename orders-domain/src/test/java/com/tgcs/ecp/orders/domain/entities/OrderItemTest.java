@@ -41,7 +41,6 @@ public class OrderItemTest
         .build();
 
     var quantity = BigDecimal.TEN;
-    // var currency = new CurrencyAmount().setAmount(BigDecimal.ONE);
     var unitPrice = new CurrencyAmount(currencyEUR, BigDecimal.ONE);
     var amount = new CurrencyAmount(currencyEUR, BigDecimal.TEN);
     var tax = Tax.newBuilder().build();
@@ -252,5 +251,36 @@ public class OrderItemTest
             .build();
 
     assertThat(orderItem.isChildItem()).isTrue();
+  }
+
+  @Test
+  public void setUnitPriceNegativePriceItemTest()
+  {
+    var item = CatalogItem.newBuilder().catalogItemId("123").negativePrice(true).build();
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId("123")
+            .catalogItem(item)
+            .quantity(BigDecimal.ONE)
+            .unitPrice(new CurrencyAmount(currencyEUR, BigDecimal.TEN))
+            .currency(currencyEUR)
+            .build();
+
+    assertThat(orderItem.getUnitPrice().getAmount()).isEqualTo(BigDecimal.TEN.negate());
+  }
+
+  @Test
+  public void noPriceNegativePriceItemTest()
+  {
+    var item = CatalogItem.newBuilder().catalogItemId("123").negativePrice(true).build();
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId("123")
+            .catalogItem(item)
+            .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
+            .build();
+
+    assertThat(orderItem.getUnitPrice()).isNull();
   }
 }

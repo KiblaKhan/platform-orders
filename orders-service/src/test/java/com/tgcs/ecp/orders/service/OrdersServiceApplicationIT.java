@@ -32,7 +32,6 @@ import com.tgcs.ecp.orders.api.command.VoidPaymentOnOrderCommandResponse;
 import com.tgcs.ecp.orders.api.query.GetOrderQuery;
 import com.tgcs.ecp.orders.api.query.GetOrderQueryResponse;
 import com.tgcs.ecp.orders.client.OrdersClient;
-import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.model.EntryMethodDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.spring.config.SpringAutoConfig;
@@ -67,6 +66,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.testcontainers.containers.Network.newNetwork;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @Testcontainers
 @ExtendWith(SpringExtension.class)
@@ -135,7 +135,7 @@ public class OrdersServiceApplicationIT
   {
     var itemId = "111";
 
-    addCatalogItem(itemId);
+    addCatalogItem(itemId, false, new BigDecimal("1.50"));
 
     var newOrder = createNewOrder();
 
@@ -154,7 +154,7 @@ public class OrdersServiceApplicationIT
 
     var voidingItem = "222";
 
-    addCatalogItem(voidingItem);
+    addCatalogItem(voidingItem, false, new BigDecimal("1.50"));
 
     retrievedOrder = addItem(orderWithChangedQuantity, voidingItem, quantity, null, EntryMethodDto.SCANNED);
     assertEquals(voidingItem, retrievedOrder.getItems().get(1).getEntryData());
@@ -202,7 +202,7 @@ public class OrdersServiceApplicationIT
   public void addOrderWithLinkedItems() throws Exception
   {
     var itemId = "333";
-    addCatalogItem(itemId);
+    addCatalogItem(itemId, false, new BigDecimal("1.50"));
 
     var itemWithLinkedItemsId = "444";
     addCatalogItemWithLinkedItems(itemWithLinkedItemsId, List.of(itemId));
@@ -242,7 +242,7 @@ public class OrdersServiceApplicationIT
     orderDoubleAcceptFailure(acceptedOrder);
   }
 
-  private void addCatalogItem(final String catalogItemId) throws ExecutionException, InterruptedException
+  private void addCatalogItem(final String catalogItemId, boolean negativePrice, BigDecimal price) throws ExecutionException, InterruptedException
   {
     var newCatalogItemDto = CatalogItemDto.builder()
         .catalogItemId(catalogItemId)
@@ -251,7 +251,8 @@ public class OrdersServiceApplicationIT
         .maximumQuantity(new BigDecimal("10000"))
         .quantityChangeAllowed(true)
         .salesUnitOfMeasure("EACH")
-        .unitPrice(new BigDecimal("1.50"))
+        .unitPrice(price)
+        .negativePrice(negativePrice)
         .metadata(MetadataDto.builder()
             .creationTimestamp(OffsetDateTime.now())
             .modelVersion("0.0.1")
@@ -575,4 +576,43 @@ public class OrdersServiceApplicationIT
     return cancelledOrderCommandResponse.getOrderDto();
   }
 
+  @Test
+  public void orderWithNegativePriceItem() throws Exception
+  {
+    var itemId = "200";
+    addCatalogItem(itemId, true, new BigDecimal("2.00"));
+
+    var newOrder = createNewOrder();
+    var quantity = BigDecimal.ONE;
+    var order = addItem(newOrder, itemId, quantity, "", EntryMethodDto.MANUAL);
+
+    assertThat(order.getTotals().getAmount()).isEqualTo(new BigDecimal("2.00").negate());
+    assertThat(order.getItems().get(0).getUnitPrice()).isEqualTo(new BigDecimal("2.00").negate());
+
+    var tenderId = "EUR";
+    var authorizedAmount = BigDecimal.TEN;
+
+    var exception = assertThrows(ExecutionException.class, () -> addPayment(order, tenderId, authorizedAmount));
+    assertThat(exception.getLocalizedMessage()).isEqualTo("com.tgcs.ecp.framework.common.exception.EcpException: Impossible to pay order, the total is negative.");
+
+    var itemId2 = "300";
+    addCatalogItem(itemId2, false, new BigDecimal("3.00"));
+
+    var orderWithItems = addItem(order, itemId2, quantity, "", EntryMethodDto.MANUAL);
+    assertThat(orderWithItems.getTotals().getAmount()).isEqualTo(new BigDecimal("1.00"));
+
+    var orderWithPayment = addPayment(orderWithItems, tenderId, authorizedAmount);
+    assertThat(orderWithPayment).isNotNull();
+
+    addCatalogItem(itemId, false, new BigDecimal("2.00"));
+    var orderWithThreeItems = addItem(orderWithPayment, itemId, quantity, "", EntryMethodDto.MANUAL);
+
+    assertThat(orderWithThreeItems).isNotNull();
+    assertThat(orderWithThreeItems.getItems().get(2).getUnitPrice()).isEqualTo(new BigDecimal("2.00"));
+    assertThat(orderWithThreeItems.getTotals().getAmount()).isEqualTo(new BigDecimal("3.00"));
+
+    var acceptedOrder = acceptOrder(orderWithThreeItems);
+    assertThat(acceptedOrder).isNotNull();
+    assertThat(acceptedOrder.getItems().size()).isEqualTo(3);
+  }
 }

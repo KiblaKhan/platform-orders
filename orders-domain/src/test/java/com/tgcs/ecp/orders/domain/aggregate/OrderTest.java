@@ -583,6 +583,83 @@ public class OrderTest
             .currency(currencyEUR)
             .build();
 
-    assertThatThrownBy(() -> order.addOrderItem(orderItem)).isInstanceOf(EcpException.class).hasMessageContaining("item is blocked for sale");
+    EcpException ecpException = assertThrows(EcpException.class, () -> order.addOrderItem(orderItem));
+
+    assertThat(ecpException.getTextMessage().getDefaultMessage()).isEqualTo("Impossible to add ${OrderItemDescription}, item is blocked for sale.");
+    assertThat(ecpException.getTextMessage().getKey().getCode()).isEqualTo("order-add-item-blocked-for-sale");
+    assertThat(ecpException.getTextMessage().getPlaceholderValues().get("OrderItemDescription")).isEqualTo(MultilingualText.newBuilder("coke").build());
+  }
+
+  @Test
+  public void addItemNegativePriceTest()
+  {
+    var order = Order.newBuilder()
+            .orderId("123")
+            .currency(currencyEUR)
+            .build();
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId("111")
+            .catalogItem(CatalogItem.newBuilder()
+                    .catalogItemId("item")
+                    .negativePrice(true)
+                    .build())
+            .quantity(BigDecimal.ONE)
+            .unitPrice(new CurrencyAmount(currencyEUR, BigDecimal.TEN))
+            .currency(currencyEUR)
+            .build();
+
+    order.addOrderItem(orderItem);
+    assertThat(order.getTotals().getAmount().getAmount()).isEqualTo(BigDecimal.TEN.negate());
+  }
+
+  @Test
+  public void addItemNegativePriceFlagNullPriceTest()
+  {
+    var order = Order.newBuilder()
+            .orderId("123")
+            .currency(currencyEUR)
+            .build();
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId("111")
+            .catalogItem(CatalogItem.newBuilder()
+                    .catalogItemId("item")
+                    .negativePrice(true)
+                    .build())
+            .quantity(BigDecimal.ONE)
+            .currency(currencyEUR)
+            .build();
+
+    order.addOrderItem(orderItem);
+    assertThat(order.getTotals().getAmount().getAmount()).isEqualTo(BigDecimal.ZERO);
+  }
+
+  @Test
+  public void payOrderNegativeTotalThrowsExceptionTest()
+  {
+    var order = Order.newBuilder()
+            .orderId("123")
+            .currency(currencyEUR)
+            .build();
+
+    var orderItem = OrderItem.newBuilder()
+            .orderItemId("111")
+            .catalogItem(CatalogItem.newBuilder()
+                    .catalogItemId("item")
+                    .negativePrice(true)
+                    .build())
+            .quantity(BigDecimal.ONE)
+            .unitPrice(new CurrencyAmount(currencyEUR, BigDecimal.TEN))
+            .currency(currencyEUR)
+            .build();
+
+    order.addOrderItem(orderItem);
+    var orderPayment = createDummyOrderPayment("n1", BigDecimal.ONE, "tender");
+
+    EcpException ecpException = assertThrows(EcpException.class, () -> order.addOrderPayment(orderPayment));
+
+    assertThat(ecpException.getTextMessage().getDefaultMessage()).isEqualTo("Impossible to pay order, the total is negative.");
+    assertThat(ecpException.getTextMessage().getKey().getCode()).isEqualTo("order-total-negative");
   }
 }

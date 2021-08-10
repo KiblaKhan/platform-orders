@@ -252,7 +252,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
 
     public Builder unitPrice(CurrencyAmount unitPrice)
     {
-      this.unitPrice = unitPrice;
+      this.unitPrice = this.catalogItem.isNegativePrice() ? unitPrice.toNegativeAmount() : unitPrice;
       return this;
     }
 

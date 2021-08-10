@@ -1,5 +1,6 @@
 package com.tgcs.ecp.orders.domain.validation;
 
+import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.framework.common.exception.MissingInputException;
 import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
@@ -17,7 +18,7 @@ public class OrderValidationServiceImpl implements OrderValidationService
     Objects.requireNonNull(orderItem);
 
     validatePriceRequired(orderItem);
-
+    validatePriceNotNull(orderItem);
   }
 
   /**
@@ -31,6 +32,19 @@ public class OrderValidationServiceImpl implements OrderValidationService
     {
       throw new MissingInputException(OrdersText.orderAddItemPriceRequired(orderItem.getId()))
               .addMissingInput(OrderItemInputAttributes.InputAttributesKeys.UNIT_PRICE.getValue(), OrdersText.priceRequiredUserMessage());
+    }
+  }
+
+  /**
+   * This utility method will validate that the price of the {@code OrderItem} is not null.
+   *
+   * @param orderItem the {@code OrderItem} whose price we are checking.
+   */
+  private void validatePriceNotNull(OrderItem orderItem)
+  {
+    if (orderItem.getUnitPrice() == null)
+    {
+      throw new EcpException(OrdersText.orderAddItemPriceNull());
     }
   }
 

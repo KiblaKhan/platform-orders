@@ -94,11 +94,6 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     return orderState == OrderStateEnum.ACCEPTED;
   }
 
-  protected boolean isInBasketState()
-  {
-    return orderState == OrderStateEnum.BASKET;
-  }
-
   protected boolean isActive()
   {
     return (orderState == OrderStateEnum.BASKET || orderState == OrderStateEnum.CHECKOUT);
@@ -141,6 +136,11 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     if (payments.containsPayment(orderPayment.getId()))
     {
       throw new EcpException(OrdersText.duplicateOrderPayment(orderPayment.getId(), getId()));
+    }
+
+    if (this.totals.getAmount().getAmount().compareTo(BigDecimal.ZERO) < 0)
+    {
+      throw new EcpException(OrdersText.orderTotalNegative());
     }
 
     payments.addPayment(orderPayment);
