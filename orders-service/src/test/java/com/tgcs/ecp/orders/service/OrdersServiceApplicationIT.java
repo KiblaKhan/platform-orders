@@ -32,7 +32,6 @@ import com.tgcs.ecp.orders.api.command.VoidPaymentOnOrderCommandResponse;
 import com.tgcs.ecp.orders.api.query.GetOrderQuery;
 import com.tgcs.ecp.orders.api.query.GetOrderQueryResponse;
 import com.tgcs.ecp.orders.client.OrdersClient;
-import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
 import com.tgcs.ecp.orders.model.EntryMethodDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.spring.config.SpringAutoConfig;
@@ -67,6 +66,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.testcontainers.containers.Network.newNetwork;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @Testcontainers
 @ExtendWith(SpringExtension.class)
@@ -587,12 +587,32 @@ public class OrdersServiceApplicationIT
     var order = addItem(newOrder, itemId, quantity, "", EntryMethodDto.MANUAL);
 
     assertThat(order.getTotals().getAmount()).isEqualTo(BigDecimal.valueOf(2).negate());
+    assertThat(order.getItems().get(0).getUnitPrice()).isEqualTo(BigDecimal.valueOf(2).negate());
+
+    var tenderId = "EUR";
+    var authorizedAmount = BigDecimal.TEN;
+
+    var exception = assertThrows(ExecutionException.class, () -> addPayment(order, tenderId, authorizedAmount));
+    assertThat(exception.getLocalizedMessage()).isEqualTo("com.tgcs.ecp.framework.common.exception.EcpException: Impossible to pay order, the total is negative.");
 
     var itemId2 = "112";
     addCatalogItem(itemId2, false, BigDecimal.valueOf(3));
 
     var orderWithItems = addItem(order, itemId2, quantity, "", EntryMethodDto.MANUAL);
-
     assertThat(orderWithItems.getTotals().getAmount()).isEqualTo(BigDecimal.valueOf(1));
+
+    var orderWithPayment = addPayment(orderWithItems, tenderId, authorizedAmount);
+    assertThat(orderWithPayment).isNotNull();
+
+    addCatalogItem(itemId, false, BigDecimal.valueOf(2));
+    var orderWithThreeItems = addItem(orderWithPayment, itemId, quantity, "", EntryMethodDto.MANUAL);
+
+    assertThat(orderWithThreeItems).isNotNull();
+    assertThat(orderWithThreeItems.getItems().get(2).getUnitPrice()).isEqualTo(BigDecimal.valueOf(2));
+    assertThat(orderWithThreeItems.getTotals().getAmount()).isEqualTo(BigDecimal.valueOf(3));
+
+    var acceptedOrder = acceptOrder(orderWithThreeItems);
+    assertThat(acceptedOrder).isNotNull();
+    assertThat(acceptedOrder.getItems().size()).isEqualTo(3);
   }
 }
