@@ -3,7 +3,7 @@ package com.tgcs.ecp.orders.domain.entities;
 import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
-import com.tgcs.ecp.orders.domain.valueobjects.EntryMethodEnum;
+import com.tgcs.ecp.orders.domain.valueobjects.EntryMethod;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,6 +17,7 @@ import java.util.HashMap;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -58,7 +59,7 @@ public class OrderItemTest
             .taxes(Arrays.asList(tax))
             .attributes(attributes)
             .entryData(itemId)
-            .entryMethod(EntryMethodEnum.MANUAL)
+            .entryMethod(EntryMethod.MANUAL)
             .currency(currencyEUR)
             .build();
 
@@ -76,7 +77,7 @@ public class OrderItemTest
     assertNotNull(orderItem.getAttributes());
     assertEquals(attributes, orderItem.getAttributes());
     assertEquals(itemId, orderItem.getEntryData());
-    assertEquals(EntryMethodEnum.MANUAL, orderItem.getEntryMethod());
+    assertEquals(EntryMethod.MANUAL, orderItem.getEntryMethod());
     orderItem.voidItem();
     assertTrue(orderItem.isVoided());
     assertNull(orderItem.getParentOrderItemId());
@@ -109,8 +110,8 @@ public class OrderItemTest
             .currency(currencyEUR)
             .build();
 
-    assertTrue(orderItem1.equals(orderItem2));
-    assertFalse(orderItem3.equals(orderItem2));
+    assertEquals(orderItem1, orderItem2);
+    assertNotEquals(orderItem3, orderItem2);
   }
 
   @Test
@@ -140,7 +141,7 @@ public class OrderItemTest
             .currency(currencyEUR)
             .build();
 
-    assertThrows(EcpException.class, () -> orderItem.voidItem());
+    assertThrows(EcpException.class, orderItem::voidItem);
   }
 
   @Test

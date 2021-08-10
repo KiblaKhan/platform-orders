@@ -19,7 +19,7 @@ import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
 import com.tgcs.ecp.orders.domain.validation.OrderValidationService;
-import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
+import com.tgcs.ecp.orders.domain.valueobjects.OrderState;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
@@ -28,6 +28,7 @@ import com.tgcs.ecp.orders.model.EntryMethodDto;
 import com.tgcs.ecp.orders.model.OrderDto;
 import com.tgcs.ecp.orders.model.OrderItemDto;
 import com.tgcs.ecp.orders.model.OrderPaymentDto;
+import com.tgcs.ecp.orders.model.OrderStateDto;
 import com.tgcs.ecp.orders.model.OrderTotalDto;
 import com.tgcs.ecp.orders.model.TaxDto;
 import com.tgcs.ecp.orders.model.TenderDto;
@@ -184,7 +185,7 @@ public class OrderMapperTest
     var order = Order.newBuilder()
         .orderId(orderId)
         .currency(currencyEUR)
-        .orderState(OrderStateEnum.BASKET)
+        .state(OrderState.BASKET)
         .items(orderItems)
         .payments(orderPayments)
         .metadata(metadata)
@@ -196,7 +197,7 @@ public class OrderMapperTest
 
     assertNotNull(orderDto);
     assertEquals(orderId, orderDto.getOrderId());
-    assertEquals(OrderDto.OrderStateEnum.BASKET, orderDto.getOrderState());
+    assertEquals(OrderStateDto.BASKET, orderDto.getState());
     assertEquals(additional, orderDto.getAttributes());
     assertEquals("EUR", orderDto.getCurrencyCode());
 
@@ -351,7 +352,7 @@ public class OrderMapperTest
 
     var orderDto = OrderDto.builder()
         .orderId(orderId)
-        .orderState(OrderDto.OrderStateEnum.BASKET)
+        .state(OrderStateDto.BASKET)
         .items(List.of(orderItemDto))
         .payments(List.of(paymentDto))
         .metadata(metadataDto)
@@ -386,7 +387,7 @@ public class OrderMapperTest
     assertEquals(currencyEUR, totals.getCurrency());
 
     assertEquals(orderId, order.getId().getValue());
-    assertEquals(OrderStateEnum.BASKET, order.getOrderState());
+    assertEquals(OrderState.BASKET, order.getState());
 
     var orderItem = order.getItems().getItemById(new OrderItemId(orderItemId)).get();
 
@@ -450,48 +451,48 @@ public class OrderMapperTest
     var order = Order.newBuilder()
         .orderId(orderId)
         .currency(currencyEUR)
-        .orderState(OrderStateEnum.ACCEPTED)
+        .state(OrderState.ACCEPTED)
         .build();
 
     var orderDto = mapper.convertToDto(order);
     assertNotNull(orderDto);
-    assertEquals(OrderDto.OrderStateEnum.ACCEPTED, orderDto.getOrderState());
+    assertEquals(OrderStateDto.ACCEPTED, orderDto.getState());
 
     order = Order.newBuilder()
         .orderId(orderId)
         .currency(currencyEUR)
-        .orderState(OrderStateEnum.CANCELLED)
+        .state(OrderState.CANCELLED)
         .build();
 
     orderDto = mapper.convertToDto(order);
-    assertEquals(OrderDto.OrderStateEnum.CANCELLED, orderDto.getOrderState());
+    assertEquals(OrderStateDto.CANCELLED, orderDto.getState());
 
     order = Order.newBuilder()
         .orderId(orderId)
         .currency(currencyEUR)
-        .orderState(OrderStateEnum.CHECKOUT)
+        .state(OrderState.CHECKOUT)
         .build();
 
     orderDto = mapper.convertToDto(order);
-    assertEquals(OrderDto.OrderStateEnum.CHECKOUT, orderDto.getOrderState());
+    assertEquals(OrderStateDto.CHECKOUT, orderDto.getState());
 
     order = Order.newBuilder()
         .orderId(orderId)
         .currency(currencyEUR)
-        .orderState(OrderStateEnum.EXPIRED)
+        .state(OrderState.EXPIRED)
         .build();
 
     orderDto = mapper.convertToDto(order);
-    assertEquals(OrderDto.OrderStateEnum.EXPIRED, orderDto.getOrderState());
+    assertEquals(OrderStateDto.EXPIRED, orderDto.getState());
 
     order = Order.newBuilder()
         .orderId(orderId)
         .currency(currencyEUR)
-        .orderState(OrderStateEnum.COMPLETED)
+        .state(OrderState.COMPLETED)
         .build();
 
     orderDto = mapper.convertToDto(order);
-    assertEquals(OrderDto.OrderStateEnum.COMPLETED, orderDto.getOrderState());
+    assertEquals(OrderStateDto.COMPLETED, orderDto.getState());
   }
 
   @Test
@@ -499,25 +500,25 @@ public class OrderMapperTest
   {
     OrderDto orderDto =
             OrderDto.builder().orderId(orderId).currencyCode("EUR").totals(new OrderTotalDto.OrderTotalDtoBuilder().currencyCode("EUR").build()).build();
-    orderDto.setOrderState(OrderDto.OrderStateEnum.ACCEPTED);
+    orderDto.setState(OrderStateDto.ACCEPTED);
     var order = mapper.convertToEntity(orderDto);
     assertNotNull(order);
-    assertEquals(OrderStateEnum.ACCEPTED, order.getOrderState());
+    assertEquals(OrderState.ACCEPTED, order.getState());
 
-    orderDto.setOrderState(OrderDto.OrderStateEnum.CANCELLED);
+    orderDto.setState(OrderStateDto.CANCELLED);
     order = mapper.convertToEntity(orderDto);
-    assertEquals(OrderStateEnum.CANCELLED, order.getOrderState());
+    assertEquals(OrderState.CANCELLED, order.getState());
 
-    orderDto.setOrderState(OrderDto.OrderStateEnum.CHECKOUT);
+    orderDto.setState(OrderStateDto.CHECKOUT);
     order = mapper.convertToEntity(orderDto);
-    assertEquals(OrderStateEnum.CHECKOUT, order.getOrderState());
+    assertEquals(OrderState.CHECKOUT, order.getState());
 
-    orderDto.setOrderState(OrderDto.OrderStateEnum.EXPIRED);
+    orderDto.setState(OrderStateDto.EXPIRED);
     order = mapper.convertToEntity(orderDto);
-    assertEquals(OrderStateEnum.EXPIRED, order.getOrderState());
+    assertEquals(OrderState.EXPIRED, order.getState());
 
-    orderDto.setOrderState(OrderDto.OrderStateEnum.COMPLETED);
+    orderDto.setState(OrderStateDto.COMPLETED);
     order = mapper.convertToEntity(orderDto);
-    assertEquals(OrderStateEnum.COMPLETED, order.getOrderState());
+    assertEquals(OrderState.COMPLETED, order.getState());
   }
 }

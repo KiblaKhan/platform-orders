@@ -1,6 +1,6 @@
 package com.tgcs.ecp.orders.mapper;
 
-import com.tgcs.ecp.orders.domain.valueobjects.EntryMethodEnum;
+import com.tgcs.ecp.orders.domain.valueobjects.EntryMethod;
 import com.tgcs.ecp.orders.mapper.mapstruct.EntryMethodMapperMapstruct;
 import com.tgcs.ecp.orders.mapper.mapstruct.EntryMethodMapperMapstructImpl;
 import com.tgcs.ecp.orders.model.EntryMethodDto;
@@ -20,16 +20,16 @@ public class EntryMethodMapperTest
   @Test
   public void mapperEnumToDtoTest()
   {
-    EntryMethodDto entryMethodDto = mapper.convertToDto(EntryMethodEnum.SCANNED);
+    EntryMethodDto entryMethodDto = mapper.convertToDto(EntryMethod.SCANNED);
     assertEquals(EntryMethodDto.SCANNED, entryMethodDto);
 
-    entryMethodDto = mapper.convertToDto(EntryMethodEnum.MANUAL);
+    entryMethodDto = mapper.convertToDto(EntryMethod.MANUAL);
     assertEquals(EntryMethodDto.MANUAL, entryMethodDto);
 
-    entryMethodDto = mapper.convertToDto(EntryMethodEnum.AUTOMATIC);
+    entryMethodDto = mapper.convertToDto(EntryMethod.AUTOMATIC);
     assertEquals(EntryMethodDto.AUTOMATIC, entryMethodDto);
 
-    entryMethodDto = mapper.convertToDto(EntryMethodEnum.PRESET);
+    entryMethodDto = mapper.convertToDto(EntryMethod.PRESET);
     assertEquals(EntryMethodDto.PRESET, entryMethodDto);
 
     entryMethodDto = mapper.convertToDto(null);
@@ -39,19 +39,19 @@ public class EntryMethodMapperTest
   @Test
   public void mapperEnumToEntityTest()
   {
-    EntryMethodEnum entryMethodEnum = mapper.convertToEntity(EntryMethodDto.SCANNED);
-    assertEquals(EntryMethodEnum.SCANNED, entryMethodEnum);
+    EntryMethod entryMethod = mapper.convertToEntity(EntryMethodDto.SCANNED);
+    assertEquals(EntryMethod.SCANNED, entryMethod);
 
-    entryMethodEnum = mapper.convertToEntity(EntryMethodDto.MANUAL);
-    assertEquals(EntryMethodEnum.MANUAL, entryMethodEnum);
+    entryMethod = mapper.convertToEntity(EntryMethodDto.MANUAL);
+    assertEquals(EntryMethod.MANUAL, entryMethod);
 
-    entryMethodEnum = mapper.convertToEntity(EntryMethodDto.AUTOMATIC);
-    assertEquals(EntryMethodEnum.AUTOMATIC, entryMethodEnum);
+    entryMethod = mapper.convertToEntity(EntryMethodDto.AUTOMATIC);
+    assertEquals(EntryMethod.AUTOMATIC, entryMethod);
 
-    entryMethodEnum = mapper.convertToEntity(EntryMethodDto.PRESET);
-    assertEquals(EntryMethodEnum.PRESET, entryMethodEnum);
+    entryMethod = mapper.convertToEntity(EntryMethodDto.PRESET);
+    assertEquals(EntryMethod.PRESET, entryMethod);
 
-    entryMethodEnum = mapper.convertToEntity(null);
-    assertNull(entryMethodEnum);
+    entryMethod = mapper.convertToEntity(null);
+    assertNull(entryMethod);
   }
 }

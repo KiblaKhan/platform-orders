@@ -11,7 +11,7 @@ import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
-import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
+import com.tgcs.ecp.orders.domain.valueobjects.OrderState;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.text.OrdersText;
 
@@ -27,7 +27,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   private OrderItems items;
   private OrderPayments payments;
   private OrderTotal totals;
-  private OrderStateEnum orderState;
+  private OrderState state;
   private Map<String, Object> attributes;
   private Metadata metadata;
   private Currency currency;
@@ -39,7 +39,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     this.items = builder.items;
     this.payments = builder.payments;
     this.totals = builder.totals;
-    this.orderState = builder.orderState;
+    this.state = builder.state;
     this.attributes = builder.attributes;
     this.metadata = builder.metadata;
   }
@@ -64,9 +64,9 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     return totals;
   }
 
-  public OrderStateEnum getOrderState()
+  public OrderState getState()
   {
-    return orderState;
+    return state;
   }
 
   public Map<String, Object> getAttributes()
@@ -86,17 +86,17 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
   protected boolean isFinalized()
   {
-    return orderState == OrderStateEnum.COMPLETED || orderState == OrderStateEnum.CANCELLED;
+    return state == OrderState.COMPLETED || state == OrderState.CANCELLED;
   }
 
   protected boolean isAccepted()
   {
-    return orderState == OrderStateEnum.ACCEPTED;
+    return state == OrderState.ACCEPTED;
   }
 
   protected boolean isActive()
   {
-    return (orderState == OrderStateEnum.BASKET || orderState == OrderStateEnum.CHECKOUT);
+    return (state == OrderState.BASKET || state == OrderState.CHECKOUT);
   }
 
   public void addOrderItem(OrderItem orderItem)
@@ -105,7 +105,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
     if (isFinalized())
     {
-      throw new EcpException(OrdersText.orderAddItemOtherState(orderItem.getId(), getId(), orderState));
+      throw new EcpException(OrdersText.orderAddItemOtherState(orderItem.getId(), getId(), state));
     }
 
     if (items.containsOrderItem(orderItem.getId()))
@@ -130,7 +130,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
     if (isFinalized())
     {
-      throw new EcpException(OrdersText.orderAddPaymentOtherState(orderPayment.getId(), getId(), orderState));
+      throw new EcpException(OrdersText.orderAddPaymentOtherState(orderPayment.getId(), getId(), state));
     }
 
     if (payments.containsPayment(orderPayment.getId()))
@@ -152,7 +152,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
   {
     if (isFinalized())
     {
-      throw new EcpException(OrdersText.orderAcceptOtherState(getId(), orderState));
+      throw new EcpException(OrdersText.orderAcceptOtherState(getId(), state));
     }
 
     if (!payments.isEqualOrOverAmount(totals.getAmount().getAmount()))
@@ -160,10 +160,10 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       throw new EcpException(OrdersText.orderNotFullyPaid(getId()));
     }
 
-    updateState(OrderStateEnum.ACCEPTED);
+    updateState(OrderState.ACCEPTED);
 
     // TODO: Perform additional logic (e.g. order preparation, delivery, etc.). For the time being, we just move the order to completed state here.
-    updateState(OrderStateEnum.COMPLETED);
+    updateState(OrderState.COMPLETED);
 
   }
 
@@ -178,11 +178,11 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
         }
       });
 
-      updateState(OrderStateEnum.CANCELLED);
+      updateState(OrderState.CANCELLED);
     }
     else
     {
-      throw new EcpException(OrdersText.orderCancelInvalidState(orderState));
+      throw new EcpException(OrdersText.orderCancelInvalidState(state));
     }
   }
 
@@ -192,7 +192,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
     if (isFinalized())
     {
-      throw new EcpException(OrdersText.orderVoidItemOtherState(orderItemId, getId(), orderState));
+      throw new EcpException(OrdersText.orderVoidItemOtherState(orderItemId, getId(), state));
     }
 
     items.voidOrderItem(orderItemId);
@@ -206,7 +206,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
     if (isFinalized())
     {
-      throw new EcpException(OrdersText.orderChangeItemQuantityOtherState(orderItemId.toString(), getId(), orderState));
+      throw new EcpException(OrdersText.orderChangeItemQuantityOtherState(orderItemId.toString(), getId(), state));
     }
 
     items.changeItemQuantity(orderItemId, quantity);
@@ -219,7 +219,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
 
     if (!isActive())
     {
-      throw new EcpException(OrdersText.orderVoidPaymentOtherState(orderPaymentId, getId(), orderState));
+      throw new EcpException(OrdersText.orderVoidPaymentOtherState(orderPaymentId, getId(), state));
     }
 
     payments.voidOrderPayment(orderPaymentId);
@@ -243,9 +243,9 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     this.metadata = metadata.modified();
   }
 
-  private void updateState(OrderStateEnum state)
+  private void updateState(OrderState state)
   {
-    this.orderState = state;
+    this.state = state;
   }
 
   public static final class Builder
@@ -254,7 +254,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
     private OrderItems items;
     private OrderPayments payments;
     private OrderTotal totals;
-    private OrderStateEnum orderState;
+    private OrderState state;
     private Map<String, Object> attributes;
     private Currency currency;
     private Metadata metadata;
@@ -265,7 +265,7 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       this.items = null;
       this.payments = null;
       this.totals = null;
-      this.orderState = OrderStateEnum.BASKET;
+      this.state = OrderState.BASKET;
       this.attributes = new HashMap<>();
       this.currency = null;
       this.metadata = Metadata.newBuilder().build();
@@ -295,9 +295,9 @@ public class Order extends AbstractEntity<OrderId> implements AggregateRoot
       return this;
     }
 
-    public Builder orderState(OrderStateEnum orderState)
+    public Builder state(OrderState state)
     {
-      this.orderState = Objects.requireNonNull(orderState);
+      this.state = Objects.requireNonNull(state);
       return this;
     }
 

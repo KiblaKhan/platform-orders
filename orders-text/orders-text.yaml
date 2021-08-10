@@ -3,6 +3,7 @@ textMessages:
     order-not-found: "Order with id ${orderId} could not be found."
     tender-not-found: "Tender with id ${tenderId} could not be found."
     item-not-found: "CatalogItem with id ${itemId} could not be found."
+    order-create-invalid-state: "Cannot create Order. The only allowed states are BASKET and CHECKOUT."
     order-not-fully-paid: "Impossible to accept Order ${orderId}, Order is not paid off."
     order-accept-other-state: "Impossible to accept Order ${orderId}, Order is in state ${state}."
     order-add-payment-other-state: "Impossible to add OrderPayment ${orderPaymentId} to Order ${orderId}, Order is in state ${state}."
@@ -30,4 +31,3 @@ textMessages:
     order-add-item-blocked-for-sale: "Impossible to add ${OrderItemDescription}, item is blocked for sale."
     order-total-negative: "Impossible to pay order, the total is negative."
     order-add-item-price-null: "Impossible to add item to order, price is undefined."
-

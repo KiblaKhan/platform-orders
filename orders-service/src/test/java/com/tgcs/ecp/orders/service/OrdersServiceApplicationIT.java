@@ -34,6 +34,7 @@ import com.tgcs.ecp.orders.api.query.GetOrderQueryResponse;
 import com.tgcs.ecp.orders.client.OrdersClient;
 import com.tgcs.ecp.orders.model.EntryMethodDto;
 import com.tgcs.ecp.orders.model.OrderDto;
+import com.tgcs.ecp.orders.model.OrderStateDto;
 import com.tgcs.ecp.spring.config.SpringAutoConfig;
 import org.junit.Rule;
 import org.junit.jupiter.api.Test;
@@ -192,7 +193,7 @@ public class OrdersServiceApplicationIT
     var newOrder = createNewOrder();
 
     var cancelledOrder = cancelOrder(newOrder);
-    assertThat(cancelledOrder.getOrderState()).isEqualTo(OrderDto.OrderStateEnum.CANCELLED);
+    assertThat(cancelledOrder.getState()).isEqualTo(OrderStateDto.CANCELLED);
 
     assertThatThrownBy(() -> cancelOrder(cancelledOrder)).isInstanceOf(ExecutionException.class).hasMessageContaining("Impossible to cancel order, " +
             "Order is in invalid state CANCELLED.");

@@ -48,12 +48,12 @@ object Order <<Root aggregate>> {
     OrderItem items[]
     OrderPayment payments[]
     OrderTotal totals
-    OrderStateEnum orderState
+    OrderState state
     Map attributes
     Metadata metadata
 }
 
-object OrderStateEnum {
+object OrderState {
   - BASKET
   - CHECKOUT
   - ACCEPTED
@@ -145,7 +145,7 @@ object Metadata {
 Order *-- "n" OrderItem
 Order *-- "n" OrderPayment
 Order *-- "1" OrderTotal
-Order *-- "1" OrderStateEnum
+Order *-- "1" OrderState
 Order *-- "1" Metadata
 OrderItem *-- "n" Tax
 OrderItem *-- "1" Item

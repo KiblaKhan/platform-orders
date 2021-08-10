@@ -419,6 +419,9 @@ components:
         currencyCode:
           type: string
           description: currency code in ISO 4217
+        state:
+          $ref: '#/components/schemas/OrderState'
+          description: The state the Order should be created in. Allowed values are `BASKET` and `CHECKOUT`.
 
     AddItemRequest:
       type: object
@@ -491,8 +494,8 @@ components:
             $ref: '#/components/schemas/OrderPayment'
         totals:
           $ref: '#/components/schemas/OrderTotal'
-        orderState:
-          type: string
+        state:
+          $ref: '#/components/schemas/OrderState'
           description: |
             The state the order is currently in. Possible states are as follows:
 
@@ -507,13 +510,6 @@ components:
             EXPIRED: Commerce baskets can expire when no activity is recorded after a specified timeframe.
 
             CANCELLED: When the order has been cancelled. Only orders not COMPLETED can be cancelled.
-          enum:
-            - BASKET
-            - CHECKOUT
-            - ACCEPTED
-            - EXPIRED
-            - CANCELLED
-            - COMPLETED
         attributes:
           type: object
           additionalProperties: {}
@@ -521,6 +517,16 @@ components:
         currencyCode:
           type: string
           description: currency code in ISO 4217
+
+    OrderState:
+      type: string
+      enum:
+        - BASKET
+        - CHECKOUT
+        - ACCEPTED
+        - EXPIRED
+        - CANCELLED
+        - COMPLETED
 
     OrderItem:
       type: object

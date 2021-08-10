@@ -7,7 +7,7 @@ import com.tgcs.ecp.orders.domain.api.ItemService;
 import com.tgcs.ecp.orders.domain.api.TenderService;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
-import com.tgcs.ecp.orders.domain.valueobjects.EntryMethodEnum;
+import com.tgcs.ecp.orders.domain.valueobjects.EntryMethod;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderItemInputAttributes;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -60,7 +60,7 @@ public class OrderItemFactoryImplTest
 
     when(stringIdGenerator.generateId()).thenReturn("123");
 
-    OrderItem orderItem = orderItemFactory.create(catalogItem, quantity, "", EntryMethodEnum.MANUAL, currencyEUR, inputAttributes);
+    OrderItem orderItem = orderItemFactory.create(catalogItem, quantity, "", EntryMethod.MANUAL, currencyEUR, inputAttributes);
     assertNotNull(orderItem);
     assertEquals(orderItemId, orderItem.getId());
     assertEquals(itemId, orderItem.getItem().getId().getValue());
@@ -84,7 +84,7 @@ public class OrderItemFactoryImplTest
 
     when(stringIdGenerator.generateId()).thenReturn("123");
 
-    OrderItem orderItem = orderItemFactory.create(catalogItem, quantity, itemId, EntryMethodEnum.MANUAL, currencyEUR,
+    OrderItem orderItem = orderItemFactory.create(catalogItem, quantity, itemId, EntryMethod.MANUAL, currencyEUR,
             inputAttributes);
     assertNotNull(orderItem);
     assertEquals(orderItemId, orderItem.getId());
@@ -93,7 +93,7 @@ public class OrderItemFactoryImplTest
     assertEquals(new BigDecimal(1), orderItem.getUnitPrice().getAmount());
     assertEquals(BigDecimal.ONE, orderItem.getQuantity());
     assertEquals(itemId, orderItem.getEntryData());
-    assertEquals(EntryMethodEnum.MANUAL, orderItem.getEntryMethod());
+    assertEquals(EntryMethod.MANUAL, orderItem.getEntryMethod());
   }
 
   @Test
@@ -131,7 +131,7 @@ public class OrderItemFactoryImplTest
 
     when(stringIdGenerator.generateId()).thenReturn("123");
 
-    var orderItem = orderItemFactory.create(catalogItem, quantity, "", EntryMethodEnum.MANUAL, currencyEUR, inputAttributes);
+    var orderItem = orderItemFactory.create(catalogItem, quantity, "", EntryMethod.MANUAL, currencyEUR, inputAttributes);
 
     assertThat(orderItem.getUnitPrice().getAmount()).isEqualTo(BigDecimal.valueOf(2).negate());
   }

@@ -1,6 +1,6 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
-public enum EntryMethodEnum
+public enum EntryMethod
 {
   SCANNED("SCANNED"),
 
@@ -12,7 +12,7 @@ public enum EntryMethodEnum
 
   private String value;
 
-  EntryMethodEnum(String value)
+  EntryMethod(String value)
   {
     this.value = value;
   }

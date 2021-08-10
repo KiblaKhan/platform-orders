@@ -1,6 +1,6 @@
 package com.tgcs.ecp.orders.domain.valueobjects;
 
-public enum OrderStateEnum
+public enum OrderState
 {
   BASKET("BASKET"),
 
@@ -16,7 +16,7 @@ public enum OrderStateEnum
 
   private String value;
 
-  OrderStateEnum(String value)
+  OrderState(String value)
   {
     this.value = value;
   }

@@ -12,7 +12,7 @@ import com.tgcs.ecp.orders.domain.entities.OrderItem;
 import com.tgcs.ecp.orders.domain.factory.OrderItemFactory;
 import com.tgcs.ecp.orders.domain.ids.OrderId;
 import com.tgcs.ecp.orders.domain.validation.OrderValidationService;
-import com.tgcs.ecp.orders.domain.valueobjects.EntryMethodEnum;
+import com.tgcs.ecp.orders.domain.valueobjects.EntryMethod;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderItemInputAttributes;
 import com.tgcs.ecp.orders.mapper.OrderMapper;
 import com.tgcs.ecp.orders.mapper.mapstruct.EntryMethodMapperMapstruct;
@@ -95,7 +95,7 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
         var item = itemService.getItem(childItem.getCatalogItemId().toString());
         var linkedItem = orderItemFactory.create(item, orderItem.getQuantity(),
                 null,
-                EntryMethodEnum.AUTOMATIC,
+                EntryMethod.AUTOMATIC,
                 orderItem.getCurrency(),
                 new OrderItemInputAttributes(new HashMap<>()));
         linkedItem.setParentOrderItemId(orderItem.getId());

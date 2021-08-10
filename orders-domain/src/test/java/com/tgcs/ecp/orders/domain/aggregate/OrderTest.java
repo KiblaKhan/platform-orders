@@ -11,7 +11,7 @@ import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
 import com.tgcs.ecp.orders.domain.ids.OrderPaymentId;
-import com.tgcs.ecp.orders.domain.valueobjects.OrderStateEnum;
+import com.tgcs.ecp.orders.domain.valueobjects.OrderState;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderTotal;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
 import org.junit.jupiter.api.Test;
@@ -42,8 +42,8 @@ public class OrderTest
     assertNotNull(order.getMetadata());
     assertNotNull(order.getTotals());
     assertNotNull(order.getAttributes());
-    assertEquals(OrderStateEnum.BASKET, order.getOrderState());
-    assertEquals(OrderStateEnum.BASKET.toString(), order.getOrderState().getValue());
+    assertEquals(OrderState.BASKET, order.getState());
+    assertEquals(OrderState.BASKET.toString(), order.getState().getValue());
     assertEquals(1, order.getMetadata().getEntityVersion());
   }
 
@@ -59,7 +59,7 @@ public class OrderTest
   {
     var order = Order.newBuilder()
             .orderId("123")
-            .orderState(OrderStateEnum.COMPLETED)
+            .state(OrderState.COMPLETED)
             .currency(currencyEUR)
             .build();
 
@@ -130,7 +130,7 @@ public class OrderTest
   {
     var order = Order.newBuilder()
             .orderId("123")
-            .orderState(OrderStateEnum.COMPLETED)
+            .state(OrderState.COMPLETED)
             .currency(currencyEUR)
             .build();
 
@@ -196,7 +196,7 @@ public class OrderTest
 
     order.acceptOrder();
 
-    assertEquals(OrderStateEnum.COMPLETED, order.getOrderState());
+    assertEquals(OrderState.COMPLETED, order.getState());
   }
 
   @Test
@@ -222,7 +222,7 @@ public class OrderTest
   @Test
   public void acceptOrderAlreadyFinalized()
   {
-    var order = Order.newBuilder().orderId("123").orderState(OrderStateEnum.COMPLETED).currency(currencyEUR).build();
+    var order = Order.newBuilder().orderId("123").state(OrderState.COMPLETED).currency(currencyEUR).build();
     assertThrows(EcpException.class, order::acceptOrder);
   }
 
@@ -336,7 +336,7 @@ public class OrderTest
   {
     assertThrows(RuntimeException.class, () -> Order.newBuilder()
             .orderId("123")
-            .orderState(null)
+            .state(null)
             .build());
   }
 
@@ -345,11 +345,11 @@ public class OrderTest
   {
     var order = Order.newBuilder()
             .orderId("123")
-            .orderState(OrderStateEnum.ACCEPTED)
+            .state(OrderState.ACCEPTED)
             .currency(currencyEUR)
             .build();
 
-    assertEquals(OrderStateEnum.ACCEPTED, order.getOrderState());
+    assertEquals(OrderState.ACCEPTED, order.getState());
   }
 
   @Test
@@ -359,7 +359,7 @@ public class OrderTest
 
     var order = Order.newBuilder()
             .orderId("123")
-            .orderState(OrderStateEnum.COMPLETED)
+            .state(OrderState.COMPLETED)
             .currency(currencyEUR)
             .build();
 
@@ -375,7 +375,7 @@ public class OrderTest
 
     var order = Order.newBuilder()
             .orderId("123")
-            .orderState(OrderStateEnum.BASKET)
+            .state(OrderState.BASKET)
             .currency(currencyEUR)
             .build();
 
@@ -410,7 +410,7 @@ public class OrderTest
 
     var order = Order.newBuilder()
             .orderId("123")
-            .orderState(OrderStateEnum.COMPLETED)
+            .state(OrderState.COMPLETED)
             .items(items)
             .currency(currencyEUR)
             .build();
@@ -425,7 +425,7 @@ public class OrderTest
 
     var order = Order.newBuilder()
             .orderId("123")
-            .orderState(OrderStateEnum.BASKET)
+            .state(OrderState.BASKET)
             .currency(currencyEUR)
             .build();
 
@@ -444,23 +444,23 @@ public class OrderTest
   @Test
   public void isOrderActiveTest()
   {
-    var order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.BASKET).build();
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).state(OrderState.BASKET).build();
     assertTrue(order.isActive());
 
-    order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.CHECKOUT).build();
+    order = Order.newBuilder().orderId("123").currency(currencyEUR).state(OrderState.CHECKOUT).build();
     assertTrue(order.isActive());
 
-    order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.COMPLETED).build();
+    order = Order.newBuilder().orderId("123").currency(currencyEUR).state(OrderState.COMPLETED).build();
     assertFalse(order.isActive());
   }
 
   @Test
   public void isOrderFinalizedTest()
   {
-    var order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.CANCELLED).build();
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).state(OrderState.CANCELLED).build();
     assertThat(order.isFinalized()).isTrue();
 
-    order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.COMPLETED).build();
+    order = Order.newBuilder().orderId("123").currency(currencyEUR).state(OrderState.COMPLETED).build();
     assertThat(order.isFinalized()).isTrue();
   }
 
@@ -493,12 +493,12 @@ public class OrderTest
   @Test
   public void cancelOrderTest()
   {
-    var order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.BASKET).build();
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).state(OrderState.BASKET).build();
 
     order.cancel();
 
     assertThat(order.isFinalized()).isTrue();
-    assertThat(order.getOrderState()).isEqualByComparingTo(OrderStateEnum.CANCELLED);
+    assertThat(order.getState()).isEqualByComparingTo(OrderState.CANCELLED);
 
     assertThatThrownBy(order::cancel).isInstanceOf(EcpException.class).hasMessageContaining("Impossible to cancel order, Order is in invalid state " +
             "CANCELLED.");
@@ -507,7 +507,7 @@ public class OrderTest
   @Test
   public void cancelOrderPaymentNotVoidedTest()
   {
-    var order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.BASKET).build();
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).state(OrderState.BASKET).build();
 
     var payment = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
     order.addOrderPayment(payment);
@@ -519,7 +519,7 @@ public class OrderTest
   @Test
   public void cancelOrderPaymentVoidedTest()
   {
-    var order = Order.newBuilder().orderId("123").currency(currencyEUR).orderState(OrderStateEnum.BASKET).build();
+    var order = Order.newBuilder().orderId("123").currency(currencyEUR).state(OrderState.BASKET).build();
 
     var payment = createDummyOrderPayment("n1", BigDecimal.ONE, "t1");
     order.addOrderPayment(payment);
@@ -527,7 +527,7 @@ public class OrderTest
 
     order.cancel();
 
-    assertThat(order.getOrderState()).isEqualByComparingTo(OrderStateEnum.CANCELLED);
+    assertThat(order.getState()).isEqualByComparingTo(OrderState.CANCELLED);
   }
 
   @Test
@@ -537,7 +537,7 @@ public class OrderTest
 
     var order = Order.newBuilder()
             .orderId("123")
-            .orderState(OrderStateEnum.COMPLETED)
+            .state(OrderState.COMPLETED)
             .currency(currencyEUR)
             .build();
 
@@ -550,7 +550,7 @@ public class OrderTest
     var orderPaymentId = new OrderPaymentId("n1");
     var order = Order.newBuilder()
             .orderId("123")
-            .orderState(OrderStateEnum.BASKET)
+            .state(OrderState.BASKET)
             .currency(currencyEUR)
             .build();
 

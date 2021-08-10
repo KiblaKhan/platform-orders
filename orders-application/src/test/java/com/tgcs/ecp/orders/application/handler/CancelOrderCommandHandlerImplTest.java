@@ -10,7 +10,7 @@ import com.tgcs.ecp.orders.domain.aggregate.Order;
 import com.tgcs.ecp.orders.domain.entities.OrderPayment;
 import com.tgcs.ecp.orders.domain.entities.OrderPayments;
 import com.tgcs.ecp.orders.domain.valueobjects.Tender;
-import com.tgcs.ecp.orders.model.OrderDto;
+import com.tgcs.ecp.orders.model.OrderStateDto;
 import com.tgcs.ecp.orders.repository.OrdersRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -68,7 +68,7 @@ public class CancelOrderCommandHandlerImplTest extends BaseHandlerTest
 
     var orderDto = response.getOrderDto();
     assertThat(orderDto).isNotNull();
-    assertThat(orderDto.getOrderState()).isEqualTo(OrderDto.OrderStateEnum.CANCELLED);
+    assertThat(orderDto.getState()).isEqualTo(OrderStateDto.CANCELLED);
   }
 
   @Test
@@ -122,6 +122,6 @@ public class CancelOrderCommandHandlerImplTest extends BaseHandlerTest
 
     var orderDto = response.getOrderDto();
     assertThat(orderDto).isNotNull();
-    assertThat(orderDto.getOrderState()).isEqualTo(OrderDto.OrderStateEnum.CANCELLED);
+    assertThat(orderDto.getState()).isEqualTo(OrderStateDto.CANCELLED);
   }
 }

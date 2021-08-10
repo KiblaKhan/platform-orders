@@ -5,7 +5,7 @@ import com.tgcs.ecp.domain.core.AbstractEntity;
 import com.tgcs.ecp.framework.common.exception.EcpException;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.ids.OrderItemId;
-import com.tgcs.ecp.orders.domain.valueobjects.EntryMethodEnum;
+import com.tgcs.ecp.orders.domain.valueobjects.EntryMethod;
 import com.tgcs.ecp.orders.domain.valueobjects.Tax;
 import com.tgcs.ecp.orders.text.OrdersText;
 
@@ -30,7 +30,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
   private boolean voided;
   private Map<String, Object> attributes;
   private String entryData;
-  private EntryMethodEnum entryMethod;
+  private EntryMethod entryMethod;
   private Currency currency;
 
   private OrderItem(Builder builder)
@@ -124,7 +124,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     this.entryData = entryData;
   }
 
-  public void setEntryMethod(EntryMethodEnum entryMethod)
+  public void setEntryMethod(EntryMethod entryMethod)
   {
     this.entryMethod = entryMethod;
   }
@@ -179,7 +179,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     return entryData;
   }
 
-  public EntryMethodEnum getEntryMethod()
+  public EntryMethod getEntryMethod()
   {
     return entryMethod;
   }
@@ -212,7 +212,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
     private boolean voided;
     private Map<String, Object> attributes;
     private String entryData;
-    private EntryMethodEnum entryMethod;
+    private EntryMethod entryMethod;
     private Currency currency;
 
     private Builder()
@@ -228,7 +228,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
       this.voided = false;
       this.attributes = new HashMap<>();
       this.entryData = null;
-      this.entryMethod = EntryMethodEnum.SCANNED;
+      this.entryMethod = EntryMethod.SCANNED;
       this.currency = null;
     }
 
@@ -298,7 +298,7 @@ public class OrderItem extends AbstractEntity<OrderItemId>
       return this;
     }
 
-    public Builder entryMethod(EntryMethodEnum entryMethod)
+    public Builder entryMethod(EntryMethod entryMethod)
     {
       this.entryMethod = Objects.requireNonNull(entryMethod);
       return this;

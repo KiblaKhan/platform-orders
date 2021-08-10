@@ -4,7 +4,7 @@ import com.tgcs.ecp.domain.common.valueobjects.CurrencyAmount;
 import com.tgcs.ecp.framework.common.StringIdGenerator;
 import com.tgcs.ecp.items.domain.aggregate.CatalogItem;
 import com.tgcs.ecp.orders.domain.entities.OrderItem;
-import com.tgcs.ecp.orders.domain.valueobjects.EntryMethodEnum;
+import com.tgcs.ecp.orders.domain.valueobjects.EntryMethod;
 import com.tgcs.ecp.orders.domain.valueobjects.OrderItemInputAttributes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,7 +25,7 @@ public class OrderItemFactoryImpl implements OrderItemFactory
   }
 
   @Override
-  public OrderItem create(CatalogItem item, BigDecimal quantity, String skuId, EntryMethodEnum entryMethod,
+  public OrderItem create(CatalogItem item, BigDecimal quantity, String skuId, EntryMethod entryMethod,
                           Currency currency, OrderItemInputAttributes inputAttributes)
   {
     var orderItemId = this.stringIdGenerator.generateId();
