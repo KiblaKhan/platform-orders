@@ -579,7 +579,7 @@ public class OrdersServiceApplicationIT
   @Test
   public void orderWithNegativePriceItem() throws Exception
   {
-    var itemId = "111";
+    var itemId = "200";
     addCatalogItem(itemId, true, BigDecimal.valueOf(2));
 
     var newOrder = createNewOrder();
@@ -595,7 +595,7 @@ public class OrdersServiceApplicationIT
     var exception = assertThrows(ExecutionException.class, () -> addPayment(order, tenderId, authorizedAmount));
     assertThat(exception.getLocalizedMessage()).isEqualTo("com.tgcs.ecp.framework.common.exception.EcpException: Impossible to pay order, the total is negative.");
 
-    var itemId2 = "112";
+    var itemId2 = "300";
     addCatalogItem(itemId2, false, BigDecimal.valueOf(3));
 
     var orderWithItems = addItem(order, itemId2, quantity, "", EntryMethodDto.MANUAL);
