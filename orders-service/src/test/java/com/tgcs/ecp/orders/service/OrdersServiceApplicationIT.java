@@ -135,14 +135,14 @@ public class OrdersServiceApplicationIT
   {
     var itemId = "111";
 
-    addCatalogItem(itemId, false, BigDecimal.valueOf(1.5));
+    addCatalogItem(itemId, false, new BigDecimal("1.50"));
 
     var newOrder = createNewOrder();
 
     var quantity = new BigDecimal(2);
 
     var orderWithItem = addItem(newOrder, itemId, quantity, itemId, EntryMethodDto.MANUAL);
-    assertEquals(new BigDecimal("3.0"), orderWithItem.getItems().get(0).getAmount());
+    assertEquals(new BigDecimal("3.00"), orderWithItem.getItems().get(0).getAmount());
     assertEquals(itemId, orderWithItem.getItems().get(0).getEntryData());
     assertEquals(EntryMethodDto.MANUAL, orderWithItem.getItems().get(0).getEntryMethod());
 
@@ -154,7 +154,7 @@ public class OrdersServiceApplicationIT
 
     var voidingItem = "222";
 
-    addCatalogItem(voidingItem, false, BigDecimal.valueOf(1.5));
+    addCatalogItem(voidingItem, false, new BigDecimal("1.50"));
 
     retrievedOrder = addItem(orderWithChangedQuantity, voidingItem, quantity, null, EntryMethodDto.SCANNED);
     assertEquals(voidingItem, retrievedOrder.getItems().get(1).getEntryData());
@@ -202,7 +202,7 @@ public class OrdersServiceApplicationIT
   public void addOrderWithLinkedItems() throws Exception
   {
     var itemId = "333";
-    addCatalogItem(itemId, false, BigDecimal.valueOf(1.5));
+    addCatalogItem(itemId, false, new BigDecimal("1.50"));
 
     var itemWithLinkedItemsId = "444";
     addCatalogItemWithLinkedItems(itemWithLinkedItemsId, List.of(itemId));
@@ -580,14 +580,14 @@ public class OrdersServiceApplicationIT
   public void orderWithNegativePriceItem() throws Exception
   {
     var itemId = "200";
-    addCatalogItem(itemId, true, BigDecimal.valueOf(2));
+    addCatalogItem(itemId, true, new BigDecimal("2.00"));
 
     var newOrder = createNewOrder();
     var quantity = BigDecimal.ONE;
     var order = addItem(newOrder, itemId, quantity, "", EntryMethodDto.MANUAL);
 
-    assertThat(order.getTotals().getAmount()).isEqualTo(BigDecimal.valueOf(2).negate());
-    assertThat(order.getItems().get(0).getUnitPrice()).isEqualTo(BigDecimal.valueOf(2).negate());
+    assertThat(order.getTotals().getAmount()).isEqualTo(new BigDecimal("2.00").negate());
+    assertThat(order.getItems().get(0).getUnitPrice()).isEqualTo(new BigDecimal("2.00").negate());
 
     var tenderId = "EUR";
     var authorizedAmount = BigDecimal.TEN;
@@ -596,20 +596,20 @@ public class OrdersServiceApplicationIT
     assertThat(exception.getLocalizedMessage()).isEqualTo("com.tgcs.ecp.framework.common.exception.EcpException: Impossible to pay order, the total is negative.");
 
     var itemId2 = "300";
-    addCatalogItem(itemId2, false, BigDecimal.valueOf(3));
+    addCatalogItem(itemId2, false, new BigDecimal("3.00"));
 
     var orderWithItems = addItem(order, itemId2, quantity, "", EntryMethodDto.MANUAL);
-    assertThat(orderWithItems.getTotals().getAmount()).isEqualTo(BigDecimal.valueOf(1));
+    assertThat(orderWithItems.getTotals().getAmount()).isEqualTo(new BigDecimal("1.00"));
 
     var orderWithPayment = addPayment(orderWithItems, tenderId, authorizedAmount);
     assertThat(orderWithPayment).isNotNull();
 
-    addCatalogItem(itemId, false, BigDecimal.valueOf(2));
+    addCatalogItem(itemId, false, new BigDecimal("2.00"));
     var orderWithThreeItems = addItem(orderWithPayment, itemId, quantity, "", EntryMethodDto.MANUAL);
 
     assertThat(orderWithThreeItems).isNotNull();
-    assertThat(orderWithThreeItems.getItems().get(2).getUnitPrice()).isEqualTo(BigDecimal.valueOf(2));
-    assertThat(orderWithThreeItems.getTotals().getAmount()).isEqualTo(BigDecimal.valueOf(3));
+    assertThat(orderWithThreeItems.getItems().get(2).getUnitPrice()).isEqualTo(new BigDecimal("2.00"));
+    assertThat(orderWithThreeItems.getTotals().getAmount()).isEqualTo(new BigDecimal("3.00"));
 
     var acceptedOrder = acceptOrder(orderWithThreeItems);
     assertThat(acceptedOrder).isNotNull();

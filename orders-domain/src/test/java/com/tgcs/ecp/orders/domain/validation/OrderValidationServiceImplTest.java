@@ -120,7 +120,7 @@ public class OrderValidationServiceImplTest
 
     EcpException ecpException = assertThrows(EcpException.class, () -> orderValidationService.validateAddOrderItemToOrder(order, orderItem));
 
-    assertThat(ecpException.getTextMessage().getDefaultMessage()).isEqualTo("Impossible to add item to order, price is null.");
+    assertThat(ecpException.getTextMessage().getDefaultMessage()).isEqualTo("Impossible to add item to order, price is undefined.");
     assertThat(ecpException.getTextMessage().getKey().getCode()).isEqualTo("order-add-item-price-null");
   }
 
