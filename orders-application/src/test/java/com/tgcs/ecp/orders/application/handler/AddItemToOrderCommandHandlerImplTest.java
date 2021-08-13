@@ -18,6 +18,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Currency;
 import java.util.HashMap;
 import java.util.List;
@@ -95,6 +96,44 @@ public class AddItemToOrderCommandHandlerImplTest extends BaseHandlerTest
     assertEquals(orderId, orderDto.getOrderId());
     assertEquals(itemId, orderDto.getItems().get(0).getItem().getItemId());
     assertEquals(itemId, orderDto.getItems().get(0).getEntryData());
+  }
+
+  @Test
+  public void addItemToOrderByIdSetEntryDataTest()
+  {
+    String catalogId = "66";
+    String orderId = "123";
+    String itemId = "1";
+    CatalogItem catalogItem = CatalogItem
+        .newBuilder()
+        .catalogId(catalogId)
+        .catalogItemId(itemId)
+        .quantityChangeAllowed(true)
+        .aliases(Arrays.asList("alias1", "alias2"))
+        .unitPrice(new CurrencyAmount(currencyEUR, BigDecimal.ONE))
+        .build();
+
+    when(itemService.getItem("alias1")).thenReturn(catalogItem);
+    when(repository.findById(any(), anyInt())).thenReturn(Optional.of(Order.newBuilder().orderId(orderId).currency(currencyEUR).build()));
+    when(repository.save(any())).then(returnsFirstArg());
+
+    var request = AddItemToOrderCommand
+        .builder()
+        .orderId(orderId)
+        .entityVersion(1)
+        .itemId("alias1")
+        .quantity(BigDecimal.ONE)
+        .entryMethod(EntryMethodDto.SCANNED)
+        .build();
+
+    var response = handler.execute(request);
+    assertNotNull(response);
+    var orderDto = response.getOrderDto();
+    assertNotNull(orderDto);
+    assertNotNull(orderDto.getItems());
+    assertEquals(1, orderDto.getItems().size());
+    assertEquals("alias1", orderDto.getItems().get(0).getEntryData());
+    assertEquals(itemId, orderDto.getItems().get(0).getItem().getItemId());
   }
 
   @Test
