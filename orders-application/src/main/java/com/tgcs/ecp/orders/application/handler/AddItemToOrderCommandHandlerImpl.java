@@ -60,7 +60,8 @@ public class AddItemToOrderCommandHandlerImpl implements AddItemToOrderCommandHa
 
     CatalogItem item = itemService.getItem(command.getItemId() != null ? command.getItemId() : command.getSkuId());
 
-    OrderItem orderItem = orderItemFactory.create(item, command.getQuantity(), command.getSkuId(),
+    String itemIdentifier = command.getSkuId() != null && !command.getSkuId().isEmpty() ? command.getSkuId() : command.getItemId();
+    OrderItem orderItem = orderItemFactory.create(item, command.getQuantity(), itemIdentifier,
             entryMethodMapper.convertToEntity(command.getEntryMethod()), order.getCurrency(), orderItemInputAttributes);
 
     orderValidationService.validateAddOrderItemToOrder(order, orderItem);
