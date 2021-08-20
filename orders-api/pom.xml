@@ -17,42 +17,30 @@
   </properties>
 
   <dependencies>
-    <!--#region Spring -->
-    <dependency>
-      <groupId>org.springframework.data</groupId>
-      <artifactId>spring-data-commons</artifactId>
-    </dependency>
-    <!--#endregion-->
     <!--#region ECP Stack -->
     <dependency>
       <groupId>com.tgcs.ecp.service</groupId>
-      <artifactId>orders-domain</artifactId>
-      <version>${project.version}</version>
+      <artifactId>items-api</artifactId>
+      <version>${ecp-items.version}</version>
+      <scope>provided</scope>
     </dependency>
     <!--#endregion-->
     <!--#region ECP Framework -->
     <dependency>
       <groupId>com.tgcs.ecp.platform</groupId>
-      <artifactId>framework-spring-web</artifactId>
+      <artifactId>framework-openapi</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.tgcs.ecp.platform</groupId>
+      <artifactId>framework-common-openapi</artifactId>
+      <scope>provided</scope>
     </dependency>
     <!--#endregion-->
     <dependency>
       <groupId>io.swagger</groupId>
       <artifactId>swagger-annotations</artifactId>
-      <scope>compile</scope>
-    </dependency>
-    <dependency>
-      <groupId>com.tgcs.ecp.platform</groupId>
-      <artifactId>framework-openapi</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>com.tgcs.ecp.platform</groupId>
-      <artifactId>framework-common-openapi</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>com.tgcs.ecp.service</groupId>
-      <artifactId>items-api</artifactId>
-      <version>${ecp-items.version}</version>
+      <scope>provided</scope>
     </dependency>
   </dependencies>
 
